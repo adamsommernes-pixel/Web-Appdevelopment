@@ -4,26 +4,14 @@
 @import '@fontsource/space-grotesk/latin-700.css';
 
 /*
- * RepGrade 2.0 — «treningsdagbok»: svart papir, tynne streker i stedet for kort og skygger, store tall,
- * forrige gangs tall i blyantgrått, og én aksentfarge (brukerens valg, src/lib/theme.ts).
- * RepGrade 2.0, "printed training logbook": black paper, hairlines instead of cards and shadows, big numerals,
- * last time's numbers in pencil grey, and one accent colour (the user's choice).
+ * RepGrade — nøytralt mørkt, med én aksentfarge som brukeren velger selv (src/lib/theme.ts).
+ * Aksenten brukes sparsomt: hovedhandlinger, valgt tilstand og data. Space Grotesk bare til tall.
  */
 @theme {
-  --color-bg: #0a0a0a;
-  /* Flater er papiret selv; bare en hårfin strek skiller dem (se @utility card). */
-  --color-surface: #0a0a0a;
-  --color-raised: #161617;
-  --color-line: #2b2b2e;
-  /* Hårfin skillestrek mellom rader i en liste (svakere enn kantene). */
-  --color-rule: #1f1f21;
-  /* Blyant: forrige gangs tall og hint. */
-  --color-pencil: #7c7c82;
-  /* Skarpere hjørner gir et trykt preg. Tailwinds rounded-* leser disse. */
-  --radius-lg: 0.375rem;
-  --radius-xl: 0.5rem;
-  --radius-2xl: 0.625rem;
-  --radius-3xl: 0.875rem;
+  --color-bg: #0b0b0c;
+  --color-surface: #141415;
+  --color-raised: #1c1c1e;
+  --color-line: #2a2a2d;
   /* Standard aksent; byttes ved innlogging til brukerens farge (applyAccent). */
   --color-accent: #34c56a;
   --color-accent-strong: #7dd89e;
@@ -97,7 +85,8 @@
 
   body {
     margin: 0;
-    background: var(--color-bg);
+    background: radial-gradient(120% 60% at 50% -10%, rgb(52 197 106 / 0.07), transparent 60%), var(--color-bg);
+    background-attachment: fixed;
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -140,15 +129,7 @@
 @utility font-num {
   font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum' 1;
-  letter-spacing: -0.03em;
-}
-
-/* Forrige gangs tall / previous values. */
-@utility text-pencil-num {
-  color: var(--color-pencil);
-  font-family: var(--font-display);
-  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 }
 
 @utility pb-safe {
@@ -162,7 +143,6 @@
 @utility card {
   background: var(--color-surface);
   border: 1px solid var(--color-line);
-  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
