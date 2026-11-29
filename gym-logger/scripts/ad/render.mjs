@@ -1,7 +1,7 @@
 // Lager reklamefilmen: setter sammen scenen (stage.html) med skjermbildene, tar bilde for bilde og
 // koder video med voiceoveren.
 //   node scripts/ad/render.mjs <skjermbilde-mappe> <ut-mappe> [--preview]
-// Gir <ut-mappe>/socials-1080.mp4 (1080 × 1920), public/ad/socials.mp4 og .webm (720 × 1280, til appen) og public/ad/socials-poster.jpg.
+// Gir <ut-mappe>/socials-1080.mp4 (1080 × 1920), media/socials.mp4 og .webm (720 × 1280, lastes opp til GitHub-releasen, se README) og public/ad/socials-poster.jpg.
 import { createRequire } from 'node:module';
 import { execSync, spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -77,6 +77,7 @@ ff([
 ]);
 if (!preview) {
   mkdirSync('public/ad', { recursive: true });
+  mkdirSync('media', { recursive: true });
   ff([
     ...input,
     '-vf',
@@ -96,7 +97,7 @@ if (!preview) {
     '-shortest',
     '-movflags',
     '+faststart',
-    'public/ad/socials.mp4',
+    'media/socials.mp4',
   ]);
   ff([
     ...input,
@@ -119,7 +120,7 @@ if (!preview) {
     '-b:a',
     '80k',
     '-shortest',
-    'public/ad/socials.webm',
+    'media/socials.webm',
   ]);
   ff([
     '-i',
@@ -131,4 +132,6 @@ if (!preview) {
     'public/ad/socials-poster.jpg',
   ]);
 }
-console.log(`\n✓ ${outDir}/socials-1080.mp4${preview ? ' (forhåndsvisning)' : ', public/ad/socials.mp4 og socials-poster.jpg'}`);
+console.log(
+  `\n✓ ${outDir}/socials-1080.mp4${preview ? ' (forhåndsvisning)' : ', media/socials.mp4 og .webm (last opp til releasen) og public/ad/socials-poster.jpg'}`,
+);

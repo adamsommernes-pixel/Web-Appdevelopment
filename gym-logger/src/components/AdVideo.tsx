@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react';
 import { t } from '../i18n';
+import { videoUrl } from '../lib/media';
 
 /**
  * Reklamefilmen (stående video). Starter uten lyd (telefoner tillater ikke lyd av seg selv);
  * «Trykk for lyd» starter den på nytt med lyd. Kan ikke filmen lastes (f.eks. uten nett), vises ingenting.
+ * Filmen hentes fra GitHub-releasen (src/lib/media.ts); plakaten ligger i appen (public/ad/), så den vises også uten nett.
  */
 export function AdVideo({ src, poster, className = '' }: { src: string; poster?: string; className?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -33,8 +35,8 @@ export function AdVideo({ src, poster, className = '' }: { src: string; poster?:
         aria-label={t('Reklamefilm for Sosialt', 'Socials ad video')}
       >
         {/* MP4 for Safari og Chrome; WebM for nettlesere uten H.264. Feiler begge, skjules filmen. */}
-        <source src={`${base}${src}`} type="video/mp4" />
-        <source src={`${base}${src.replace(/\.mp4$/, '.webm')}`} type="video/webm" onError={() => setFailed(true)} />
+        <source src={videoUrl(src)} type="video/mp4" />
+        <source src={videoUrl(src.replace(/\.mp4$/, '.webm'))} type="video/webm" onError={() => setFailed(true)} />
       </video>
       {!sound && (
         <button

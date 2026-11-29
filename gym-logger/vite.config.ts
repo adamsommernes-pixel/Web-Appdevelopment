@@ -73,8 +73,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Bare latinske fonter i offline-lageret; andre tegnsett hentes ved behov.
-        globPatterns: ['**/*.{js,css,html,svg,png}', '**/*latin*.woff2', 'demos/*.jpg'],
+        // Bare latinske fonter i offline-lageret; andre tegnsett hentes ved behov. Reklamefilmen ligger i en
+        // GitHub-release (src/lib/media.ts) og lagres ikke offline; plakaten (ad/*.jpg) gjør det.
+        globPatterns: ['**/*.{js,css,html,svg,png}', '**/*latin*.woff2', 'demos/*.jpg', 'ad/*.jpg'],
         globIgnores: ['screenshots/**'],
         navigateFallback: 'index.html',
         // Varsler når pausen er over (web push), se public/push-sw.js.

@@ -16,7 +16,7 @@ export interface Release {
   items: { nb: string; en: string; icon?: IconName }[];
   /** Valgfri stor overskrift (f.eks. «Sosialt er her») i stedet for «Nytt i denne versjonen». */
   headline?: { nb: string; en: string };
-  /** Valgfri film øverst (sti under appen, f.eks. «ad/socials.mp4»). */
+  /** Valgfri film øverst: filnavnet i media-releasen (f.eks. «ad/socials.mp4», se src/lib/media.ts) og plakat under appen. */
   video?: { src: string; poster?: string };
 }
 

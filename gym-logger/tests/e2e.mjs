@@ -4,7 +4,19 @@
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { mkdir, rm } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+
+// Reklamefilmen ligger i en GitHub-release (src/lib/media.ts). Testene svarer selv med en liten testfilm,
+// så de verken trenger nett eller releasen.
+const mediaFixture = (name) =>
+  readFileSync(new globalThis.URL(`./fixtures/ad-test.${name.endsWith('.webm') ? 'webm' : 'mp4'}`, import.meta.url));
+async function serveMedia(context) {
+  await context.route(/github\.com\/[^/]+\/[^/]+\/releases\/download\//, (route) => {
+    const name = route.request().url();
+    route.fulfill({ status: 200, contentType: name.endsWith('.webm') ? 'video/webm' : 'video/mp4', body: mediaFixture(name) });
+  });
+}
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -27,6 +39,7 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=sw
 // 0. Intro ved oppstart: logo og navn i ca. 1,5 s, så flyr logoen til hjørnet og forsvinner
 {
   const ic = await browser.newContext({ ...devices['iPhone 13'], locale: 'nb-NO' });
+  await serveMedia(ic);
   const ip = await ic.newPage();
   await ip.goto(URL);
   await ip.locator('[data-intro="show"]').waitFor({ timeout: 3000 });
@@ -38,6 +51,7 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=sw
 }
 
 const ctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'nb-NO' });
+await serveMedia(ctx);
 // Headless Chromium har ingen skjermlås: tell kallene i stedet, så vi ser at appen ber om den.
 await ctx.addInitScript(() => {
   localStorage.setItem('repgrade-skip-intro', '1');
@@ -1652,6 +1666,7 @@ try {
 
   // 13. Engelsk: velg English på velkomstsiden, lag konto, logg knebøy, bytt tilbake til norsk
   const en = await browser.newContext({ ...devices['iPhone 13'], locale: 'nb-NO' });
+  await serveMedia(en);
   const ep = await en.newPage();
   ep.on('pageerror', (e) => errors.push(e.message));
   const ebtn = (name, opts = {}) => ep.getByRole('button', { name, ...opts });

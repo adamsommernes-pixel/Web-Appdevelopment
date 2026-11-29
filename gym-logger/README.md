@@ -163,6 +163,11 @@ Slik installeres den på telefonen:
 - **iPhone**: Safari → Del → «Legg til på Hjem-skjerm».
 - **Android**: Chrome → meny → «Installer app».
 
+**Reklamefilmen** (`socials.mp4` og `.webm`, ca. 7 MB) ligger ikke i repoet eller i appen, men som vedlegg i GitHub-releasen `media-1` (adressen står i `src/lib/media.ts`). Plakatbildet `public/ad/socials-poster.jpg` ligger i appen og lagres offline. Ny film:
+1. `node scripts/ad/render.mjs …` skriver `media/socials.mp4` og `.webm` (ignorert av git) og en ny plakat.
+2. GitHub → **Releases → Draft a new release**, ny tag (f.eks. `media-2`), last opp de to filene **i nettleseren** (da får de riktig filtype, `video/mp4`, som Safari på iPhone krever) og publiser.
+3. Bytt `MEDIA_RELEASE` i `src/lib/media.ts`. Behold gamle releaser, så eldre appversjoner fortsatt finner filmen.
+
 ## Kontoer på nett med Supabase
 
 Når appen bygges med Supabase-nøkler, lagres alle kontoer og all trening på nett og synkes mellom enheter. Telefonen beholder en kopi, så appen virker også uten dekning.
