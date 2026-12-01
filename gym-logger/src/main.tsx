@@ -10,10 +10,13 @@ import { listenForInstall } from './lib/pwa';
 import { flushPendingSaves } from './lib/autosave';
 import { watchResume } from './lib/resume';
 import { reportError } from './lib/errorReport';
+import { guardConnection } from './db/connection';
 import { t } from './i18n';
 import './index.css';
 
 watchResume();
+// iOS kan stenge databasen i bakgrunnen: sjekk og åpne den igjen når appen kommer fram. Reopen after iOS closes it.
+guardConnection();
 
 // Krasj og uventede feil registreres (uten personopplysninger, se src/lib/errorReport.ts).
 window.addEventListener('error', (e) => reportError(e.error ?? e.message, 'error'));

@@ -1,37 +1,47 @@
 {
-  "version": "2.1.0",
+  "version": "2.1.1",
   "headline": {
-    "nb": "RepGrade 2.1",
-    "en": "RepGrade 2.1"
+    "nb": "RepGrade 2.1.1",
+    "en": "RepGrade 2.1.1"
   },
   "items": [
     {
-      "icon": "scan",
-      "nb": "Strekkodeskanner: trykk på skanneknappen ved matsøket og hold kameraet mot strekkoden, så finner appen varen og næringsinnholdet. Bildet blir på telefonen",
-      "en": "Barcode scanner: tap the scan button next to food search and point your camera at the barcode, and the app finds the product and its nutrition. The image stays on your phone"
-    },
-    {
-      "icon": "list",
-      "nb": "RepGrade Coach har fått egen side: se hele planen, endre rekkefølgen på dagene, velg neste økt eller start en hvilken som helst dag",
-      "en": "RepGrade Coach has its own page: see the whole plan, reorder the days, pick the next workout or start any day"
-    },
-    {
-      "icon": "users",
-      "nb": "Ryddigere feed: én linje per øvelse, alle sett ved trykk, og én «Reager»-knapp",
-      "en": "A calmer feed: one line per exercise, all sets on tap, and a single “React” button"
-    },
-    {
-      "icon": "chart",
-      "nb": "Fremgang har faner: Oversikt, Hovedløft og Alle øvelser",
-      "en": "Progress has tabs: Overview, Main lifts and All exercises"
-    },
-    {
-      "icon": "trophy",
-      "nb": "Enklere styrkenivå-side, og «Gjenta en tidligere økt» under Start",
-      "en": "A simpler strength level page, and “Repeat an earlier workout” under Start"
+      "icon": "check",
+      "nb": "Fikset: på iPhone kunne appen vise en feilmelding eller slutte å synke etter at den hadde ligget i bakgrunnen. Nå kobler den seg til igjen av seg selv",
+      "en": "Fixed: on iPhone the app could show an error or stop syncing after being in the background. It now reconnects by itself"
     }
   ],
   "history": [
+    {
+      "version": "2.1.0",
+      "items": [
+        {
+          "icon": "scan",
+          "nb": "Strekkodeskanner: trykk på skanneknappen ved matsøket og hold kameraet mot strekkoden, så finner appen varen og næringsinnholdet. Bildet blir på telefonen",
+          "en": "Barcode scanner: tap the scan button next to food search and point your camera at the barcode, and the app finds the product and its nutrition. The image stays on your phone"
+        },
+        {
+          "icon": "list",
+          "nb": "RepGrade Coach har fått egen side: se hele planen, endre rekkefølgen på dagene, velg neste økt eller start en hvilken som helst dag",
+          "en": "RepGrade Coach has its own page: see the whole plan, reorder the days, pick the next workout or start any day"
+        },
+        {
+          "icon": "users",
+          "nb": "Ryddigere feed: én linje per øvelse, alle sett ved trykk, og én «Reager»-knapp",
+          "en": "A calmer feed: one line per exercise, all sets on tap, and a single “React” button"
+        },
+        {
+          "icon": "chart",
+          "nb": "Fremgang har faner: Oversikt, Hovedløft og Alle øvelser",
+          "en": "Progress has tabs: Overview, Main lifts and All exercises"
+        },
+        {
+          "icon": "trophy",
+          "nb": "Enklere styrkenivå-side, og «Gjenta en tidligere økt» under Start",
+          "en": "A simpler strength level page, and “Repeat an earlier workout” under Start"
+        }
+      ]
+    },
     {
       "version": "2.0.0",
       "items": [

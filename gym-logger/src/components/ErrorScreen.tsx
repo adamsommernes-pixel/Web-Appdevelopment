@@ -1,5 +1,20 @@
 import { reportError } from '../lib/errorReport';
 import { Component, type ReactNode } from 'react';
+import { isLostConnection } from '../db/lostConnection';
+
+// Laster appen på nytt én gang når iOS har stengt databasen (høyst én gang per minutt, så det ikke går i ring).
+const RELOAD_KEY = 'repgrade-db-reload';
+function reloadOnce(): boolean {
+  try {
+    const last = Number(sessionStorage.getItem(RELOAD_KEY) ?? 0);
+    if (Date.now() - last < 60_000) return false;
+    sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+  } catch {
+    return false;
+  }
+  location.reload();
+  return true;
+}
 
 // Vises i stedet for en mørk, tom skjerm når noe går galt ved oppstart.
 // Bevisst uten t() og uten avhengigheter, så den virker selv om resten av appen ikke gjør det.
@@ -59,6 +74,8 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
   }
   componentDidCatch(error: Error) {
     reportError(error, 'render');
+    // Databasen på telefonen ble stengt av iOS: alt er lagret, så last inn på nytt av seg selv. Data is safe; reload.
+    if (isLostConnection(error)) reloadOnce();
   }
   render() {
     if (this.state.error) {

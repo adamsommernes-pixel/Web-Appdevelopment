@@ -1,4 +1,5 @@
 import { reportError } from '../lib/errorReport';
+import { withReconnect } from './connection';
 import { useEffect, useSyncExternalStore } from 'react';
 import { liveQuery } from 'dexie';
 import { db } from './dexie';
@@ -257,8 +258,11 @@ export function syncNow(): Promise<void> {
       if (!user) return setStatus({ state: 'signed-out' });
       if (!navigator.onLine) return setStatus({ state: 'offline' });
       setStatus({ state: 'syncing', error: null });
-      await push(user.id);
-      await pull(user.id);
+      // Én ny runde hvis iOS har stengt databasen på telefonen. One retry if iOS closed the local database.
+      await withReconnect(async () => {
+        await push(user.id);
+        await pull(user.id);
+      });
       setStatus({ state: 'idle', lastSync: new Date().toISOString(), pending: await countPending() });
     } catch (e) {
       reportError(e, 'sync');
