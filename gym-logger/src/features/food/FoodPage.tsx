@@ -4,12 +4,12 @@ import { useSearchParams } from 'react-router-dom';
 import { MEALS, deleteFood, foodForDay, restore, totals } from '../../db/repo';
 import type { FoodEntry } from '../../db/types';
 import { Button, IconButton, Page, Sheet } from '../../components/ui';
+import { Icon } from '../../components/Icon';
 import { undoToast } from '../../components/toast';
-import { useSetting } from '../../lib/settings';
 import { dateLong, num, toDateInput } from '../../lib/format';
 import { t } from '../../i18n';
 import { DaySummary } from './DaySummary';
-import { GoalSheet, aimName } from './GoalSheet';
+import { GoalSheet } from './GoalSheet';
 import { useFoodGoal } from './goal';
 import { FoodForm, mealName } from './FoodForm';
 
@@ -29,9 +29,10 @@ export function FoodPage() {
   const date = params.get('d') ?? today;
   const setDate = (d: string) => setParams(d === today ? {} : { d }, { replace: true });
   const goal = useFoodGoal();
-  const saved = useSetting('foodGoal');
   const entries = useLiveQuery(() => foodForDay(date), [date], []);
   const [adding, setAdding] = useState(false);
+  // Åpne måltider (alle lukket til du trykker). Open meals; all closed until tapped.
+  const [open, setOpen] = useState<string[]>([]);
   const [editing, setEditing] = useState<FoodEntry | null>(null);
   // ?setup=1 (etter «Ja» til kalorier) åpner målet med en gang. Opens the goal sheet right after opting in.
   const [goalOpen, setGoalOpen] = useState(params.get('setup') === '1');
@@ -67,11 +68,6 @@ export function FoodPage() {
 
       <section className="home-block mb-4">
         <DaySummary sum={sum} goal={goal} />
-        {goal?.smart && saved?.smart && (
-          <p className="mt-2 text-xs text-pencil">
-            {t('Smart mål', 'Smart goal')}: {aimName(saved.smart.aim).toLowerCase()} · {t('følger vekten din', 'follows your weight')}
-          </p>
-        )}
         {!goal && (
           <button type="button" className="mt-2 text-sm text-accent underline" onClick={() => setGoalOpen(true)}>
             {t('Sett et mål for dagen', 'Set a daily goal')}
@@ -87,45 +83,49 @@ export function FoodPage() {
         <p className="mt-6 text-center text-sm text-muted">{t('Ingenting logget denne dagen ennå.', 'Nothing logged this day yet.')}</p>
       )}
 
-      {MEALS.map((m) => {
-        const list = entries.filter((e) => e.meal === m);
-        if (!list.length) return null;
-        return (
-          <section key={m} className="mt-5" aria-label={mealName(m)}>
-            <div className="flex items-baseline justify-between border-b border-line pb-1">
-              <h2 className="text-xs font-semibold tracking-[0.08em] text-muted uppercase">{mealName(m)}</h2>
-              <span className="font-num text-sm text-pencil">{num(totals(list).kcal, 0)} kcal</span>
-            </div>
-            <ul>
-              {list.map((f) => (
-                <li key={f.id} className="border-b border-line/60">
-                  <button
-                    type="button"
-                    onClick={() => setEditing(f)}
-                    className="flex min-h-12 w-full items-center gap-3 py-2 text-left active:bg-raised"
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate">{f.name}</span>
-                      {(f.protein ?? f.carbs ?? f.fat) !== null && (
-                        <span className="font-num block text-xs text-pencil">
-                          {[
-                            f.protein !== null && `P ${num(f.protein, 0)}`,
-                            f.carbs !== null && `K ${num(f.carbs, 0)}`,
-                            f.fat !== null && `F ${num(f.fat, 0)}`,
-                          ]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </span>
-                      )}
-                    </span>
-                    <span className="font-num shrink-0">{num(f.kcal, 0)}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+      {/* Hvert måltid er en grå boks som åpnes ved trykk. Each meal is a grey box that opens on tap. */}
+      <div className="mt-4 flex flex-col gap-2">
+        {MEALS.map((m) => {
+          const list = entries.filter((e) => e.meal === m);
+          if (!list.length) return null;
+          const isOpen = open.includes(m);
+          return (
+            <section key={m} className="card overflow-hidden" aria-label={mealName(m)} data-meal={m}>
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => setOpen((cur) => (cur.includes(m) ? cur.filter((x) => x !== m) : [...cur, m]))}
+                className="flex min-h-14 w-full items-center gap-3 text-left"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">{mealName(m)}</span>
+                  <span className="block text-xs text-pencil">
+                    {list.length} {list.length === 1 ? t('matvare', 'item') : t('matvarer', 'items')}
+                  </span>
+                </span>
+                <span className="font-num shrink-0">{num(totals(list).kcal, 0)} kcal</span>
+                <Icon name="chevron" size={16} className={`shrink-0 text-faint transition-transform ${isOpen ? 'rotate-90' : ''}`} />
+              </button>
+              {isOpen && (
+                <ul className="border-t border-line">
+                  {list.map((f) => (
+                    <li key={f.id} className="border-b border-line/60 last:border-b-0">
+                      <button
+                        type="button"
+                        onClick={() => setEditing(f)}
+                        className="flex min-h-12 w-full items-center gap-3 py-2 text-left active:bg-raised"
+                      >
+                        <span className="min-w-0 flex-1 truncate">{f.name}</span>
+                        <span className="font-num shrink-0 text-muted">{num(f.kcal, 0)}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          );
+        })}
+      </div>
 
       <Sheet open={adding} onClose={() => setAdding(false)} title={t('Legg til mat', 'Add food')}>
         <FoodForm date={date} onDone={() => setAdding(false)} />

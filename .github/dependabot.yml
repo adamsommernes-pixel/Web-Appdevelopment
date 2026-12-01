@@ -2,6 +2,7 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: /gym-logger
+    target-branch: developing
     schedule:
       interval: weekly
     groups:
@@ -9,6 +10,7 @@ updates:
         update-types: ['minor', 'patch']
   - package-ecosystem: github-actions
     directory: /
+    target-branch: developing
     schedule:
       interval: weekly
     groups:

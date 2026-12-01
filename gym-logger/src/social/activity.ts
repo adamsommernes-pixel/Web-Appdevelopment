@@ -1,6 +1,6 @@
 import { db } from '../db/dexie';
 import { setsForWorkout, workoutExercises } from '../db/repo';
-import type { Sex, WorkoutSet } from '../db/types';
+import type { ExerciseKind, Sex, WorkoutSet } from '../db/types';
 import { guideFor } from '../db/library';
 import { countsAsWork, estimate1RM, volume } from '../lib/calc';
 import { computePRMap } from '../lib/prs';
@@ -70,7 +70,8 @@ export async function buildActivity(
       return {
         exercise_id: we.exercise_id,
         name: exerciseName(ex),
-        kind: ex?.kind ?? kindOf(we.exercise_id),
+        // Sport vises som kondisjon (minutter), så eldre app-versjoner forstår det. Sport is shared as cardio.
+        kind: toActivityKind(ex?.kind ?? kindOf(we.exercise_id)),
         muscle_group: ex?.muscle_group ?? 'Annet',
         sets: own.map((s) => ({
           weight: r1(s.weight),
@@ -113,3 +114,5 @@ export async function buildActivity(
   };
   return { id: workout.id, name: workout.name.slice(0, 120), started_at: workout.started_at, ended_at: workout.ended_at, data };
 }
+
+const toActivityKind = (k: ExerciseKind): ActivityExercise['kind'] => (k === 'sport' ? 'cardio' : k);

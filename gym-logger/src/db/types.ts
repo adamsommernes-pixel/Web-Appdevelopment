@@ -23,6 +23,7 @@ export const MUSCLE_GROUPS = [
   'Rumpe',
   'Mage',
   'Kondisjon',
+  'Sport',
   'Annet',
 ] as const;
 export type MuscleGroup = (typeof MUSCLE_GROUPS)[number];
@@ -36,8 +37,9 @@ export type Equipment = (typeof EQUIPMENT)[number];
  * - bodyweight: reps, med valgfri ekstra vekt (kg)
  * - time: sekunder (reps-feltet), med valgfri ekstra vekt
  * - cardio: minutter (reps-feltet) og distanse (distance_km)
+ * - sport: en kamp eller trening: minutter (reps-feltet) og valgfri statistikk (stats), f.eks. mål
  */
-export const EXERCISE_KINDS = ['weight', 'bodyweight', 'time', 'cardio'] as const;
+export const EXERCISE_KINDS = ['weight', 'bodyweight', 'time', 'cardio', 'sport'] as const;
 export type ExerciseKind = (typeof EXERCISE_KINDS)[number];
 // Etiketter er gettere, så de alltid gir teksten på gjeldende språk.
 export const KIND_LABEL: Record<ExerciseKind, string> = {
@@ -52,6 +54,9 @@ export const KIND_LABEL: Record<ExerciseKind, string> = {
   },
   get cardio() {
     return t('Kondisjon', 'Cardio');
+  },
+  get sport() {
+    return t('Sport', 'Sport');
   },
 };
 
@@ -86,6 +91,9 @@ export const MUSCLE_LABEL: Record<MuscleGroup, string> = {
   },
   get Kondisjon() {
     return t('Kondisjon', 'Cardio');
+  },
+  get Sport() {
+    return t('Sport', 'Sports');
   },
   get Annet() {
     return t('Annet', 'Other');
@@ -188,6 +196,8 @@ export interface WorkoutSet extends Row {
   reps: number;
   /** Bare for kondisjon. */
   distance_km?: number | null;
+  /** Bare for sport: valgfri statistikk, f.eks. { goals: 2, assists: 1 } (023). Mangler = ingen. */
+  stats?: Record<string, number> | null;
   set_type: SetType;
   completed_at: string | null;
 }

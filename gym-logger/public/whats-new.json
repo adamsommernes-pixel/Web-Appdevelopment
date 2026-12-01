@@ -1,17 +1,42 @@
 {
-  "version": "2.1.1",
+  "version": "2.2.0",
   "headline": {
-    "nb": "RepGrade 2.1.1",
-    "en": "RepGrade 2.1.1"
+    "nb": "RepGrade 2.2",
+    "en": "RepGrade 2.2"
   },
   "items": [
     {
+      "icon": "star",
+      "nb": "Ballsport: fotball, basketball, håndball, volleyball, ishockey, innebandy, tennis og padel. Logg minutter, og mål eller poeng om du vil",
+      "en": "Ball sports: football, basketball, handball, volleyball, ice hockey, floorball, tennis and padel. Log minutes, plus goals or points if you like"
+    },
+    {
+      "icon": "list",
+      "nb": "Mørkegrå kort på svart bakgrunn, og kg og reps i grå bokser i økta",
+      "en": "Dark grey cards on black, and kg and reps in grey boxes during a workout"
+    },
+    {
+      "icon": "search",
+      "nb": "Ryddigere øvelsesvelger og øvelsesmeny (···)",
+      "en": "A tidier exercise picker and exercise menu (···)"
+    },
+    {
       "icon": "check",
-      "nb": "Fikset: på iPhone kunne appen vise en feilmelding eller slutte å synke etter at den hadde ligget i bakgrunnen. Nå kobler den seg til igjen av seg selv",
-      "en": "Fixed: on iPhone the app could show an error or stop syncing after being in the background. It now reconnects by itself"
+      "nb": "Mindre tekst: nytt nivå viser bare nivå og poeng, og måltidene i kaloridagboka åpnes ved trykk",
+      "en": "Less text: a new level shows just the level and points, and meals in the calorie diary open on tap"
     }
   ],
   "history": [
+    {
+      "version": "2.1.1",
+      "items": [
+        {
+          "icon": "check",
+          "nb": "Fikset: på iPhone kunne appen vise en feilmelding eller slutte å synke etter at den hadde ligget i bakgrunnen. Nå kobler den seg til igjen av seg selv",
+          "en": "Fixed: on iPhone the app could show an error or stop syncing after being in the background. It now reconnects by itself"
+        }
+      ]
+    },
     {
       "version": "2.1.0",
       "items": [

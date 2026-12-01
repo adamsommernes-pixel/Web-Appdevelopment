@@ -14,9 +14,9 @@
  */
 @theme {
   --color-bg: #0a0a0a;
-  /* Flater er papiret selv; bare en hårfin strek skiller dem (se @utility card). */
-  --color-surface: #0a0a0a;
-  --color-raised: #161617;
+  /* Kort er mørkegrå flater på svart bakgrunn, så hver del står tydelig for seg. Cards are dark grey on black. */
+  --color-surface: #18181a;
+  --color-raised: #242427;
   --color-line: #2b2b2e;
   /* Hårfin skillestrek mellom rader i en liste (svakere enn kantene). */
   --color-rule: #1f1f21;
@@ -209,17 +209,17 @@
 }
 
 /*
- * «Kort» er en seksjon i dagboka: en strek over, ingen boks, ingen runde hjørner.
- * A "card" is a ledger section: a rule above, no box, no rounded corners.
+ * «Kort» er en mørkegrå boks med runde hjørner på den svarte bakgrunnen.
+ * A "card" is a dark grey rounded box on the black background.
  */
 @utility card {
-  background: transparent;
+  /* Mørkegrå boks: avgrenser hver del uten skygger. A dark grey box that separates each part. */
+  background: var(--color-surface);
   border: 0;
-  border-top: 1px solid var(--color-line);
-  border-radius: 0;
+  border-radius: var(--radius-3xl);
   box-shadow: none;
-  /* Teksten flukter med overskriftene, som i en dagbok. Text aligns with the headings. */
-  padding-inline: 0 !important;
+  /* Luft til kanten for lister uten egen padding (p- og px-klasser på kortet vinner). Edge space, overridable. */
+  padding-inline: 0.875rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

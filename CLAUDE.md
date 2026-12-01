@@ -17,6 +17,8 @@
   in `gym-logger/package.json` (and the lock file), and update `gym-logger/public/whats-new.json` (new version and headline,
   short `nb`/`en` points, previous version moved into `history`). New feature = minor bump; fixes only = patch bump.
 
+**Les `docs/CLAUDE_CONTEXT.md` først**: prosjektet, eieren, Supabase, testene og åpne oppgaver. / **Read `docs/CLAUDE_CONTEXT.md` first**: the project, the owner, Supabase, tests and open items.
+
 Resten av reglene for kode, database og personvern står i `CONTRIBUTING.md` og `gym-logger/README.md`.
 The other rules for code, database and privacy are in `CONTRIBUTING.md` and `gym-logger/README.md`.
 

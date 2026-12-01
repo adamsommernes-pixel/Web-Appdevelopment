@@ -77,17 +77,9 @@ export function CoachPage() {
       <p className="text-sm text-muted" data-coach-page>
         <span className="font-semibold text-ink">{program.programName}</span>
         {' · '}
-        {t(
-          `${names.length} dager. Valgt ut fra målet, dagene i uka og erfaringen din (endres under Profil → Treningen din).`,
-          `${names.length} days. Picked from your goal, days per week and experience (change under Profile → Your training).`,
-        )}
+        {t(`${names.length} dager`, `${names.length} days`)}
       </p>
-      <p className="mt-2 text-sm text-pencil">
-        {t(
-          'Dagene går i rekkefølge, og etter den siste begynner den på toppen igjen. Endre rekkefølgen med pilene, eller velg hvilken dag som er neste.',
-          'The days go in order, starting over after the last. Change the order with the arrows, or pick which day is next.',
-        )}
-      </p>
+      <p className="mt-2 text-sm text-pencil">{t('Endre rekkefølgen med pilene.', 'Change the order with the arrows.')}</p>
 
       <ol className="mt-4 flex flex-col gap-3">
         {program.days.map((day, i) => {

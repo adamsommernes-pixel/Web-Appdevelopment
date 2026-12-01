@@ -334,10 +334,7 @@ function CoachSection() {
         onChange={(v) => void (v ? enableCoach() : disableCoach())}
       />
       <p className="pb-2 text-sm text-pencil">
-        {t(
-          'Coach setter opp programmet ut fra mål, dager i uka og erfaring, og lager hver økt for deg: tyngre når du klarer det, lettere når du står fast, og nye tilbehørsøvelser hver 5. uke. Du ser alltid hva som er endret, og kan angre. Dagens økt vises øverst på Hjem.',
-          'Coach sets up your program from your goal, days per week and experience, and builds each workout for you: heavier when you are ready, lighter when you stall, and new accessory exercises every 5 weeks. You always see what changed and can undo it. Today’s workout shows on Home.',
-        )}
+        {t('Lager hver økt for deg og øker vekten når du er klar.', 'Builds each workout for you and adds weight when you are ready.')}
       </p>
       {coach && (
         <button type="button" className="pb-2 text-sm underline underline-offset-4" onClick={() => navigate('/coach')}>
@@ -355,12 +352,7 @@ function CaloriesSection() {
   return (
     <div data-calories-setting>
       <Toggle label={t('Bruk kaloridagbok', 'Use calorie diary')} checked={on === true} onChange={(v) => void setSetting('calories', v)} />
-      <p className="pb-2 text-sm text-pencil">
-        {t(
-          'Logg mat med søk i Matvaretabellen og Open Food Facts, sett et mål for dagen, og se kaloriene på Hjem og under Start. Av: alt om kalorier skjules, men det du har logget blir liggende.',
-          'Log food by searching Matvaretabellen and Open Food Facts, set a daily goal, and see your calories on Home and under Start. Off: everything about calories is hidden, but what you logged is kept.',
-        )}
-      </p>
+      <p className="pb-2 text-sm text-pencil">{t('Logg mat og følg et dagsmål.', 'Log food and follow a daily goal.')}</p>
       {on === true && (
         <button type="button" className="pb-2 text-sm underline underline-offset-4" onClick={() => navigate('/food')}>
           {t('Åpne kaloridagboka', 'Open calorie diary')}
@@ -662,10 +654,7 @@ function DataSection() {
         />
         <span>
           {cloud
-            ? t(
-                'Alt synkes trygt til kontoen din. Last gjerne ned en kopi innimellom.',
-                'Everything syncs safely to your account. Feel free to download a copy now and then.',
-              )
+            ? t('Synkes til kontoen din.', 'Synced to your account.')
             : storage?.persisted
               ? t('Lagringen er beskyttet på denne enheten.', 'Storage is protected on this device.')
               : t(

@@ -5,6 +5,7 @@ import { BICEPS, FOREARMS, TRICEPS } from './arms';
 import { GLUTES, LEGS } from './lower';
 import { CARDIO, CORE } from './core';
 import { EXTRA } from './extra';
+import { SPORT } from './sport';
 import { EN } from './en';
 import { getLang } from '../../i18n';
 
@@ -22,6 +23,7 @@ export const LIBRARY: LibraryEntry[] = [
   ...GLUTES,
   ...CORE,
   ...CARDIO,
+  ...SPORT,
   ...EXTRA,
 ];
 
@@ -76,5 +78,5 @@ const GROUPS = new Map(LIBRARY.map((e) => [`ex-${e.slug}`, e.group]));
 
 /** Om en innebygd øvelse beholder det norske navnet i norsk språkdrakt. */
 export function keepsNorwegianName(exerciseId: string): boolean {
-  return NB_NAMED.has(slugOf(exerciseId)) || GROUPS.get(exerciseId) === 'Kondisjon';
+  return NB_NAMED.has(slugOf(exerciseId)) || GROUPS.get(exerciseId) === 'Kondisjon' || GROUPS.get(exerciseId) === 'Sport';
 }

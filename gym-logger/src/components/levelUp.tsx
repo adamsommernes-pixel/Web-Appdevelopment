@@ -2,9 +2,9 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from './Icon';
 import { TierEmblem, tierAccent } from './TierBadge';
-import { TIER_COUNT, tierAt, type LevelEvent } from '../lib/strength';
+import type { LevelEvent } from '../lib/strength';
 import { buzz } from '../lib/haptics';
-import { num, toDisplay } from '../lib/format';
+import { num } from '../lib/format';
 import { getSetting } from '../lib/settings';
 import { t } from '../i18n';
 
@@ -70,15 +70,6 @@ export function LevelHost() {
   return isLevelUp(ev) ? <LevelUpOverlay key={ev.id} ev={ev} /> : <RecordCard key={ev.id} ev={ev} />;
 }
 
-const setText = (ev: ShownLevelEvent) => {
-  const w = ev.after.bodyweightLoad
-    ? ev.weight > 0
-      ? `+${num(toDisplay(ev.weight, ev.unit), 1)} ${ev.unit}`
-      : t('Kroppsvekt', 'Bodyweight')
-    : `${num(toDisplay(ev.weight, ev.unit), 1)} ${ev.unit}`;
-  return `${w} × ${ev.reps}`;
-};
-
 /** Ny rekord uten nytt totalnivå: kort øverst som lukker seg selv. Trykk åpner øvelsen. */
 function RecordCard({ ev }: { ev: ShownLevelEvent }) {
   const navigate = useNavigate();
@@ -88,11 +79,7 @@ function RecordCard({ ev }: { ev: ShownLevelEvent }) {
   const fromScore = before && !liftUp ? before.score : ev.after.tier.min;
   const score = useTween(fromScore, ev.after.score, 1100, 300);
   const tier = ev.after.tier;
-  const top = tier.index === TIER_COUNT - 1;
-  const next = top ? null : tierAt(tier.index + 1);
-  const progress = top ? 1 : (score - tier.min) / 10;
   const accent = tierAccent(tier.index);
-  const gained = ev.after.score - (before?.score ?? 0);
 
   useEffect(() => {
     const leave = setTimeout(() => setLeaving(true), 3800);
@@ -103,6 +90,7 @@ function RecordCard({ ev }: { ev: ShownLevelEvent }) {
     };
   }, [ev.id]);
 
+  // Bare det viktigste: øvelsen, nivået og poengene. Just the lift, its level and its points.
   return (
     <div className="pointer-events-none fixed inset-x-0 top-0 z-[70] flex justify-center px-3 pt-safe">
       <div
@@ -117,49 +105,21 @@ function RecordCard({ ev }: { ev: ShownLevelEvent }) {
             navigate(`/exercise/${ev.exerciseId}`);
           }}
           aria-label={t(`${ev.exerciseLabel}: se rekorder og nivå`, `${ev.exerciseLabel}: see records and level`)}
-          className="block w-full p-4 pr-10 text-left"
+          className="flex w-full items-center gap-3 p-3 pr-10 text-left"
         >
-          <div className="flex items-center gap-3">
-            <span className="level-emblem-in shrink-0">
-              <TierEmblem index={tier.index} size={56} />
+          <span className="level-emblem-in shrink-0">
+            <TierEmblem index={tier.index} size={44} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm text-muted">{ev.exerciseLabel}</span>
+            <span className="block text-lg font-bold" style={{ color: accent }}>
+              {tier.name}
             </span>
-            <div className="min-w-0 flex-1">
-              <div className="text-[11px] font-semibold" style={{ color: accent }}>
-                {liftUp && before
-                  ? t('Nytt nivå på løftet', 'Lift level up')
-                  : before
-                    ? t('Ny rekord', 'New record')
-                    : t('Nytt rangert løft', 'New ranked lift')}
-              </div>
-              <div className="line-clamp-2 font-semibold">
-                {ev.exerciseLabel} · <span className="font-num">{setText(ev)}</span>
-              </div>
-              <div className="mt-0.5 text-xs text-muted">
-                {liftUp && before ? `${before.tier.name} → ` : ''}
-                <span className="font-semibold" style={{ color: accent }}>
-                  {tier.name}
-                </span>
-                {' · '}
-                <span className="font-num">+{num(gained, 1)}</span> {t('poeng', 'points')}
-              </div>
-            </div>
-            <div className="font-num shrink-0 text-right text-2xl font-bold" aria-hidden="true">
-              {num(score, 1)}
-            </div>
-          </div>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-raised">
-            <div className="h-full rounded-full" style={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%`, background: accent }} />
-          </div>
-          <div className="mt-1.5 flex justify-between text-[11px] text-faint">
-            <span>
-              {t('Totalt', 'Overall')}: {ev.overallAfter.tier.name} · <span className="font-num">{num(ev.overallAfter.score, 1)}</span>
-            </span>
-            {next && (
-              <span>
-                {Math.round(Math.max(0, Math.min(1, progress)) * 100)} % {t('til', 'to')} {next.name}
-              </span>
-            )}
-          </div>
+          </span>
+          <span className="shrink-0 text-right">
+            <span className="font-num block text-2xl font-bold">{num(score, 1)}</span>
+            <span className="block text-xs text-muted">{t('poeng', 'points')}</span>
+          </span>
         </button>
         <button
           type="button"
@@ -201,10 +161,7 @@ function LevelUpOverlay({ ev }: { ev: ShownLevelEvent }) {
         {tier.name}
       </h2>
       <p className="level-text-in mt-3 text-muted" style={{ animationDelay: '450ms' }}>
-        {ev.overallBefore.tier.name} → {tier.name} · <span className="font-num">{num(score, 1)}</span> {t('poeng', 'points')}
-      </p>
-      <p className="level-text-in mt-1 text-sm text-faint" style={{ animationDelay: '500ms' }}>
-        {ev.exerciseLabel} · {setText(ev)}
+        <span className="font-num">{num(score, 1)}</span> {t('poeng', 'points')}
       </p>
       <button
         ref={btn}

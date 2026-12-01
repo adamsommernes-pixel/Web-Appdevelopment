@@ -103,6 +103,15 @@ const METRICS: Record<ExerciseKind, { key: Metric; label: string; suffix: 'weigh
       suffix: 'min',
     },
   ],
+  sport: [
+    {
+      key: 'totalReps',
+      get label() {
+        return t('Tid', 'Time');
+      },
+      suffix: 'min',
+    },
+  ],
 };
 
 export function ExerciseDetail() {

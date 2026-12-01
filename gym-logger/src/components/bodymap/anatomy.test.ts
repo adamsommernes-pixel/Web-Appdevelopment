@@ -3,9 +3,9 @@ import { BACK, FRONT } from './anatomy';
 import { MUSCLE_GROUPS } from '../../db/types';
 
 describe('kroppskart', () => {
-  it('alle muskelgrupper unntatt kondisjon har minst én del', () => {
+  it('alle muskelgrupper unntatt kondisjon og sport har minst én del', () => {
     const groups = new Set([...FRONT, ...BACK].map((p) => p[0]));
-    for (const g of MUSCLE_GROUPS.filter((g) => g !== 'Kondisjon' && g !== 'Annet')) expect(groups.has(g), g).toBe(true);
+    for (const g of MUSCLE_GROUPS.filter((g) => g !== 'Kondisjon' && g !== 'Sport' && g !== 'Annet')) expect(groups.has(g), g).toBe(true);
   });
   it('alle polygoner er gyldige og innenfor tegneflaten', () => {
     for (const [, , pts] of [...FRONT, ...BACK]) {

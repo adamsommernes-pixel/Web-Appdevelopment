@@ -61,10 +61,7 @@ export function LevelPage() {
           </div>
         )}
         <p className="mt-3 max-w-xs text-sm text-pencil" data-level-explain>
-          {t(
-            'Nivået er snittet av ditt beste løft i press, trekk og bein, målt mot kroppsvekten din.',
-            'Your level is the average of your best lift in push, pull and legs, measured against your bodyweight.',
-          )}
+          {t('Snittet av ditt beste press-, trekk- og beinløft.', 'The average of your best push, pull and leg lift.')}
         </p>
       </div>
 
@@ -95,14 +92,14 @@ export function LevelPage() {
         {s.missing.length > 0 && (
           <Note>
             {t(
-              `Tren ${s.missing.map((c) => CATEGORY_LABEL[c].toLowerCase()).join(' og ')}-løft (se «Slik regnes det» nederst) for å låse opp full rangering. En kategori uten løft de siste ${ACTIVE_DAYS} dagene teller som 0.`,
-              `Train ${s.missing.map((c) => CATEGORY_LABEL[c].toLowerCase()).join(' and ')} lifts (see “How it works” at the bottom) to unlock your full rank. A category with no lift in the last ${ACTIVE_DAYS} days counts as 0.`,
+              `Tren ${s.missing.map((c) => CATEGORY_LABEL[c].toLowerCase()).join(' og ')}-løft for fullt nivå.`,
+              `Train ${s.missing.map((c) => CATEGORY_LABEL[c].toLowerCase()).join(' and ')} lifts for your full level.`,
             )}
           </Note>
         )}
         {!bwKnown && (
           <Note>
-            {t('Legg inn kroppsvekt for presis rangering. Nå brukes', 'Add your bodyweight for an accurate rank. Using')} {kg(bw)}.{' '}
+            {t('Antatt kroppsvekt', 'Assumed bodyweight')} {kg(bw)}.{' '}
             <Link to="/bodyweight" className="font-semibold text-accent underline">
               {t('Logg kroppsvekt', 'Log bodyweight')}
             </Link>
@@ -147,21 +144,18 @@ export function LevelPage() {
       <Fold title={t('Slik regnes det', 'How it works')}>
         <Card className="flex flex-col gap-2 p-3.5 text-sm text-muted">
           <p>
+            {t('Beste 1RM delt på kroppsvekt gir 0–100 poeng per løft.', 'Best 1RM divided by bodyweight gives 0–100 points per lift.')}
+          </p>
+          <p>
             {t(
-              'Vi tar ditt beste beregnede 1RM (fra sets med 1–10 reps) i nøkkelløft og deler på kroppsvekten. Det sammenlignes med vanlige styrkestandarder og gir 0–100 poeng per løft.',
-              'We take your best estimated 1RM (from sets of 1–10 reps) in key lifts and divide it by your bodyweight. That is compared with common strength standards and gives 0–100 points per lift.',
+              'Nivået er snittet av beste løft i press, trekk og bein.',
+              'Your level is the average of your best push, pull and leg lift.',
             )}
           </p>
           <p>
             {t(
-              'Nivået er snittet av det beste løftet i press, trekk og bein, så en balansert kropp kommer høyest. For pull-ups teller kroppsvekten med.',
-              'Your level is the average of your best lift in push, pull and legs, so a balanced body ranks highest. For pull-ups your bodyweight counts too.',
-            )}
-          </p>
-          <p>
-            {t(
-              `Disse løftene teller, og er merket med «Nivå» i appen. Alt annet logges som vanlig, men gir ikke nivå. Et løft må være trent de siste ${ACTIVE_DAYS} dagene for å telle; ellers vises det grått. Olympia krever nær verdensklasse i alle tre kategoriene.`,
-              `These lifts count, and are marked “Level” in the app. Everything else is logged as usual but gives no level. A lift must be trained in the last ${ACTIVE_DAYS} days to count; otherwise it is shown in grey. Olympia needs close to world-class strength in all three categories.`,
+              `Bare løft merket «Nivå» teller, og bare om de er trent de siste ${ACTIVE_DAYS} dagene.`,
+              `Only lifts marked “Level” count, and only if trained in the last ${ACTIVE_DAYS} days.`,
             )}
           </p>
           {CATEGORIES.map((c) => (
@@ -263,10 +257,7 @@ function LiftSections({ lifts, bw, unit, names }: { lifts: Lift[]; bw: number; u
             <>
               <SectionTitle>{t('Maskinløft · maks Sterk', 'Machine lifts · max Strong')}</SectionTitle>
               <p className="mb-2 text-xs text-muted" data-machine-note>
-                {t(
-                  'Maskiner gir høyst nivået Sterk, fordi vekten på stabelen varierer mye fra gym til gym. Vil du høyere, teller hovedløftet fullt ut: knebøy for beinpress, hack squat og beinspark, og pull-ups for nedtrekk.',
-                  'Machines give at most the Strong level, because stack weights vary a lot between gyms. To go higher, the main lift counts in full: squat for leg press, hack squat and leg extension, and pull-ups for lat pulldown.',
-                )}
+                {t('Maskiner gir høyst Sterk.', 'Machines give at most Strong.')}
               </p>
               <Card className="divide-y divide-line" data-machine-lifts>
                 {machines.map((l) => row(l))}
@@ -303,10 +294,7 @@ function LiftSections({ lifts, bw, unit, names }: { lifts: Lift[]; bw: number; u
             <>
               <SectionTitle>{t('Trener ikke lenger', 'No longer training')}</SectionTitle>
               <p className="mb-2 rounded-xl border border-warn/40 bg-warn/10 px-3 py-2 text-xs text-ink" data-retired-note>
-                {t(
-                  'Du får ikke påminnelser om disse, men nivået ditt påvirkes fortsatt: de teller ikke, så har du ingen andre løft i samme kategori, teller den kategorien som 0 og trekker nivået ned. Trener du løftet igjen, teller det med en gang.',
-                  'You will not get reminders about these, but your level is still affected: they do not count, so if you have no other lift in the same category, that category counts as 0 and pulls your level down. Train the lift again and it counts right away.',
-                )}
+                {t('Teller ikke i nivået før du trener dem igjen.', 'Not counted in your level until you train them again.')}
               </p>
               <Card className="divide-y divide-line" data-retired-lifts>
                 {gone.map((l) =>
@@ -355,19 +343,13 @@ function LiftRow({ l, bw, unit, name, extra }: { l: Lift; bw: number; unit: 'kg'
           </div>
           <div className="mt-1 text-xs text-pencil">
             {!l.active
-              ? t(
-                  `Sist trent for over ${ACTIVE_DAYS} dager siden, teller ikke nå. Tren det igjen, så teller det med en gang.`,
-                  `Last trained more than ${ACTIVE_DAYS} days ago, so it does not count now. Train it again and it counts right away.`,
-                )
+              ? t(`Ikke trent på ${ACTIVE_DAYS} dager`, `Not trained in ${ACTIVE_DAYS} days`)
               : l.capped
-                ? t(
-                    `1RM ${shown(l.e1rm)}. Taket er nådd: maskiner gir høyst Sterk.`,
-                    `1RM ${shown(l.e1rm)}. Cap reached: machines give at most Strong.`,
-                  )
+                ? t(`1RM ${shown(l.e1rm)} · maks for maskin`, `1RM ${shown(l.e1rm)} · machine max`)
                 : nextT && l.nextTierKg
                   ? t(
-                      `1RM nå ${shown(l.e1rm)}. Klarer du ${shown(l.nextTierKg)}, blir du ${nextT.name}.`,
-                      `1RM now ${shown(l.e1rm)}. Lift ${shown(l.nextTierKg)} to reach ${nextT.name}.`,
+                      `1RM ${shown(l.e1rm)} · ${shown(l.nextTierKg)} til ${nextT.name}`,
+                      `1RM ${shown(l.e1rm)} · ${shown(l.nextTierKg)} for ${nextT.name}`,
                     )
                   : t(`1RM ${shown(l.e1rm)} · toppnivået`, `1RM ${shown(l.e1rm)} · top level`)}
           </div>

@@ -10,6 +10,8 @@ export interface SetLike {
   /** Når den finnes, brukes den til å slå opp øvelsestypen (volum teller bare kg × reps). */
   exercise_id?: string;
   distance_km?: number | null;
+  /** Sport: valgfri statistikk (mål, poeng osv.). */
+  stats?: Record<string, number> | null;
 }
 
 /** Beregnet 1RM etter Epley. Ett rep = selve vekten. */
@@ -19,9 +21,10 @@ export function estimate1RM(weight: number, reps: number): number {
   return weight * (1 + reps / 30);
 }
 
-/** Sets som teller: fullført, ikke oppvarming, og med reps/tid (eller distanse). */
+/** Sets som teller: fullført, ikke oppvarming, og med reps/tid (eller distanse eller sportsstatistikk). */
 export function countsAsWork(s: SetLike): boolean {
-  return !!s.completed_at && s.set_type !== 'warmup' && (s.reps > 0 || (s.distance_km ?? 0) > 0);
+  const stats = !!s.stats && Object.values(s.stats).some((v) => v > 0);
+  return !!s.completed_at && s.set_type !== 'warmup' && (s.reps > 0 || (s.distance_km ?? 0) > 0 || stats);
 }
 
 const isWeightKind = (s: SetLike) => !s.exercise_id || kindOf(s.exercise_id) === 'weight';
@@ -78,6 +81,8 @@ export function detectPRs(set: SetLike, prior: SetLike[], kind: ExerciseKind = '
     if (set.reps > Math.max(...work.map((s) => s.reps)) + EPS) prs.push('time');
     return prs;
   }
+  // Sport: ingen rekorder foreløpig. No records for sports yet.
+  if (kind === 'sport') return prs;
   if (kind === 'cardio') {
     const d = set.distance_km ?? 0;
     if (d > 0 && d > Math.max(...work.map((s) => s.distance_km ?? 0)) + EPS) prs.push('distance');

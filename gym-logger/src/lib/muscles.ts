@@ -17,5 +17,6 @@ export const MUSCLE_COLOR: Record<MuscleGroup, string> = {
   Rumpe: '#909096',
   Mage: '#bcbcc1',
   Kondisjon: '#808086',
+  Sport: '#98989e',
   Annet: '#6c6c72',
 };

@@ -1,4 +1,5 @@
 import { db, now, uuid } from '../dexie';
+import { kindOf } from '../../lib/kinds';
 import type { RoutineExercise, Workout, WorkoutExercise, WorkoutSet } from '../types';
 import { getSetting } from '../../lib/settings';
 import { defaultWorkoutName } from '../../lib/format';
@@ -120,7 +121,8 @@ export async function addExerciseToWorkout(
   );
   // Forhåndsutfyll med det du gjorde sist.
   const last = (await lastPerformance(exerciseId, workoutId)).filter((s) => s.set_type !== 'warmup');
-  const count = opts.sets ?? Math.max(last.length, 3);
+  // Sport: én rad per kamp. Sport: one row per match.
+  const count = opts.sets ?? (kindOf(exerciseId) === 'sport' ? 1 : Math.max(last.length, 3));
   const rows: WorkoutSet[] = [];
   for (let i = 0; i < count; i++) {
     const ref = last[i] ?? last[last.length - 1];
@@ -168,7 +170,7 @@ export async function addSet(we: WorkoutExercise): Promise<void> {
 // Endringer på sets leser først og skriver så. De kjøres i en rw-transaksjon, slik at Dexie
 // kjører dem én om gangen: en rask «fullfør» kan da ikke overskrive en vekt som akkurat ble lagret.
 
-export async function updateSet(id: string, patch: Partial<Pick<WorkoutSet, 'weight' | 'reps' | 'set_type' | 'distance_km'>>) {
+export async function updateSet(id: string, patch: Partial<Pick<WorkoutSet, 'weight' | 'reps' | 'set_type' | 'distance_km' | 'stats'>>) {
   await db.transaction('rw', db.sets, async () => {
     const s = await db.sets.get(id);
     if (s) await db.sets.put(touched({ ...s, ...patch }));

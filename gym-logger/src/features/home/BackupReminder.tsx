@@ -33,10 +33,7 @@ export function BackupReminder() {
         <div className="min-w-0 flex-1">
           <p className="font-semibold">{t('Ta en backup', 'Back up your data')}</p>
           <p className="mt-0.5 text-sm text-muted">
-            {t(
-              'Øktene dine ligger bare på denne enheten. Last ned en backup og lagre den trygt, så mister du ingenting om telefonen blir borte.',
-              'Your workouts only live on this device. Download a backup and keep it safe, so you lose nothing if the phone is lost.',
-            )}
+            {t('Øktene ligger bare på denne telefonen.', 'Your workouts are only on this phone.')}
           </p>
         </div>
       </div>

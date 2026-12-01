@@ -189,15 +189,74 @@ export function Sheet({
   );
 }
 
-/** Liste med valg i et ark (brukes som meny). */
-export function ActionList({ actions }: { actions: { label: string; icon?: IconName; danger?: boolean; onClick: () => void }[] }) {
+export interface Action {
+  label: string;
+  icon?: IconName;
+  danger?: boolean;
+  /** Vis som flis øverst (verktøy man bruker ofte). Kort tekst i `short`. Shown as a tile at the top. */
+  tile?: boolean;
+  short?: string;
+  onClick: () => void;
+}
+
+/**
+ * Liste med valg i et ark (brukes som meny). Med `grouped` (øvelsesmenyen i økta): fliser for verktøy øverst,
+ * en samlet boks med valg, og farlige valg i en egen boks. With `grouped`: tool tiles, one box, destructive apart.
+ */
+export function ActionList({ actions, grouped }: { actions: Action[]; grouped?: boolean }) {
+  if (!grouped) {
+    return (
+      <div className="flex flex-col gap-2">
+        {actions.map((a) => (
+          <Button
+            key={a.label}
+            variant={a.danger ? 'danger' : 'secondary'}
+            icon={a.icon}
+            full
+            onClick={a.onClick}
+            className="justify-start"
+          >
+            {a.label}
+          </Button>
+        ))}
+      </div>
+    );
+  }
+  const tiles = actions.filter((a) => a.tile && !a.danger);
+  const normal = actions.filter((a) => !a.tile && !a.danger);
+  const danger = actions.filter((a) => a.danger);
+  const row = (a: Action) => (
+    <button
+      key={a.label}
+      type="button"
+      onClick={a.onClick}
+      className={`flex min-h-12 w-full items-center gap-3 px-3.5 text-left text-[15px] active:bg-line ${a.danger ? 'text-danger' : 'text-ink'}`}
+    >
+      {a.icon && <Icon name={a.icon} size={18} className={a.danger ? '' : 'text-muted'} />}
+      <span className="min-w-0 flex-1 truncate">{a.label}</span>
+    </button>
+  );
+  const group = (list: Action[]) => <div className="divide-y divide-line overflow-hidden rounded-xl bg-raised">{list.map(row)}</div>;
   return (
-    <div className="flex flex-col gap-2">
-      {actions.map((a) => (
-        <Button key={a.label} variant={a.danger ? 'danger' : 'secondary'} icon={a.icon} full onClick={a.onClick} className="justify-start">
-          {a.label}
-        </Button>
-      ))}
+    <div className="flex flex-col gap-3">
+      {tiles.length > 0 && (
+        <div className={`grid gap-2 ${tiles.length >= 4 ? 'grid-cols-4' : tiles.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+          {tiles.map((a) => (
+            <button
+              key={a.label}
+              type="button"
+              onClick={a.onClick}
+              aria-label={a.label}
+              className="flex min-h-[4.25rem] flex-col items-center justify-center gap-1.5 rounded-xl bg-raised px-1 text-xs font-medium text-ink active:bg-line"
+            >
+              {a.icon && <Icon name={a.icon} size={20} className="text-muted" />}
+              <span className="max-w-full truncate">{a.short ?? a.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {normal.length > 0 && group(normal)}
+      {danger.length > 0 && group(danger)}
     </div>
   );
 }

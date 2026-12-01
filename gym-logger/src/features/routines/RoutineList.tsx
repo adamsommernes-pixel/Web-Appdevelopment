@@ -160,13 +160,7 @@ export function RoutineList() {
       </button>
       {routines && routines.length > 0 && (
         <>
-          <h2 className="text-[15px] font-semibold text-ink">{t('Mine rutiner', 'My routines')}</h2>
-          <p className="mt-1 mb-3 text-sm text-faint">
-            {t(
-              'Rekkefølgen bestemmer hvilken rutine som står for tur. Etter den siste begynner den på toppen igjen. Samle rutiner i mapper med «Mappe».',
-              'The order decides which routine is up next. After the last one it starts from the top again. Group routines in folders with “Folder”.',
-            )}
-          </p>
+          <h2 className="mb-3 text-[15px] font-semibold text-ink">{t('Mine rutiner', 'My routines')}</h2>
         </>
       )}
       {routines && routines.length === 0 && (
