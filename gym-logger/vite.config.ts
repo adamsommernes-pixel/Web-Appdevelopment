@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { normalizeSupabaseConfig } from './src/lib/supabaseConfig';
 import pkg from './package.json' with { type: 'json' };
+import stamp from './app-stamp.json' with { type: 'json' };
 
 // Stopp bygget med en tydelig melding hvis Supabase-verdiene er feil, i stedet for en mørk skjerm på nettet.
 const sbConfig = normalizeSupabaseConfig(process.env.VITE_SUPABASE_URL, process.env.VITE_SUPABASE_ANON_KEY);
@@ -14,6 +15,7 @@ if (sbConfig && 'error' in sbConfig) {
 // BASE_PATH settes av GitHub Actions (f.eks. /CrazyGames/). Lokalt: /
 // ARTIFACT=1 bygger en versjon for claude.ai: relative stier og ingen service worker.
 const artifact = process.env.ARTIFACT === '1';
+const sameStamp = stamp.version === pkg.version;
 const base = artifact ? './' : (process.env.BASE_PATH ?? '/');
 
 export default defineConfig({
@@ -21,10 +23,17 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
     // GitHub Actions gir løpenummer og commit; lokalt står det «lokal».
+    // Samme versjon som i app-stamp.json: bruk det lagrede stempelet, så en publisering som bare endrer nettsiden
+    // gir nøyaktig de samme appfilene og telefonene ikke tror det er en ny versjon. Ny versjon: nytt stempel.
+    // Same version as app-stamp.json: reuse its stamp, so a website-only publish rebuilds identical app files.
     __APP_BUILD__: JSON.stringify(
-      process.env.GITHUB_RUN_NUMBER ? `${process.env.GITHUB_RUN_NUMBER} · ${(process.env.GITHUB_SHA ?? '').slice(0, 7)}` : 'lokal',
+      sameStamp
+        ? stamp.build
+        : process.env.GITHUB_RUN_NUMBER
+          ? `${process.env.GITHUB_RUN_NUMBER} · ${(process.env.GITHUB_SHA ?? '').slice(0, 7)}`
+          : 'lokal',
     ),
-    __APP_BUILT_AT__: JSON.stringify(new Date().toISOString()),
+    __APP_BUILT_AT__: JSON.stringify(sameStamp ? stamp.builtAt : new Date().toISOString()),
     __ARTIFACT__: JSON.stringify(artifact),
   },
   build: artifact ? { outDir: 'dist-artifact' } : undefined,

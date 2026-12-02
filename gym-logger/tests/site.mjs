@@ -71,6 +71,9 @@ try {
     assert.ok(await img.evaluate((i) => i.complete && i.naturalWidth > 0), `bildet lastet: ${await img.getAttribute('src')}`);
   }
   assert.equal(await page.getByText(/Gratis · ingen reklame/).count(), 0, 'ingen salgspunkt-linje');
+  assert.equal(await page.locator('.ladder li').count(), 10, 'alle ti nivåene står i stigen');
+  assert.equal(await page.locator('.trust, ul svg').count(), 0, 'ingen avhakingsliste med salgspunkter');
+  await page.getByRole('heading', { name: 'Dette gjør vi aldri' }).waitFor();
   // Nettsiden er svart-hvit: ingen farger i CSS-en (skjermbildene er bilder og teller ikke).
   const css = await page.evaluate(() => [...document.styleSheets].flatMap((sh) => [...sh.cssRules].map((r) => r.cssText)).join(' '));
   const colours = [...css.matchAll(/#([0-9a-f]{6})\b/gi)].map((m) => m[1].toLowerCase());

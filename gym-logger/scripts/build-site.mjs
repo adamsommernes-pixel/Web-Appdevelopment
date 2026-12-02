@@ -52,6 +52,7 @@ const fonts = {
   'space-grotesk-700.woff2': '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2',
   'space-grotesk-500.woff2': '@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2',
   'inter.woff2': '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
+  'plex-mono-500.woff2': '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2',
 };
 for (const [name, src] of Object.entries(fonts)) cpSync(`node_modules/${src}`, `${out}/fonts/${name}`);
 // GitHub Pages: ikke kjør Jekyll (filer som starter med _ skal med).
