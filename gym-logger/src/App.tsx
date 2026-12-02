@@ -33,6 +33,7 @@ import { HistoryList } from './features/history/HistoryList';
 import { WorkoutDetail } from './features/history/WorkoutDetail';
 import { RoutineList } from './features/routines/RoutineList';
 import { RoutineEditor } from './features/routines/RoutineEditor';
+import { RoutinePage } from './features/routines/RoutinePage';
 import { Summary } from './features/summary/Summary';
 import { ProfilePage } from './features/profile/ProfilePage';
 import { EditProfile } from './features/profile/EditProfile';
@@ -194,7 +195,8 @@ function SignedIn({ user }: { user: AuthUser }) {
           <Route path="/summary/:id" element={<Summary />} />
           <Route path="/routines" element={<RoutineList />} />
           <Route path="/routines/new" element={<RoutineEditor />} />
-          <Route path="/routines/:id" element={<RoutineEditor />} />
+          <Route path="/routines/:id" element={<RoutinePage />} />
+          <Route path="/routines/:id/edit" element={<RoutineEditor />} />
           <Route
             path="/progress"
             element={

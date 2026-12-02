@@ -63,7 +63,7 @@ export function KeepFollowersSheet({ people, onClose }: { people: Person[]; onCl
       {picking ? (
         <>
           <p className="mb-2 text-sm text-faint">{t('Kryss av dem du vil fjerne.', 'Tick the ones you want to remove.')}</p>
-          <ul className="mb-4 flex flex-col divide-y divide-line rounded-xl border border-line">
+          <ul className="mb-4 flex flex-col divide-y divide-line bg-raised rounded-xl">
             {people.map((p) => (
               <li key={p.user_id}>
                 <label className="flex min-h-14 cursor-pointer items-center gap-3 px-3 py-2">

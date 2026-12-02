@@ -73,7 +73,7 @@ export function EditProfile() {
       title={t('Rediger profil', 'Edit profile')}
       back
       actions={
-        <Button className="min-h-10 px-4" onClick={() => void save()}>
+        <Button size="sm" onClick={() => void save()}>
           {t('Lagre', 'Save')}
         </Button>
       }

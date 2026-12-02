@@ -30,7 +30,7 @@ function LocalNote() {
   const { backend } = useAuth();
   if (backend.kind !== 'local') return null;
   return (
-    <p className="mt-6 flex gap-2 rounded-xl border border-line bg-surface p-3 text-sm text-muted">
+    <p className="mt-6 flex gap-2 rounded-xl bg-surface p-3 text-sm text-muted">
       <Icon name="lock" size={18} className="mt-0.5 shrink-0 text-accent" />
       {t(
         'Kontoen og øktene lagres på denne enheten, med kryptert passord. Sky-synk mellom enheter kan slås på senere.',
@@ -102,13 +102,13 @@ export function SignUp() {
           'Tap the link in the email to confirm your account, then log in.',
         )}
       >
-        <div className="rounded-xl border border-line bg-surface p-4" data-sent-to>
+        <div className="rounded-xl bg-surface p-4" data-sent-to>
           <div className="text-sm text-muted">{t('Sendt til', 'Sent to')}</div>
           <div className="mt-0.5 flex items-center gap-2 text-lg font-semibold break-all">
             <Icon name="check" size={18} className="shrink-0 text-accent" />
             {email.trim()}
           </div>
-          <p className="mt-2 text-xs text-faint">
+          <p className="mt-2 text-[13px] text-faint">
             {t('Finner du den ikke? Sjekk søppelpost eller kampanjer.', "Can't find it? Check your spam or promotions folder.")}
           </p>
         </div>
@@ -118,7 +118,7 @@ export function SignUp() {
           </Link>
           <button
             type="button"
-            className="min-h-12 rounded-xl border border-line font-semibold text-ink active:bg-raised"
+            className="min-h-12 rounded-xl font-semibold text-ink active:bg-line"
             onClick={() => {
               setConfirm(false);
               setFixEmail(true);
@@ -182,7 +182,7 @@ export function SignUp() {
                 </Button>
               )}
             </div>
-            <p className="mt-2 text-xs text-faint">
+            <p className="mt-2 text-[13px] text-faint">
               {t('Eller bruk en annen e-postadresse over.', 'Or use a different email address above.')}
             </p>
           </div>
@@ -203,7 +203,7 @@ export function SignUp() {
         >
           {busy ? t('Lager konto …', 'Creating account …') : t('Lag konto', 'Create account')}
         </button>
-        <p className="text-center text-xs text-faint">
+        <p className="text-center text-[13px] text-faint">
           {t('Ved å lage konto godtar du', 'By creating an account you accept the')}{' '}
           <Link to="/terms" className="underline">
             {t('vilkårene', 'terms of use')}

@@ -32,7 +32,7 @@ export function LevelNudge({ profile }: { profile: StrengthProfile }) {
   const names = n.ids.slice(0, 2).map((id) => exerciseName(exMap.get(id)));
   const list = names.join(t(' og ', ' and ')) + (n.ids.length > 2 ? t(` og ${n.ids.length - 2} til`, ` and ${n.ids.length - 2} more`) : '');
   return (
-    <Link to="/level" className="mt-1.5 flex items-center gap-1.5 text-xs text-muted" data-level-nudge={n.kind}>
+    <Link to="/level" className="mt-1.5 flex items-center gap-1.5 text-[13px] text-muted" data-level-nudge={n.kind}>
       <Icon name="info" size={13} className="shrink-0 text-warn" />
       <span>
         {n.kind === 'dropped'

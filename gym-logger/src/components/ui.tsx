@@ -7,27 +7,35 @@ import { t } from '../i18n';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
+// Fylt aksent for hovedvalget, nøytral flate for resten, ingen kantlinjer. Filled accent for the main action.
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-accent text-on-accent font-semibold active:bg-accent-strong active:scale-[0.98]',
-  secondary: 'bg-raised text-ink border border-line font-medium active:bg-line active:scale-[0.98]',
-  ghost: 'text-accent font-medium active:bg-raised',
-  danger: 'bg-raised text-danger border border-line font-medium active:bg-line',
+  primary: 'bg-accent text-on-accent font-semibold active:brightness-110',
+  secondary: 'bg-raised text-ink font-medium active:bg-line',
+  ghost: 'text-accent font-semibold active:bg-raised',
+  danger: 'bg-raised text-danger font-medium active:bg-line',
 };
 
 export function Button({
   variant = 'primary',
   icon,
   full,
+  size = 'md',
   className = '',
   children,
   ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; icon?: IconName; full?: boolean }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: Variant;
+  icon?: IconName;
+  full?: boolean;
+  /** «sm»: kompakt pille, f.eks. Lagre/Avslutt i toppen. Compact pill for header actions. */
+  size?: 'md' | 'sm';
+}) {
   return (
     <button
       type="button"
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-base transition active:scale-[0.98] disabled:opacity-40 disabled:shadow-none ${
-        VARIANTS[variant]
-      } ${full ? 'w-full' : ''} ${className}`}
+      className={`press inline-flex items-center justify-center gap-2 disabled:opacity-40 disabled:shadow-none ${
+        size === 'sm' ? 'min-h-9 rounded-full px-4 text-[15px]' : 'min-h-12 rounded-xl px-4 text-[17px]'
+      } ${VARIANTS[variant]} ${full ? 'w-full' : ''} ${className}`}
       {...rest}
     >
       {icon && <Icon name={icon} size={20} />}
@@ -78,7 +86,7 @@ export function Page({
   const navigate = useNavigate();
   return (
     <div className="mx-auto w-full max-w-xl">
-      <header className="pt-safe sticky top-0 z-20 border-b border-line bg-bg">
+      <header className="pt-safe sticky top-0 z-20 bg-bg/90 backdrop-blur-xl">
         <div className="flex min-h-12 items-center gap-1 px-2">
           {back ? <IconButton icon="back" label={t('Tilbake', 'Back')} onClick={() => navigate(-1)} /> : <span className="w-2" />}
           {brand ? (
@@ -87,7 +95,7 @@ export function Page({
               <h1 className="truncate text-xl font-bold">{title}</h1>
             </div>
           ) : (
-            <h1 className="min-w-0 flex-1 truncate py-1 text-[1.75rem] leading-tight font-bold tracking-tight">{title}</h1>
+            <h1 className="min-w-0 flex-1 truncate py-1 text-[2rem] leading-tight font-bold tracking-tight">{title}</h1>
           )}
           {actions}
         </div>
@@ -109,7 +117,7 @@ export function EmptyState({ icon, title, text, children }: { icon: IconName; ti
           <rect x="131" y="16" width="7" height="24" rx="2" />
           <rect x="140" y="10" width="10" height="36" rx="2" />
         </svg>
-        <span className="absolute top-1/2 left-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-line bg-bg text-muted">
+        <span className="absolute top-1/2 left-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-raised text-muted">
           <Icon name={icon} size={22} strokeWidth={1.6} />
         </span>
       </div>
@@ -174,7 +182,7 @@ export function Sheet({
         onClick={onClose}
       />
       <div
-        className={`pb-safe relative flex w-full max-w-xl ${closing ? 'sheet-out' : 'animate-sheet'} flex-col rounded-t-2xl border-t border-line bg-surface shadow-[0_-12px_40px_rgb(0_0_0/0.6)] ${
+        className={`pb-safe relative flex w-full max-w-xl ${closing ? 'sheet-out' : 'animate-sheet'} flex-col rounded-t-3xl bg-surface shadow-[0_-12px_40px_rgb(0_0_0/0.6)] ${
           tall ? 'h-[88vh]' : 'max-h-[88vh]'
         }`}
       >
@@ -195,6 +203,8 @@ export interface Action {
   danger?: boolean;
   /** Vis som flis øverst (verktøy man bruker ofte). Kort tekst i `short`. Shown as a tile at the top. */
   tile?: boolean;
+  /** Hovedvalget blant flisene, i aksentfargen. The main tile, in the accent colour. */
+  primary?: boolean;
   short?: string;
   onClick: () => void;
 }
@@ -247,9 +257,11 @@ export function ActionList({ actions, grouped }: { actions: Action[]; grouped?: 
               type="button"
               onClick={a.onClick}
               aria-label={a.label}
-              className="flex min-h-[4.25rem] flex-col items-center justify-center gap-1.5 rounded-xl bg-raised px-1 text-xs font-medium text-ink active:bg-line"
+              className={`press flex min-h-[4.5rem] flex-col items-center justify-center gap-1.5 rounded-2xl px-1 text-[13px] font-semibold ${
+                a.primary ? 'bg-accent text-on-accent' : 'bg-raised text-ink active:bg-line'
+              }`}
             >
-              {a.icon && <Icon name={a.icon} size={20} className="text-muted" />}
+              {a.icon && <Icon name={a.icon} size={22} className={a.primary ? '' : 'text-muted'} />}
               <span className="max-w-full truncate">{a.short ?? a.label}</span>
             </button>
           ))}
@@ -332,7 +344,7 @@ export function NumberStepper({
   const plus = useRepeat(() => change(step));
   const btn = `grid place-items-center text-accent active:bg-line select-none touch-none ${size === 'lg' ? 'size-14 text-2xl' : 'size-11 text-xl'}`;
   return (
-    <div className="flex items-center rounded-xl border border-line bg-raised" role="group" aria-label={label}>
+    <div className="flex items-center rounded-xl bg-raised" role="group" aria-label={label}>
       <button type="button" aria-label={`${label} minus`} className={`${btn} rounded-l-2xl`} {...minus}>
         −
       </button>
@@ -352,8 +364,8 @@ export function Chip({ active, children, onClick }: { active?: boolean; children
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`min-h-9 shrink-0 rounded-full border px-3 text-sm ${
-        active ? 'border-accent bg-accent-soft text-accent-strong' : 'border-line bg-raised text-muted'
+      className={`press min-h-9 shrink-0 rounded-full px-3.5 text-[15px] font-medium ${
+        active ? 'bg-accent text-on-accent' : 'bg-raised text-ink'
       }`}
     >
       {children}
@@ -363,7 +375,7 @@ export function Chip({ active, children, onClick }: { active?: boolean; children
 
 export function PRBadge({ label }: { label?: string }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-mark-soft px-2 py-0.5 text-xs font-semibold text-mark-strong">
+    <span className="inline-flex items-center gap-1 rounded-full bg-mark-soft px-2 py-0.5 text-[13px] font-semibold text-mark-strong">
       <Icon name="trophy" size={13} />
       {label ?? 'PR'}
     </span>
@@ -371,8 +383,8 @@ export function PRBadge({ label }: { label?: string }) {
 }
 
 export function SectionTitle({ children }: { children: ReactNode }) {
-  // Seksjonsoverskrift som i en trykt logg: små versaler med luft. Section heading: small caps-style label.
-  return <h2 className="mt-7 mb-2 text-xs font-semibold tracking-[0.08em] text-muted uppercase">{children}</h2>;
+  // Seksjonsoverskrift: tydelig, i vanlig skrift (ikke små grå versaler). Section heading: clear, sentence case.
+  return <h2 className="mt-6 mb-2.5 px-1 text-xl font-bold text-ink">{children}</h2>;
 }
 
 /** Liten nøkkeltall-boks. */
@@ -380,10 +392,11 @@ export function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="card py-2 text-center">
       <div className="font-num text-lg font-bold">{value}</div>
-      <div className="text-xs text-muted">{label}</div>
+      <div className="text-[13px] text-muted">{label}</div>
     </div>
   );
 }
 
+// Fylte felt uten kantlinje (som iOS); aksentring ved fokus. Filled fields, accent ring on focus.
 export const inputClass =
-  'min-h-11 w-full rounded-xl border border-line bg-raised px-3 text-base outline-none placeholder:text-faint focus:border-accent';
+  'min-h-12 w-full rounded-xl bg-raised px-3.5 text-[17px] outline-none placeholder:text-faint focus:ring-2 focus:ring-accent/60';

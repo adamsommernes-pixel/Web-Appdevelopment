@@ -156,14 +156,14 @@ export function CreateChallengeSheet({
               )}
             </p>
           ) : (
-            <ul className="flex flex-col divide-y divide-line rounded-xl border border-line">
+            <ul className="flex flex-col divide-y divide-line bg-raised rounded-xl">
               {candidates.map((p) => (
                 <li key={p.user_id}>
                   <label className="flex min-h-14 cursor-pointer items-center gap-3 px-3 py-2">
                     <Avatar name={p.display_name} color={p.color} size={34} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{p.display_name}</span>
-                      <span className="block truncate text-xs text-faint">@{p.handle}</span>
+                      <span className="block truncate text-[13px] text-faint">@{p.handle}</span>
                     </span>
                     <input
                       type="checkbox"

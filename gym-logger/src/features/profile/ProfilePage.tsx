@@ -15,7 +15,7 @@ import { useAuth, useUser } from '../../auth/AuthProvider';
 import { AuthError } from '../../auth/types';
 import { setSetting, useSetting } from '../../lib/settings';
 import { dateShort, duration, num } from '../../lib/format';
-import { Button, Card, Chip, NumberStepper, Page, SectionTitle, Sheet, inputClass } from '../../components/ui';
+import { Button, Chip, NumberStepper, Page, SectionTitle, Sheet, inputClass } from '../../components/ui';
 import { PasswordField } from '../../components/widgets';
 import { Icon, type IconName } from '../../components/Icon';
 import { askConfirm } from '../../components/confirm';
@@ -25,7 +25,8 @@ import { AccountTypeCard } from '../social/AccountTypeCard';
 import { SocialProfileSection } from '../social/SocialProfileSection';
 import { LanguageToggle } from '../../components/LanguageToggle';
 import { locale, t, useLang } from '../../i18n';
-import { SWATCHES } from '../../lib/theme';
+import { resolvedTheme, setAppearance, useAppearance } from '../../lib/appearance';
+import { SWATCHES, shownSwatch } from '../../lib/theme';
 import { shareApp } from '../../lib/shareApp';
 import { disableCoach, enableCoach } from '../coach/actions';
 
@@ -41,13 +42,13 @@ export function ProfilePage() {
   return (
     <Page title={t('Profil', 'Profile')}>
       {/* Bare navn og en linje om deg. Just your name and one line. */}
-      <section className="pt-1 pb-2">
+      <section className="bubble px-4 py-3.5">
         <h2 className="text-2xl font-bold">{profile?.name || user.name}</h2>
         <p className="mt-1 text-sm text-muted">
           {profile ? GOAL_LABEL[profile.goal] : ''} · {profile?.weekly_target ?? 3} {t('økter i uka', 'workouts a week')} ·{' '}
           {t('Medlem siden', 'Member since')} {since}
         </p>
-        <button type="button" className="mt-2 text-sm underline underline-offset-4" onClick={() => navigate('/profile/edit')}>
+        <button type="button" className="mt-2 text-sm font-medium text-accent" onClick={() => navigate('/profile/edit')}>
           {t('Rediger profil', 'Edit profile')}
         </button>
       </section>
@@ -75,7 +76,7 @@ export function ProfilePage() {
       <SectionTitle>{t('Konto', 'Account')}</SectionTitle>
       <AccountSection />
 
-      <div className="mt-10 flex flex-col items-center gap-1.5 text-center text-xs text-faint">
+      <div className="mt-10 flex flex-col items-center gap-1.5 text-center text-[13px] text-faint">
         <Logo size={22} className="text-sm text-muted" />
         <span>
           {t('Versjon', 'Version')} {__APP_VERSION__} ({t('bygg', 'build')} {__APP_BUILD__}) ·{' '}
@@ -109,7 +110,7 @@ function Row({
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-14 w-full items-center gap-3 py-2 text-left active:bg-raised"
+      className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2 text-left active:bg-line"
       data-icon={icon}
     >
       <span className="flex-1">
@@ -129,7 +130,7 @@ function AccountSection() {
 
   return (
     <>
-      <Card className="divide-y divide-line overflow-hidden">
+      <div className="bubble divide-y divide-line">
         <div className="flex items-center gap-3 px-4 py-3">
           <Icon name="mail" size={20} className="text-muted" />
           <span className="min-w-0 flex-1">
@@ -185,7 +186,7 @@ function AccountSection() {
           }}
         />
         <Row icon="trash" title={t('Slett konto', 'Delete account')} danger onClick={() => setSheet('delete')} />
-      </Card>
+      </div>
 
       <PasswordSheet open={sheet === 'password'} onClose={() => setSheet(null)} onSubmit={changePassword} />
       <DeleteSheet open={sheet === 'delete'} onClose={() => setSheet(null)} onSubmit={deleteAccount} />
@@ -313,7 +314,7 @@ function DeleteSheet({ open, onClose, onSubmit }: { open: boolean; onClose: () =
         <button
           type="submit"
           disabled={busy || word.trim().toUpperCase() !== t('SLETT', 'DELETE') || !pw}
-          className="min-h-12 rounded-xl bg-danger font-semibold text-black disabled:opacity-40"
+          className="min-h-12 rounded-xl bg-danger font-semibold text-white disabled:opacity-40"
         >
           {busy ? t('Sletter …', 'Deleting …') : t('Slett konto for godt', 'Delete account for good')}
         </button>
@@ -327,7 +328,7 @@ function CoachSection() {
   const coach = useSetting('coach');
   const navigate = useNavigate();
   return (
-    <div data-coach-setting>
+    <div data-coach-setting className="bubble px-3.5 pb-1">
       <Toggle
         label={t('Bruk RepGrade Coach', 'Use RepGrade Coach')}
         checked={!!coach}
@@ -337,7 +338,7 @@ function CoachSection() {
         {t('Lager hver økt for deg og øker vekten når du er klar.', 'Builds each workout for you and adds weight when you are ready.')}
       </p>
       {coach && (
-        <button type="button" className="pb-2 text-sm underline underline-offset-4" onClick={() => navigate('/coach')}>
+        <button type="button" className="pb-2 text-sm font-medium text-accent" onClick={() => navigate('/coach')}>
           {t('Se planen og endre rekkefølgen', 'See the plan and change the order')}
         </button>
       )}
@@ -350,11 +351,11 @@ function CaloriesSection() {
   const on = useSetting('calories');
   const navigate = useNavigate();
   return (
-    <div data-calories-setting>
+    <div data-calories-setting className="bubble px-3.5 pb-1">
       <Toggle label={t('Bruk kaloridagbok', 'Use calorie diary')} checked={on === true} onChange={(v) => void setSetting('calories', v)} />
       <p className="pb-2 text-sm text-pencil">{t('Logg mat og følg et dagsmål.', 'Log food and follow a daily goal.')}</p>
       {on === true && (
-        <button type="button" className="pb-2 text-sm underline underline-offset-4" onClick={() => navigate('/food')}>
+        <button type="button" className="pb-2 text-sm font-medium text-accent" onClick={() => navigate('/food')}>
           {t('Åpne kaloridagboka', 'Open calorie diary')}
         </button>
       )}
@@ -373,9 +374,7 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
     >
       <span>{label}</span>
       <span className={`relative h-7 w-12 rounded-full transition-colors ${checked ? 'bg-accent' : 'bg-line'}`}>
-        <span
-          className={`absolute top-0.5 size-6 rounded-full shadow transition-all ${checked ? 'left-[22px] bg-bg' : 'left-0.5 bg-ink'}`}
-        />
+        <span className={`absolute top-0.5 size-6 rounded-full shadow transition-all bg-white ${checked ? 'left-[22px]' : 'left-0.5'}`} />
       </span>
     </button>
   );
@@ -412,7 +411,7 @@ function RestPushSetting() {
       ) : (
         <div className="min-h-12 py-2">
           <div>{t('Varsel når pausen er over (også med låst skjerm)', 'Notify when rest is over (even when locked)')}</div>
-          <div className="text-xs text-muted">{t('Krever konto på nett.', 'Requires an online account.')}</div>
+          <div className="text-[13px] text-muted">{t('Krever konto på nett.', 'Requires an online account.')}</div>
         </div>
       )}
       {on && user.kind === 'cloud' && (
@@ -433,7 +432,7 @@ function RestPushSetting() {
           {t('Send testvarsel', 'Send test notification')}
         </button>
       )}
-      <p className="text-xs text-muted">
+      <p className="text-[13px] text-muted">
         {msg ??
           (lastPushError() ? t(`Siste feil: ${lastPushError()}`, `Last error: ${lastPushError()}`) : null) ??
           (status === 'ready'
@@ -469,12 +468,12 @@ function Group({
         type="button"
         aria-expanded={open}
         onClick={onToggle}
-        className="flex min-h-14 w-full items-center gap-3 py-2 text-left active:bg-raised"
+        className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2 text-left active:bg-line"
         data-icon={icon}
       >
         <span className="min-w-0 flex-1">
           <span className="block">{title}</span>
-          {summary && <span className="block truncate text-xs text-faint">{summary}</span>}
+          {summary && <span className="block truncate text-[13px] text-faint">{summary}</span>}
         </span>
         <Icon name="down" size={18} className={`shrink-0 text-faint transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
@@ -493,24 +492,53 @@ function SettingsSection() {
   const keepAwake = useSetting('keepAwake');
   const restPush = useSetting('restPush');
   const lang = useLang();
+  const appearance = useAppearance();
+  const appearanceTheme = resolvedTheme(appearance);
   const [open, setOpen] = useState<string | null>(null);
   const toggle = (k: string) => setOpen((o) => (o === k ? null : k));
   const user = useUser();
   const profile = useLiveQuery(() => getProfile(user.id), [user.id]);
-  const colour = SWATCHES.find((sw) => sw.hex === profile?.color);
+  const saved = SWATCHES.find((sw) => sw.hex === profile?.color);
+  const colour = saved ? shownSwatch(saved, appearanceTheme === 'light') : undefined;
   const on = (v: boolean) => (v ? t('på', 'on') : t('av', 'off'));
   return (
-    <Card className="divide-y divide-line overflow-hidden">
+    <div className="bubble divide-y divide-line">
       <Group
         icon="sparkle"
         title={t('Design', 'Design')}
-        summary={`${lang === 'nb' ? 'Norsk' : 'English'}${colour ? ` · ${t(colour.nb, colour.en)}` : ''}`}
+        summary={`${lang === 'nb' ? 'Norsk' : 'English'} · ${
+          appearance === 'light' ? t('Lys', 'Light') : appearance === 'dark' ? t('Mørk', 'Dark') : t('System', 'System')
+        }${colour ? ` · ${t(colour.nb, colour.en)}` : ''}`}
         open={open === 'design'}
         onToggle={() => toggle('design')}
       >
         <div className="flex items-center justify-between gap-3">
           <span>Språk / Language</span>
           <LanguageToggle size="md" />
+        </div>
+        {/* Utseende: følg telefonen, alltid lys eller alltid mørk. Appearance: system, light or dark. */}
+        <div className="flex flex-col gap-2">
+          <span>{t('Utseende', 'Appearance')}</span>
+          <div className="grid grid-cols-3 gap-1 rounded-xl bg-raised p-1" role="radiogroup" aria-label={t('Utseende', 'Appearance')}>
+            {(
+              [
+                ['system', t('System', 'System')],
+                ['light', t('Lys', 'Light')],
+                ['dark', t('Mørk', 'Dark')],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={appearance === value}
+                onClick={() => setAppearance(value)}
+                className={`press min-h-10 rounded-lg text-[15px] font-semibold ${appearance === value ? 'bg-segment text-ink shadow-sm' : 'text-muted'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
         <AccentSetting />
       </Group>
@@ -609,17 +637,17 @@ function SettingsSection() {
       <button
         type="button"
         onClick={() => void shareApp()}
-        className="flex min-h-14 w-full items-center gap-3 py-2 text-left active:bg-raised"
+        className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2 text-left active:bg-line"
       >
         <span className="min-w-0 flex-1">
           <span className="block font-medium">{t('Del RepGrade', 'Share RepGrade')}</span>
-          <span className="block truncate text-xs text-faint">
+          <span className="block truncate text-[13px] text-faint">
             {t('Send appen til en venn. Gratis, uten reklame.', 'Send the app to a friend. Free, no ads.')}
           </span>
         </span>
         <Icon name="chevron" size={18} className="shrink-0 text-faint" />
       </button>
-    </Card>
+    </div>
   );
 }
 
@@ -646,7 +674,7 @@ function DataSection() {
 
   return (
     <div className="flex flex-col gap-2.5">
-      <p className="flex items-start gap-2 text-xs text-muted" role="status">
+      <p className="flex items-start gap-2 text-[13px] text-muted" role="status">
         <Icon
           name={cloud || storage?.persisted ? 'check' : 'info'}
           size={14}
@@ -697,7 +725,7 @@ function DataSection() {
         </Button>
       </div>
       <ImportButton compact label={t('Gjenopprett eller importer', 'Restore or import')} />
-      <p className="text-xs text-faint">
+      <p className="text-[13px] text-faint">
         {t(
           'Godtar backup fra RepGrade og eksport fra Lyfto, Hevy og Strong.',
           'Accepts RepGrade backups and exports from Lyfto, Hevy and Strong.',
@@ -722,7 +750,7 @@ function AccentSetting() {
     <div>
       <div>{t('Appfarge', 'App colour')}</div>
       <p className="mb-2 text-sm text-muted">
-        {t('Vises på rekorder, fullførte sett og avataren din.', 'Shown on records, completed sets and your avatar.')}
+        {t('Brukes på knapper, valg, nøkkeltall og rekorder.', 'Used for buttons, selections, key numbers and records.')}
       </p>
       <ColorPicker
         value={profile.color}

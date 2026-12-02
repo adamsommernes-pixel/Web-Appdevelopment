@@ -21,6 +21,8 @@ export interface RoutineDraftItem {
   target_sets: number;
   target_reps: number;
   rest_seconds: number;
+  /** Notat for øvelsen i rutinen. Mangler = behold notatet øvelsen hadde i rutinen fra før. */
+  notes?: string;
 }
 
 /** Alle rutiner i brukerens rekkefølge. */
@@ -63,6 +65,34 @@ export async function renameFolder(from: string, to: string): Promise<void> {
 export async function deleteFolder(name: string): Promise<void> {
   await db.transaction('rw', db.routines, async () => {
     for (const r of alive(await db.routines.toArray())) if (r.folder === name) await db.routines.put(touched({ ...r, folder: null }));
+  });
+}
+
+/** Sletter mappen og alle rutinene i den. Gir det som ble slettet, så det kan angres med `restore`. */
+export async function deleteFolderWithRoutines(name: string): Promise<Removed> {
+  return db.transaction('rw', db.routines, db.routine_exercises, async () => {
+    const inFolder = alive(await db.routines.toArray()).filter((r) => r.folder === name);
+    const items = (await db.routine_exercises.toArray()).filter((x) => inFolder.some((r) => r.id === x.routine_id));
+    return {
+      routines: await softDelete('routines', inFolder),
+      routine_exercises: await softDelete('routine_exercises', items),
+    };
+  });
+}
+
+/**
+ * Ny rekkefølge for en gruppe rutiner (f.eks. én mappe), etter dra-og-slipp. Rutinene beholder plassene
+ * gruppen har i hele lista; bare rekkefølgen innad endres. New order within a group, keeping its slots.
+ */
+export async function reorderRoutines(ids: string[]): Promise<void> {
+  const list = await sortedRoutines();
+  const wanted = ids.filter((id) => list.some((r) => r.id === id));
+  const slots = list.map((r, i) => (wanted.includes(r.id) ? i : -1)).filter((i) => i >= 0);
+  if (slots.length !== wanted.length) return;
+  const byId = new Map(list.map((r) => [r.id, r]));
+  slots.forEach((slot, k) => (list[slot] = byId.get(wanted[k])!));
+  await db.transaction('rw', db.routines, async () => {
+    for (const [pos, r] of list.entries()) if (r.position !== pos) await db.routines.put(touched({ ...r, position: pos }));
   });
 }
 
@@ -111,9 +141,13 @@ export async function saveRoutine(
     const old = await routineItems(id);
     const keep = new Set(items.map((i) => i.id).filter(Boolean));
     await db.routine_exercises.bulkPut(old.filter((o) => !keep.has(o.id)).map((o) => touched({ ...o, deleted: 1 as const })));
+    // Notater følger øvelsen når rutinen bygges på nytt (f.eks. «Oppdater rutinen» etter en økt).
+    const oldNotes = new Map(old.filter((o) => o.notes?.trim()).map((o) => [o.exercise_id, o.notes!]));
     await db.routine_exercises.bulkPut(
-      items.map((item, position) =>
-        touched<RoutineExercise>({
+      items.map((item, position) => {
+        const notes = (item.notes ?? oldNotes.get(item.exercise_id) ?? '').trim().slice(0, 200);
+        const prevItem = item.id ? old.find((o) => o.id === item.id) : undefined;
+        return touched<RoutineExercise>({
           id: item.id ?? uuid(),
           routine_id: id,
           exercise_id: item.exercise_id,
@@ -121,11 +155,13 @@ export async function saveRoutine(
           target_sets: item.target_sets,
           target_reps: item.target_reps,
           rest_seconds: item.rest_seconds,
+          // Bare med når det finnes et notat (eller fantes), så rader uten notat er som før.
+          ...(notes || prevItem?.notes ? { notes } : {}),
           deleted: 0,
           updated_at: '',
           dirty: 1,
-        }),
-      ),
+        });
+      }),
     );
   });
   return id;

@@ -164,6 +164,8 @@ export interface RoutineExercise extends Row {
   target_sets: number;
   target_reps: number;
   rest_seconds: number;
+  /** Notat for øvelsen i rutinen, f.eks. «8–12 reps» eller «setehøyde 4» (022). Mangler på eldre rader. */
+  notes?: string;
 }
 
 export interface Workout extends Row {
@@ -182,6 +184,8 @@ export interface WorkoutExercise extends Row {
   notes: string;
   /** Mål-reps fra rutinen økta ble startet fra (null for egne øvelser). */
   target_reps?: number | null;
+  /** Benkevinkel i grader for skrå/sittende øvelser, f.eks. 30 (022). Mangler/null = ikke satt. */
+  incline?: number | null;
 }
 
 export interface WorkoutSet extends Row {

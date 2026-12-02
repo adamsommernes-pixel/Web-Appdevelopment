@@ -83,29 +83,56 @@ export interface AccentPalette {
   on: string;
 }
 
-export function accentPalette(hex: string): AccentPalette {
-  const accent = normalizeAccent(hex);
+const isLight = () => typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light';
+
+/**
+ * «Hvit» er hvit i mørk modus og svart i lys modus (hvitt syns ikke på lys bakgrunn). Lagret verdi er den samme.
+ * "White" is white in dark mode and black in light mode; the saved value stays the same.
+ */
+const WHITE = '#e8e8e8';
+const BLACK = '#1c1c1e';
+export function shownSwatch(s: Swatch, light = isLight()): Swatch {
+  return light && s.hex === WHITE ? { hex: BLACK, nb: 'Svart', en: 'Black' } : s;
+}
+
+export function accentPalette(hex: string, light = isLight()): AccentPalette {
+  const accent = light && normalizeAccent(hex) === WHITE ? BLACK : normalizeAccent(hex);
   const rgb = hexToRgb(accent);
   return {
     accent,
-    soft: toHex(mix(hexToRgb(BG), rgb, 0.22)),
-    strong: toHex(mix(rgb, [255, 255, 255], 0.35)),
+    // Lys modus: lys tone bak valgt tilstand og mørkere tekstfarge. Light mode: pale tint and darker text.
+    soft: light ? toHex(mix([255, 255, 255], rgb, 0.16)) : toHex(mix(hexToRgb(BG), rgb, 0.22)),
+    strong: light ? toHex(mix(rgb, [0, 0, 0], 0.3)) : toHex(mix(rgb, [255, 255, 255], 0.35)),
     on: contrast(accent, '#000000') >= contrast(accent, '#ffffff') ? '#0b0b0c' : '#ffffff',
   };
 }
 
 /** Setter aksentfargen for hele appen (CSS-variabler og nettleserens temafarge). */
+let lastAccent: string | null | undefined = null;
+
+/** Regner ut aksentfargene på nytt, f.eks. etter bytte mellom lys og mørk. Recompute after a theme change. */
+export function reapplyAccent() {
+  applyAccent(lastAccent);
+}
+
 export function applyAccent(hex: string | null | undefined) {
+  lastAccent = hex;
   const p = accentPalette(hex ?? DEFAULT_ACCENT);
   const root = document.documentElement.style;
   root.setProperty('--color-mark', p.accent);
   root.setProperty('--color-mark-soft', p.soft);
   root.setProperty('--color-mark-strong', p.strong);
   root.setProperty('--color-on-mark', p.on);
+  // Én aksentfarge i hele appen: knapper, valgt tilstand og nøkkeltall. One accent everywhere.
+  root.setProperty('--color-accent', p.accent);
+  root.setProperty('--color-accent-soft', p.soft);
+  root.setProperty('--color-accent-strong', p.strong);
+  root.setProperty('--color-on-accent', p.on);
 }
 
 /** Aksentfargen akkurat nå (for canvas og SVG som tegnes utenfor CSS). */
 export function currentAccent(): AccentPalette {
   const v = typeof document !== 'undefined' ? getComputedStyle(document.documentElement).getPropertyValue('--color-mark').trim() : '';
-  return accentPalette(v || DEFAULT_ACCENT);
+  // Delekort og 3D-demoen tegnes alltid mørke: bruk den lagrede fargen i mørk variant. Always the dark variant.
+  return accentPalette(lastAccent ?? (v || DEFAULT_ACCENT), false);
 }

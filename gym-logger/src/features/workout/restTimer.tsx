@@ -158,17 +158,17 @@ export function RestTimerBar() {
 
   return (
     // Del av dokken over menyen: flat stripe med en tynn fremdriftslinje øverst. Part of the dock above the menu.
-    <div className="border-t border-line bg-bg" role="timer" aria-live="off" data-dock="rest">
+    <div className="bg-bg" role="timer" aria-live="off" data-dock="rest">
       <div className="h-0.5 bg-line" aria-hidden="true">
         <div className="h-full bg-accent" style={{ width: `${frac * 100}%`, transition: 'width 250ms linear' }} />
       </div>
       <div className="mx-auto flex w-full max-w-xl items-center gap-2 px-3.5 py-2">
         <div className="min-w-0 flex-1">
-          <div className={`font-num text-2xl leading-tight ${done ? 'text-accent-strong' : ''}`}>
+          <div className={`font-num text-[28px] leading-tight font-bold ${done ? 'text-accent' : ''}`}>
             {done ? t('Klar for neste set', 'Ready for the next set') : duration(remaining)}
           </div>
           {next && (
-            <div className="truncate text-sm text-pencil">
+            <div className="truncate text-[15px] text-muted">
               {t('Neste', 'Next')}: <span className="text-ink">{next}</span>
             </div>
           )}
@@ -177,14 +177,14 @@ export function RestTimerBar() {
           <>
             <button
               type="button"
-              className="font-num min-h-11 rounded-lg border border-line px-3 text-sm"
+              className="font-num press min-h-11 rounded-full bg-raised px-3.5 text-[15px]"
               onClick={() => void adjustRest(-15)}
             >
               −15
             </button>
             <button
               type="button"
-              className="font-num min-h-11 rounded-lg border border-line px-3 text-sm"
+              className="font-num press min-h-11 rounded-full bg-raised px-3.5 text-[15px]"
               onClick={() => void adjustRest(15)}
             >
               +15
@@ -193,7 +193,7 @@ export function RestTimerBar() {
         )}
         <button
           type="button"
-          className="min-h-11 rounded-lg px-2 text-sm font-semibold underline underline-offset-4"
+          className="press min-h-11 rounded-full px-3 text-[15px] font-semibold text-accent"
           onClick={() => void stopRest()}
         >
           {done ? 'OK' : t('Hopp over', 'Skip')}

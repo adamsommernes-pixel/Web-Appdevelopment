@@ -9,7 +9,7 @@ const OPTIONS: { lang: Lang; short: string; label: string }[] = [
 export function LanguageToggle({ size = 'sm' }: { size?: 'sm' | 'md' }) {
   const lang = useLang();
   return (
-    <div className="inline-flex rounded-xl border border-line bg-raised p-0.5" role="radiogroup" aria-label="Språk / Language">
+    <div className="inline-flex rounded-xl bg-raised p-0.5" role="radiogroup" aria-label="Språk / Language">
       {OPTIONS.map((o) => (
         <button
           key={o.lang}
@@ -18,7 +18,7 @@ export function LanguageToggle({ size = 'sm' }: { size?: 'sm' | 'md' }) {
           aria-checked={lang === o.lang}
           aria-label={o.label}
           onClick={() => setLang(o.lang)}
-          className={`rounded-[10px] font-semibold transition ${size === 'md' ? 'min-h-10 px-4' : 'min-h-8 px-2.5 text-xs'} ${
+          className={`rounded-[10px] font-semibold transition ${size === 'md' ? 'min-h-10 px-4' : 'min-h-8 px-2.5 text-[13px]'} ${
             lang === o.lang ? 'bg-accent text-on-accent' : 'text-muted'
           }`}
         >

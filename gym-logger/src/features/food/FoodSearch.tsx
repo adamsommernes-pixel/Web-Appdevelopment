@@ -68,11 +68,11 @@ export function FoodSearch({ onPick }: { onPick: (p: Picked | null) => void }) {
     const g = parseNum(grams);
     const n = forGrams(picked.per100, g);
     return (
-      <div className="rounded-xl border border-line p-3" data-food-picked>
+      <div className="bg-raised rounded-xl p-3" data-food-picked>
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
             <div className="font-semibold">{picked.name}</div>
-            <div className="text-xs text-pencil">
+            <div className="text-[13px] text-pencil">
               {picked.brand ? `${picked.brand} · ` : ''}
               {num(picked.per100.kcal, 0)} kcal / 100 g · {picked.source === 'mvt' ? 'Matvaretabellen' : 'Open Food Facts'}
             </div>
@@ -102,7 +102,7 @@ export function FoodSearch({ onPick }: { onPick: (p: Picked | null) => void }) {
                 setGrams(String(p.grams));
                 apply(picked, p.grams);
               }}
-              className={`min-h-9 rounded-full border px-3 text-sm ${g === p.grams ? 'border-ink bg-ink text-bg' : 'border-line text-muted'}`}
+              className={`min-h-9 rounded-full border px-3 text-sm ${g === p.grams ? 'border-accent bg-accent text-on-accent' : 'border-transparent bg-raised text-ink'}`}
             >
               {p.label}
             </button>
@@ -145,7 +145,7 @@ export function FoodSearch({ onPick }: { onPick: (p: Picked | null) => void }) {
           type="button"
           onClick={() => setScanning(true)}
           aria-label={t('Skann strekkode', 'Scan barcode')}
-          className="grid min-h-11 w-12 shrink-0 place-items-center rounded-xl border border-line bg-raised text-ink active:scale-[0.97]"
+          className="grid min-h-11 w-12 shrink-0 place-items-center rounded-xl bg-raised text-ink active:scale-[0.97]"
         >
           <Icon name="scan" size={22} />
         </button>
@@ -230,7 +230,7 @@ function Result({ item, onPick }: { item: FoodItem; onPick: (f: FoodItem) => voi
       >
         <span className="min-w-0 flex-1">
           <span className="block truncate">{item.name}</span>
-          {item.brand && <span className="block truncate text-xs text-pencil">{item.brand}</span>}
+          {item.brand && <span className="block truncate text-[13px] text-pencil">{item.brand}</span>}
         </span>
         <span className="font-num shrink-0 text-sm text-muted">{num(item.per100.kcal, 0)} kcal/100 g</span>
       </button>

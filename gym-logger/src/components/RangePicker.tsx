@@ -9,7 +9,7 @@ export function useRange(): [Range, (r: Range) => void] {
 }
 
 const chip = (on: boolean) =>
-  `min-h-8 shrink-0 rounded-full border px-3 text-xs font-medium transition-colors ${on ? 'border-accent bg-accent-soft text-accent-strong' : 'border-line bg-raised text-muted'}`;
+  `min-h-8 shrink-0 rounded-full border px-3 text-[13px] font-medium transition-colors ${on ? 'border-accent bg-accent-soft text-accent-strong' : 'border-transparent bg-raised text-ink'}`;
 
 /** 7 d · 30 d · 12 mnd · År (med valg av år). */
 export function RangePicker({ value, onChange, years }: { value: Range; onChange: (r: Range) => void; years: number[] }) {

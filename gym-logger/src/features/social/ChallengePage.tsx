@@ -90,7 +90,7 @@ export function ChallengePage() {
       <Card className="p-3.5">
         <div className="text-sm font-semibold text-accent">{kindName(c.kind)}</div>
         <p className="mt-1 text-sm text-muted">{kindText(c.kind, c.target, c.exercise_id)}</p>
-        <p className="mt-2 text-xs text-faint">
+        <p className="mt-2 text-[13px] text-faint">
           {dateShort(c.starts_at)} – {dateShort(c.ends_at)} · {phase === 'ended' ? t('Ferdig', 'Finished') : timeLeft(c)}
         </p>
       </Card>
@@ -171,7 +171,7 @@ export function ChallengePage() {
         </Card>
       )}
       {c.kind !== 'workouts' && (
-        <p className="mt-2 text-xs text-faint">
+        <p className="mt-2 text-[13px] text-faint">
           {t('Regnes ut fra øktene som er delt i feeden.', 'Calculated from the workouts shared in the feed.')}
         </p>
       )}

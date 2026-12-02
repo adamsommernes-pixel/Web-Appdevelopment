@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Card, SectionTitle, Sheet } from '../../components/ui';
+import { Button, SectionTitle, Sheet } from '../../components/ui';
 import type { Person, SocialProfile } from '../../social';
 import { errorText, setMySuggestable, useMySocial } from '../../social/store';
 import { useSocialMode } from '../../lib/socialMode';
@@ -21,7 +21,7 @@ export function SocialProfileSection() {
   return (
     <>
       <SectionTitle>{t('Sosial profil', 'Social profile')}</SectionTitle>
-      <Card className="p-3.5">
+      <div className="bubble mt-3 p-3.5">
         {profile ? (
           <>
             <SocialProfileHeader profile={profile} />
@@ -42,7 +42,7 @@ export function SocialProfileSection() {
             </Button>
           </div>
         )}
-      </Card>
+      </div>
       <Sheet open={editing} onClose={() => setEditing(false)} title={t('Sosial profil', 'Social profile')} tall>
         {editing && profile && (
           <SocialSetup
@@ -106,10 +106,10 @@ export function SuggestableSetting({ profile }: { profile: SocialProfile }) {
       >
         <span>{t('Vis meg i forslag', 'Show me in suggestions')}</span>
         <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${shown ? 'bg-accent' : 'bg-line'}`}>
-          <span className={`absolute top-0.5 size-6 rounded-full bg-ink shadow transition-all ${shown ? 'left-[22px]' : 'left-0.5'}`} />
+          <span className={`absolute top-0.5 size-6 rounded-full bg-white shadow transition-all ${shown ? 'left-[22px]' : 'left-0.5'}`} />
         </span>
       </button>
-      <p className="text-xs text-faint">{note}</p>
+      <p className="text-[13px] text-faint">{note}</p>
     </div>
   );
 }

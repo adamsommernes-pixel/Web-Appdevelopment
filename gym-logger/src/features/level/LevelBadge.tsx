@@ -24,12 +24,15 @@ export function LevelBadge({ strength }: { strength: StrengthProfile }) {
     >
       <TierEmblem index={tier.index} size={56} />
       <span className="min-w-0 flex-1">
-        <span className="block text-xs font-semibold tracking-[0.08em] text-muted uppercase">{t('Styrkenivå', 'Strength level')}</span>
+        <span className="block text-[15px] font-semibold text-muted">{t('Styrkenivå', 'Strength level')}</span>
         <span className="block text-2xl leading-tight font-bold">{tier.name}</span>
-        <span className="mt-2 block h-1 overflow-hidden rounded-full bg-line">
-          <span className="block h-full rounded-full bg-ink" style={{ width: `${(top ? 1 : progress) * 100}%` }} />
+        <span className="mt-2.5 block h-1.5 overflow-hidden rounded-full bg-raised">
+          <span
+            className="block h-full rounded-full bg-accent transition-[width] duration-700 ease-out"
+            style={{ width: `${(top ? 1 : progress) * 100}%` }}
+          />
         </span>
-        <span className="tabular mt-1.5 block text-xs text-muted">
+        <span className="tabular mt-1.5 block text-[13px] text-muted">
           {num(score, 1)} {t('poeng', 'points')}
           {next ? ` · ${num(Math.max(0, next.min - score), 1)} ${t('til', 'to')} ${next.name}` : ''}
         </span>

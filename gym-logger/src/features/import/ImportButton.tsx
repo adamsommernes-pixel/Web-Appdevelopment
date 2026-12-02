@@ -11,7 +11,7 @@ import { t } from '../../i18n';
 /** Kort forklaring på hvor eksportfila finnes i de andre appene. */
 export function ImportHelp() {
   return (
-    <details className="text-xs text-muted">
+    <details className="text-[13px] text-muted">
       <summary className="cursor-pointer text-faint">{t('Hvor finner jeg eksportfila?', 'Where do I find the export file?')}</summary>
       <ul className="mt-2 flex flex-col gap-1 pl-4 [list-style:disc]">
         <li>

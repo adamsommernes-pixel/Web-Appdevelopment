@@ -66,7 +66,7 @@ export function BodyweightPage() {
             {t('Logg', 'Log')}
           </Button>
         </form>
-        <p className="mt-2 text-xs text-faint">
+        <p className="mt-2 text-[13px] text-faint">
           {t('Én måling per dag. Logger du igjen samme dag, erstattes den.', 'One entry per day. Logging again the same day replaces it.')}
         </p>
       </Card>
@@ -87,13 +87,13 @@ export function BodyweightPage() {
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <div className="card p-4">
-              <div className="text-xs text-muted">{t('Nå', 'Now')}</div>
+              <div className="text-[13px] text-muted">{t('Nå', 'Now')}</div>
               <div className="font-num text-3xl font-bold">
                 {num(toDisplay(latest.weight_kg, unit))} <span className="text-base text-faint">{unit}</span>
               </div>
             </div>
             <div className="card p-4">
-              <div className="text-xs text-muted">
+              <div className="text-[13px] text-muted">
                 {oldest ? `${t('Endring siden', 'Change since')} ${dateShort(oldest.date)}` : t('Endring', 'Change')}
               </div>
               <div className={`font-num text-3xl font-bold ${change === null ? 'text-faint' : ''}`}>

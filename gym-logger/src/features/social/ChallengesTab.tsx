@@ -47,7 +47,7 @@ export function ChallengesTab() {
         </span>
         <span className="min-w-0 flex-1">
           <span className={`block font-semibold ${stacked ? 'line-clamp-2' : 'truncate'}`}>{c.title}</span>
-          <span className={`block text-xs text-faint ${stacked ? '' : 'truncate'}`}>
+          <span className={`block text-[13px] text-faint ${stacked ? '' : 'truncate'}`}>
             {invites.includes(c)
               ? t(`Fra ${person(c.creator)?.display_name ?? '…'}`, `From ${person(c.creator)?.display_name ?? '…'}`)
               : kindName(c.kind)}{' '}

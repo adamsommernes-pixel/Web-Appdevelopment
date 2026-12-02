@@ -15,7 +15,7 @@ export function ImportBanner() {
   const [open, setOpen] = useState(false);
   if (seen) return null;
   return (
-    <div className="rounded-xl border border-line bg-surface px-3 py-2 text-sm">
+    <div className="rounded-xl bg-surface px-3 py-2 text-sm">
       <div className="flex items-center gap-2">
         <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="min-w-0 flex-1 text-left text-muted">
           <span className="text-ink">{t('Vil du importere data?', 'Want to import data?')}</span>{' '}

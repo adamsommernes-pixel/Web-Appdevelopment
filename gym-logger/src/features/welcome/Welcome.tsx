@@ -60,7 +60,7 @@ export function Welcome() {
       <ul className="mt-6 flex flex-col gap-4">
         {features().map((f, i) => (
           <li key={f.title} className="flex animate-rise gap-3" style={{ animationDelay: `${200 + i * 90}ms` }}>
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-raised text-accent">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-raised text-accent">
               <Icon name={f.icon} size={20} />
             </span>
             <span>
@@ -100,7 +100,7 @@ function DemoCard() {
   return (
     <div className="card mt-8 p-4" aria-hidden="true">
       <div className="mb-3 flex items-center justify-between">
-        <span className="font-num text-lg font-bold text-accent">{t('Benkpress', 'Bench press')}</span>
+        <span className="font-num text-lg font-bold text-ink">{t('Benkpress', 'Bench press')}</span>
         <span className="text-sm text-faint">{t('Forrige', 'Last')}: 80 × 8</span>
       </div>
       <div className="grid grid-cols-[2rem_1fr_1fr_3rem] items-center gap-2">
@@ -122,7 +122,7 @@ function DemoCard() {
         </span>
       </div>
       <div className={`mt-3 flex h-6 items-center gap-1.5 transition-opacity ${done ? 'opacity-100' : 'opacity-0'}`}>
-        <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent-strong">
+        <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-0.5 text-[13px] font-semibold text-accent-strong">
           <Icon name="trophy" size={13} /> {t('Ny rekord', 'New record')}: 85 kg
         </span>
       </div>

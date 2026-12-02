@@ -55,7 +55,7 @@ export function LevelPage() {
             <div className="h-2 overflow-hidden rounded-full bg-raised">
               <div className="h-full rounded-full" style={{ width: `${s.progress * 100}%`, background: accent }} />
             </div>
-            <p className="mt-1.5 text-xs text-muted">
+            <p className="mt-1.5 text-[13px] text-muted">
               {t(`${num(next.min - s.score, 1)} poeng til ${next.name}`, `${num(next.min - s.score, 1)} points to ${next.name}`)}
             </p>
           </div>
@@ -71,8 +71,8 @@ export function LevelPage() {
           const tier = tierFor(score);
           const none = s.missing.includes(c);
           return (
-            <div key={c} className="rounded-xl border border-line p-2.5 text-center">
-              <div className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">{CATEGORY_LABEL[c]}</div>
+            <div key={c} className="bg-raised rounded-xl p-2.5 text-center">
+              <div className="text-[15px] font-semibold text-muted">{CATEGORY_LABEL[c]}</div>
               <div className="mt-1 truncate text-sm font-semibold" style={none ? undefined : { color: tierAccent(tier.index) }}>
                 {none ? t('Ikke logget', 'Not logged') : tier.name}
               </div>
@@ -134,8 +134,10 @@ export function LevelPage() {
                 <span className="flex-1 font-semibold" style={current ? { color: tierAccent(i) } : undefined}>
                   {tier.name}
                 </span>
-                <span className="font-num text-xs text-faint">{i === TIER_COUNT - 1 ? `${tier.min}+` : `${tier.min}–${tier.min + 9}`}</span>
-                {current && <span className="text-xs font-semibold text-accent">{t('Du', 'You')}</span>}
+                <span className="font-num text-[13px] text-faint">
+                  {i === TIER_COUNT - 1 ? `${tier.min}+` : `${tier.min}–${tier.min + 9}`}
+                </span>
+                {current && <span className="text-[13px] font-semibold text-accent">{t('Du', 'You')}</span>}
               </div>
             );
           })}
@@ -188,7 +190,7 @@ const CATEGORY_LIFTS: Record<Category, () => string> = {
 function Fold({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <details className="group mt-5 border-t border-line pt-3">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-xs font-semibold tracking-[0.08em] text-muted uppercase">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-[15px] font-semibold text-muted">
         {title}
         <span aria-hidden="true" className="transition-transform group-open:rotate-90">
           ›
@@ -200,7 +202,7 @@ function Fold({ title, children }: { title: string; children: React.ReactNode })
 }
 
 function Note({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-xl border border-line bg-raised px-4 py-3 text-sm text-muted">{children}</p>;
+  return <p className="rounded-xl bg-raised px-4 py-3 text-sm text-muted">{children}</p>;
 }
 
 type Lift = StrengthProfile['lifts'][number];
@@ -256,7 +258,7 @@ function LiftSections({ lifts, bw, unit, names }: { lifts: Lift[]; bw: number; u
           {machines.length > 0 && (
             <>
               <SectionTitle>{t('Maskinløft · maks Sterk', 'Machine lifts · max Strong')}</SectionTitle>
-              <p className="mb-2 text-xs text-muted" data-machine-note>
+              <p className="mb-2 text-[13px] text-muted" data-machine-note>
                 {t('Maskiner gir høyst Sterk.', 'Machines give at most Strong.')}
               </p>
               <Card className="divide-y divide-line" data-machine-lifts>
@@ -276,7 +278,7 @@ function LiftSections({ lifts, bw, unit, names }: { lifts: Lift[]; bw: number; u
                     l,
                     <button
                       type="button"
-                      className="mt-1.5 text-xs font-semibold text-accent"
+                      className="mt-1.5 text-[13px] font-semibold text-accent"
                       onClick={(e) => {
                         e.preventDefault();
                         setRetired(l.exerciseId, true);
@@ -293,7 +295,7 @@ function LiftSections({ lifts, bw, unit, names }: { lifts: Lift[]; bw: number; u
           {gone.length > 0 && (
             <>
               <SectionTitle>{t('Trener ikke lenger', 'No longer training')}</SectionTitle>
-              <p className="mb-2 rounded-xl border border-warn/40 bg-warn/10 px-3 py-2 text-xs text-ink" data-retired-note>
+              <p className="mb-2 rounded-xl border border-warn/40 bg-warn/10 px-3 py-2 text-[13px] text-ink" data-retired-note>
                 {t('Teller ikke i nivået før du trener dem igjen.', 'Not counted in your level until you train them again.')}
               </p>
               <Card className="divide-y divide-line" data-retired-lifts>
@@ -302,7 +304,7 @@ function LiftSections({ lifts, bw, unit, names }: { lifts: Lift[]; bw: number; u
                     l,
                     <button
                       type="button"
-                      className="mt-1.5 text-xs font-semibold text-accent"
+                      className="mt-1.5 text-[13px] font-semibold text-accent"
                       onClick={(e) => {
                         e.preventDefault();
                         setRetired(l.exerciseId, false);
@@ -341,7 +343,7 @@ function LiftRow({ l, bw, unit, name, extra }: { l: Lift; bw: number; unit: 'kg'
           <div className="mt-1.5 h-px bg-line">
             <div className="h-px" style={{ width: `${progress * 100}%`, background: color }} />
           </div>
-          <div className="mt-1 text-xs text-pencil">
+          <div className="mt-1 text-[13px] text-pencil">
             {!l.active
               ? t(`Ikke trent på ${ACTIVE_DAYS} dager`, `Not trained in ${ACTIVE_DAYS} days`)
               : l.capped

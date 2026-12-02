@@ -29,7 +29,7 @@ export function SocialsVideoSheet({ open, onClose, onTry }: { open: boolean; onC
               {t('Prøv Sosialt', 'Try Socials')}
             </Button>
           )}
-          <p className="text-center text-xs text-faint">
+          <p className="text-center text-[13px] text-faint">
             {t('Du kan bytte når som helst under Profil → Kontotype.', 'You can switch any time under Profile → Account type.')}
           </p>
         </div>
@@ -61,12 +61,12 @@ export function NewsCard() {
       {/* Én linje: nytt, hva og «Se filmen». One quiet line. */}
       <section aria-labelledby="socials-news" className="home-block flex items-center gap-3 py-3">
         <div className="min-w-0 flex-1">
-          <p className="text-xs text-pencil">{t('Nytt', 'New')}</p>
+          <p className="text-[13px] text-pencil">{t('Nytt', 'New')}</p>
           <h2 id="socials-news" className="truncate">
             {t('Sosialt er her', 'Socials is here')}
           </h2>
         </div>
-        <button type="button" onClick={watch} className="min-h-11 px-1 text-sm font-semibold underline underline-offset-4">
+        <button type="button" onClick={watch} className="min-h-11 px-1 text-sm font-semibold text-accent">
           {t('Se filmen', 'Watch video')}
         </button>
         {/* «Skjul» først etter at filmen er åpnet. */}

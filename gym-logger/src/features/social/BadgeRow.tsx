@@ -25,7 +25,7 @@ export function BadgeRow({ userId }: { userId: string }) {
         {shown.map((b) => (
           <li
             key={b.id}
-            className="inline-flex items-center gap-1 rounded-full border border-accent/30 bg-accent-soft/30 px-2.5 py-1 text-xs font-medium text-accent-strong"
+            className="inline-flex items-center gap-1 rounded-full border border-accent/30 bg-accent-soft/30 px-2.5 py-1 text-[13px] font-medium text-accent-strong"
           >
             <span aria-hidden="true">{badgeIcon(b)}</span>
             {badgeText(b)}
@@ -33,7 +33,7 @@ export function BadgeRow({ userId }: { userId: string }) {
         ))}
       </ul>
       {badges.length > 3 && (
-        <button type="button" className="mt-1.5 text-xs font-medium text-accent" onClick={() => setAll((v) => !v)}>
+        <button type="button" className="mt-1.5 text-[13px] font-medium text-accent" onClick={() => setAll((v) => !v)}>
           {all ? t('Vis færre', 'Show fewer') : t(`Alle ${badges.length} merker`, `All ${badges.length} badges`)}
         </button>
       )}

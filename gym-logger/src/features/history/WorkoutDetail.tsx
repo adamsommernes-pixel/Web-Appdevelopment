@@ -109,7 +109,7 @@ export function WorkoutDetail() {
             <Card key={we.id} className="p-4">
               <button
                 type="button"
-                className="flex items-center gap-2 text-lg font-bold text-accent"
+                className="flex items-center gap-2 text-lg font-bold text-ink"
                 onClick={() => navigate(`/exercise/${we.exercise_id}`)}
               >
                 {exMap.get(we.exercise_id) && <MuscleDot group={exMap.get(we.exercise_id)!.muscle_group} size={9} />}

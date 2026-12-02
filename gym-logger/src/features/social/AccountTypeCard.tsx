@@ -1,6 +1,5 @@
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../../auth/AuthProvider';
-import { Card } from '../../components/ui';
 import { Icon, type IconName } from '../../components/Icon';
 import { setSocialMode, useSocialMode } from '../../lib/socialMode';
 import { socialAvailable } from '../../social';
@@ -13,8 +12,8 @@ export function AccountTypeCard() {
   const navigate = useNavigate();
   const cloud = socialAvailable(user);
   return (
-    <Card className="p-1.5">
-      <div role="radiogroup" aria-label={t('Kontotype', 'Account type')} className="flex flex-col gap-1">
+    <div className="bubble">
+      <div role="radiogroup" aria-label={t('Kontotype', 'Account type')} className="flex flex-col divide-y divide-line">
         <Option
           icon="dumbbell"
           title={t('Trening', 'Training')}
@@ -38,7 +37,7 @@ export function AccountTypeCard() {
           onSelect={() => void setSocialMode(user.id, true).then(() => !social && navigate('/social'))}
         />
       </div>
-    </Card>
+    </div>
   );
 }
 
@@ -64,12 +63,12 @@ function Option({
       aria-checked={checked}
       disabled={disabled}
       onClick={onSelect}
-      className="flex min-h-14 w-full items-center gap-3 py-2 text-left transition-colors active:bg-raised disabled:opacity-50"
+      className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2 text-left transition-colors active:bg-line disabled:opacity-50"
       data-icon={icon}
     >
       <span className="min-w-0 flex-1">
         <span className="block">{title}</span>
-        <span className="block text-xs text-faint">{text}</span>
+        <span className="block text-[13px] text-faint">{text}</span>
       </span>
       <span
         className={`grid size-5 shrink-0 place-items-center rounded-full border-2 ${checked ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}

@@ -12,8 +12,14 @@ const GOLD = '#e2b93b';
 export function tierColors(index: number, p: EmblemPalette = CSS_PALETTE) {
   if (index >= 9) return { fill: GOLD, line: GOLD, mark: '#1a1300' };
   if (index >= 6) return { fill: p.accent, line: p.accent, mark: p.on };
-  if (index >= 3) return { fill: '#1c1c1e', line: p.accent, mark: p.accent };
-  return { fill: '#1c1c1e', line: '#6c6c72', mark: '#a1a1a6' };
+  // På skjermen følger de lave nivåene temaet; delekort sender egne faste farger. On screen, follow the theme.
+  const css = p === CSS_PALETTE;
+  if (index >= 3) return { fill: css ? 'var(--color-raised)' : '#1c1c1e', line: p.accent, mark: p.accent };
+  return {
+    fill: css ? 'var(--color-raised)' : '#1c1c1e',
+    line: css ? 'var(--color-faint)' : '#6c6c72',
+    mark: css ? 'var(--color-muted)' : '#a1a1a6',
+  };
 }
 
 /** Tekstfarge for et nivå: grå for de laveste, aksent for resten, gull for Olympia. */

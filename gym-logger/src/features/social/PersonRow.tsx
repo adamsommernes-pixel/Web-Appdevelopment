@@ -13,7 +13,7 @@ export function PersonRow({ person, subtitle, children }: { person: Person; subt
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium">{person.display_name}</span>
           <span className="block truncate text-sm text-faint">@{person.handle}</span>
-          {subtitle && <span className="block truncate text-xs text-muted">{subtitle}</span>}
+          {subtitle && <span className="block truncate text-[13px] text-muted">{subtitle}</span>}
         </span>
         {person.tier_index !== null && person.tier_index !== undefined && <TierEmblem index={person.tier_index} size={26} />}
       </Link>

@@ -32,7 +32,7 @@ const Pill = ({ on, children, onClick, disabled }: { on: boolean; children: Reac
     aria-checked={on}
     disabled={disabled}
     onClick={onClick}
-    className={`min-h-9 rounded-full border px-3 text-sm disabled:opacity-40 ${on ? 'border-ink bg-ink text-bg' : 'border-line text-muted'}`}
+    className={`min-h-9 rounded-full border px-3 text-sm disabled:opacity-40 ${on ? 'border-accent bg-accent text-on-accent' : 'border-transparent bg-raised text-ink'}`}
   >
     {children}
   </button>
@@ -112,7 +112,7 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
         }}
         data-goal-sheet
       >
-        <div role="radiogroup" aria-label={t('Type mål', 'Kind of goal')} className="grid grid-cols-2 rounded-xl border border-line p-1">
+        <div role="radiogroup" aria-label={t('Type mål', 'Kind of goal')} className="grid grid-cols-2 bg-raised rounded-xl p-1">
           {(
             [
               ['smart', t('Regn ut for meg', 'Work it out for me')],
@@ -125,7 +125,7 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
               role="radio"
               aria-checked={mode === m}
               onClick={() => setMode(m)}
-              className={`min-h-10 rounded-lg font-semibold ${mode === m ? 'bg-ink text-bg' : 'text-muted'}`}
+              className={`min-h-10 rounded-lg font-semibold ${mode === m ? 'bg-accent text-on-accent' : 'text-muted'}`}
             >
               {label}
             </button>
@@ -143,9 +143,9 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
                   </Pill>
                 ))}
               </div>
-              <p className="mt-1.5 text-xs text-pencil">{aimText(chosenAim)}</p>
+              <p className="mt-1.5 text-[13px] text-pencil">{aimText(chosenAim)}</p>
               {birthYear && !leanOk && (
-                <p className="mt-1.5 text-xs text-warn">
+                <p className="mt-1.5 text-[13px] text-warn">
                   {t(
                     'Under 18 år regner vi ikke ut et underskudd: kroppen vokser fortsatt. Vil du gå ned i vekt, snakk med helsesykepleier eller lege først.',
                     'Under 18 we do not work out a deficit: your body is still growing. If you want to lose weight, talk to a school nurse or doctor first.',
@@ -209,7 +209,7 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
                   'Used in the burn formula. Without an answer, an average is used.',
                 )}
               />
-              <p className="mt-1 text-xs text-faint">
+              <p className="mt-1 text-[13px] text-faint">
                 {t(
                   `Treningsdager: ${body.trainingDays} i uka (fra profilen). Lagres i profilen din, og målet følger med når vekten endres.`,
                   `Training days: ${body.trainingDays} a week (from your profile). Saved to your profile, and the goal follows your weight.`,
@@ -224,7 +224,7 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
                   <span className="ml-3 text-xl">{result.protein}</span>{' '}
                   <span className="text-base text-muted">{t('g protein', 'g protein')}</span>
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-pencil">
+                <p className="mt-2 text-[13px] leading-relaxed text-pencil">
                   {t(
                     `Hvileforbrenning ${num(result.bmr, 0)} kcal × ${num(result.factor, 2)} (hverdag og trening) = ${num(result.tdee, 0)} kcal i forbruk. ${aimName(chosenAim)}: ${chosenAim === 'lean' ? '−20 %' : chosenAim === 'bulk' ? '+10 %' : '±0'}.`,
                     `Resting burn ${num(result.bmr, 0)} kcal × ${num(result.factor, 2)} (everyday and training) = ${num(result.tdee, 0)} kcal burned. ${aimName(chosenAim)}: ${chosenAim === 'lean' ? '−20%' : chosenAim === 'bulk' ? '+10%' : '±0'}.`,
@@ -241,7 +241,7 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
                 {t(' for å regne ut målet.', ' to work out the goal.')}
               </p>
             )}
-            <p className="text-xs text-faint">
+            <p className="text-[13px] text-faint">
               {t(
                 'Et anslag fra Mifflin-St Jeor-formelen, regnet ut på telefonen. Følg med på vekten et par uker og juster. Ikke medisinske råd; har du en sykdom, spiseforstyrrelse eller er gravid, snakk med lege først.',
                 'An estimate from the Mifflin-St Jeor formula, worked out on your phone. Watch your weight for a couple of weeks and adjust. Not medical advice; if you have an illness, an eating disorder or are pregnant, talk to a doctor first.',
@@ -268,7 +268,7 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
                 />
               </label>
             </div>
-            <p className="text-xs text-faint">
+            <p className="text-[13px] text-faint">
               {t('Dine egne tall. De endres ikke av seg selv.', 'Your own numbers. They do not change by themselves.')}
             </p>
             <Button type="submit" full>

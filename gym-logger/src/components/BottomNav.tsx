@@ -31,18 +31,25 @@ function Tab({ to, label, icon, alsoActive, badge }: { to: string; label: string
           `flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${isActive || alsoActive ? 'text-accent' : 'text-faint'}`
         }
       >
-        <span className="relative">
-          <Icon name={icon} size={23} />
-          {!!badge && (
+        {({ isActive }) => (
+          <>
+            {/* Boble bak ikonet på aktiv fane, som boksene i appen. A pill behind the active tab's icon. */}
             <span
-              className="absolute -top-1 -right-2 grid min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] leading-4 font-bold text-on-accent"
-              aria-label={t(`${badge} nye varsler`, `${badge} new notifications`)}
+              className={`relative grid h-8 w-14 place-items-center rounded-full transition-colors ${isActive || alsoActive ? 'bg-accent-soft' : ''}`}
             >
-              {badge > 9 ? '9+' : badge}
+              <Icon name={icon} size={22} />
+              {!!badge && (
+                <span
+                  className="absolute -top-0.5 right-2 grid min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] leading-4 font-bold text-on-accent"
+                  aria-label={t(`${badge} nye varsler`, `${badge} new notifications`)}
+                >
+                  {badge > 9 ? '9+' : badge}
+                </span>
+              )}
             </span>
-          )}
-        </span>
-        {label}
+            {label}
+          </>
+        )}
       </NavLink>
     </li>
   );
@@ -58,35 +65,38 @@ export function BottomNav() {
   // Historikk hører til Fremgang-fanen på en sosial konto.
   const historyInProgress = social && pathname.startsWith('/history');
   return (
-    <nav className="pb-safe border-t border-line bg-bg" aria-label={t('Hovedmeny', 'Main menu')}>
-      <ul className="mx-auto flex max-w-xl items-stretch">
-        {left(social).map((t) => (
-          <Tab key={t.to} {...t} badge={t.to === '/social' ? unread : undefined} />
-        ))}
-        {/* Start / pågående økt som en vanlig fane, med et tynt blekkomriss rundt ikonet. Start as a normal tab. */}
-        <li className="flex-1">
-          <button
-            type="button"
-            onClick={() => (active ? navigate('/workout') : openStartSheet())}
-            aria-label={active ? t('Fortsett økt', 'Continue workout') : t('Start økt', 'Start workout')}
-            className="flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-ink"
-          >
-            <span className={`grid size-7 place-items-center rounded-lg border-2 ${active ? 'border-mark text-mark' : 'border-ink'}`}>
-              <Icon name={active ? 'play' : 'plus'} size={16} strokeWidth={2.6} />
-            </span>
-            <span className="tabular">
-              {active
-                ? isLongAgo(active.started_at, now)
-                  ? t('Økt', 'Workout')
-                  : duration(now - new Date(active.started_at).getTime())
-                : 'Start'}
-            </span>
-          </button>
-        </li>
-        {right().map((t) => (
-          <Tab key={t.to} {...t} alsoActive={t.to === '/progress' && historyInProgress} />
-        ))}
-      </ul>
+    // Menyen som en avrundet boks i nesten-svart, litt inn fra kantene. The menu as a rounded near-black box.
+    <nav className="pb-safe bg-bg px-2.5 pt-1.5" aria-label={t('Hovedmeny', 'Main menu')}>
+      <div className="pb-1.5">
+        <ul className="mx-auto flex max-w-xl items-stretch rounded-[1.25rem] bg-dock py-0.5 shadow-[0_2px_14px_rgb(0_0_0/0.08)]">
+          {left(social).map((t) => (
+            <Tab key={t.to} {...t} badge={t.to === '/social' ? unread : undefined} />
+          ))}
+          {/* Start / pågående økt som en vanlig fane, med et tynt blekkomriss rundt ikonet. Start as a normal tab. */}
+          <li className="flex-1">
+            <button
+              type="button"
+              onClick={() => (active ? navigate('/workout') : openStartSheet())}
+              aria-label={active ? t('Fortsett økt', 'Continue workout') : t('Start økt', 'Start workout')}
+              className="flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-ink"
+            >
+              <span className={`grid size-7 place-items-center rounded-lg border-2 ${active ? 'border-mark text-mark' : 'border-ink'}`}>
+                <Icon name={active ? 'play' : 'plus'} size={16} strokeWidth={2.6} />
+              </span>
+              <span className="tabular">
+                {active
+                  ? isLongAgo(active.started_at, now)
+                    ? t('Økt', 'Workout')
+                    : duration(now - new Date(active.started_at).getTime())
+                  : 'Start'}
+              </span>
+            </button>
+          </li>
+          {right().map((t) => (
+            <Tab key={t.to} {...t} alsoActive={t.to === '/progress' && historyInProgress} />
+          ))}
+        </ul>
+      </div>
     </nav>
   );
 }

@@ -1341,17 +1341,17 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.2' }).count(), 0, 'ingen nyheter på ny telefon');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.3' }).count(), 0, 'ingen nyheter på ny telefon');
   // Oppdatert fra 1.3.0: nyhetene for de siste versjonene (opptil 3) vises, gruppert per versjon, med den nyeste som overskrift
   await page.evaluate(() => localStorage.setItem('repgrade-seen-version', '1.3.0'));
   await page.reload();
-  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.2' }).waitFor();
+  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.3' }).waitFor();
+  await page.getByText('Versjon 2.2.0').waitFor();
   await page.getByText('Versjon 2.1.1').waitFor();
-  await page.getByText('Versjon 2.1.0').waitFor();
-  assert.equal(await page.getByText('Versjon 2.0.0').count(), 0, 'høyst tre versjoner vises');
+  assert.equal(await page.getByText('Versjon 2.1.0').count(), 0, 'høyst tre versjoner vises');
   await page
     .getByRole('dialog')
-    .getByText(/RepGrade Coach/)
+    .getByText(/Ballsport/)
     .first()
     .waitFor();
   await shot('nytt-etter-oppdatering');
@@ -1359,7 +1359,7 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.2' }).count(), 0, 'nyhetene vises bare én gang');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.3' }).count(), 0, 'nyhetene vises bare én gang');
 
   // 7. Fremgang og øvelse
   await page.getByRole('navigation').getByRole('link', { name: 'Fremgang' }).click();
@@ -1524,15 +1524,138 @@ try {
   await page.locator('section[data-folder="Bein"]').getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
   await btn('Mappevalg: Bein', { exact: true }).click();
   await btn('Fjern mappen').click();
-  await dialog().getByRole('button', { name: 'Fjern mappen' }).click();
+  await dialog().getByText('Mappen har 1 rutine. Vil du slette dem også?').waitFor();
+  await dialog().getByRole('button', { name: 'Fjern mappen, behold rutinene' }).click();
   await page
     .getByRole('heading', { name: 'Uten mappe' })
     .or(page.getByText('Uten mappe', { exact: true }))
     .waitFor();
   await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
   assert.equal(await page.locator('section[data-folder="Bein"]').count(), 0, 'mappen er fjernet, rutinen beholdt');
+  // Slett mappen med rutinene: rutinen forsvinner, og «Angre» henter alt tilbake
+  await btn('Flytt til mappe: Bein B', { exact: true }).click();
+  await btn('Ny mappe …').click();
+  await page.getByLabel('Navn på mappen').fill('Slett meg');
+  await btn('Lagre').click();
+  await page.locator('section[data-folder="Slett meg"]').getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
+  await btn('Mappevalg: Slett meg', { exact: true }).click();
+  await btn('Fjern mappen').click();
+  await dialog().getByRole('button', { name: 'Slett mappen og 1 rutine' }).click();
+  await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor({ state: 'detached' });
+  assert.equal(await page.locator('section[data-folder="Slett meg"]').count(), 0, 'mappen og rutinen er slettet');
+  await btn('Angre').click();
+  await page.locator('section[data-folder="Slett meg"]').getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
+  await btn('Mappevalg: Slett meg', { exact: true }).click();
+  await btn('Fjern mappen').click();
+  await dialog().getByRole('button', { name: 'Fjern mappen, behold rutinene' }).click();
+  await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
+  // Slett én rutine fra lista, og angre
+  await btn('Slett rutine: Bein B', { exact: true }).click();
+  await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor({ state: 'detached' });
+  await btn('Angre').click();
+  await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
+  // Egen rutine rett i en mappe: velg mappen med knappene i redigeringen
+  await btn('Ny rutine', { exact: true }).click();
+  await page.getByRole('group', { name: 'Velg en mappe du har' }).getByRole('button', { name: 'Push / Pull / Bein ×2' }).click();
+  assert.equal(await page.locator('#routine-folder').inputValue(), 'Push / Pull / Bein ×2', 'mappen er fylt inn');
+  // Mappene du har, som knapper: «Ingen mappe» tømmer feltet, en mappe fyller det inn
+  await btn('Ingen mappe', { exact: true }).click();
+  assert.equal(await page.locator('#routine-folder').inputValue(), '', 'ingen mappe');
+  await page.getByRole('group', { name: 'Velg en mappe du har' }).getByRole('button', { name: 'Push / Pull / Bein ×2' }).click();
+  assert.equal(await page.locator('#routine-folder').inputValue(), 'Push / Pull / Bein ×2', 'mappen er valgt med knappen');
+  await page.getByPlaceholder('F.eks. Push, Overkropp A').fill('Mitt eget push');
+  // Øvelse med notat i rutinen (f.eks. «8–12 reps»)
+  await btn('Legg til øvelse').click();
+  await page.getByPlaceholder('Søk blant øvelser').fill('skråbenk');
+  await page.getByRole('checkbox', { name: /^Skråbenk Bryst/ }).click();
+  await btn('Legg til (1)').click();
+  await page.getByLabel('Notat: Skråbenk', { exact: true }).fill('8–12 reps');
+  await btn('Lagre').click();
+  await ppl.getByRole('heading', { name: 'Mitt eget push', exact: true }).waitFor();
   await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
   await page.getByRole('heading', { name: 'Dine rutiner' }).waitFor();
+  // Hjem grupperer rutinene på mappe
+  await page.locator('[data-folder="Push / Pull / Bein ×2"]').getByText('Mitt eget push').waitFor();
+  await page.locator('section[aria-labelledby="routines-title"]').scrollIntoViewIfNeeded();
+  await shot('hjem-rutiner-mapper');
+  // Mappen kan lukkes og åpnes på Hjem
+  const homePpl = page.locator('[data-folder="Push / Pull / Bein ×2"]');
+  await homePpl.getByRole('button', { name: /^Push \/ Pull \/ Bein ×2/ }).click();
+  await homePpl.getByText('Mitt eget push').waitFor({ state: 'detached' });
+  assert.equal(await homePpl.getByRole('button', { name: /^Push \/ Pull \/ Bein ×2/ }).getAttribute('aria-expanded'), 'false');
+  await homePpl.getByRole('button', { name: /^Push \/ Pull \/ Bein ×2/ }).click();
+  await homePpl.getByText('Mitt eget push').waitFor();
+  // Dra en rutine øverst i mappen med ≡; rekkefølgen lagres og står seg etter omlasting
+  const pplItems = page.locator('[data-routine-item][data-folder="Push / Pull / Bein ×2"]');
+  const firstInFolder = () => pplItems.first().innerText();
+  assert.ok(!(await firstInFolder()).includes('Mitt eget push'), 'rutinen står ikke øverst fra før');
+  const dragTo = async (from, toY, hold = 0) => {
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    if (hold) await page.waitForTimeout(hold);
+    for (let i = 1; i <= 10; i++) await page.mouse.move(from.x, from.y + ((toY - from.y) * i) / 10);
+    await page.mouse.up();
+    await page.waitForTimeout(400);
+  };
+  const center = async (loc) => {
+    const b = await loc.boundingBox();
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  };
+  // Hele mappen synlig: overskriften øverst på skjermen. The whole folder on screen.
+  await page.locator('li[data-folder="Push / Pull / Bein ×2"]:not([data-routine-item])').evaluate((el) => {
+    el.scrollIntoView({ block: 'start' });
+    window.scrollBy(0, -90);
+  });
+  await page.waitForTimeout(200);
+  const topOfFirst = (await pplItems.first().boundingBox()).y;
+  await dragTo(await center(btn('Dra Mitt eget push')), topOfFirst + 8);
+  assert.ok((await firstInFolder()).includes('Mitt eget push'), 'rutinen er dratt øverst');
+  await shot('hjem-dra-rutiner');
+  await page.reload();
+  await page.getByText('Mitt eget push').waitFor();
+  assert.ok((await firstInFolder()).includes('Mitt eget push'), 'ny rekkefølge er lagret');
+  // Hold inne hvor som helst på boksen og dra den inn i en annen mappe
+  const looseBein = page.locator('[data-routine-item]:not([data-folder])').filter({ hasText: 'Bein B' });
+  await looseBein.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(200);
+  const header = await page.locator('li[data-folder="Push / Pull / Bein ×2"]:not([data-routine-item])').boundingBox();
+  const grab = await center(looseBein.getByText('5 øvelser'));
+  await dragTo({ x: grab.x + 60, y: grab.y }, header.y + header.height + 6, 450);
+  await pplItems.filter({ hasText: 'Bein B' }).waitFor();
+  await page.reload();
+  await pplItems.filter({ hasText: 'Bein B' }).waitFor();
+  assert.equal(
+    await page.locator('[data-routine-item]:not([data-folder])').filter({ hasText: 'Bein B' }).count(),
+    0,
+    'Bein B ligger nå i mappen',
+  );
+  // Rutinesiden: fliser, øvelsene med notat, og «Endre øvelser» uten navn og mappe
+  await page.getByRole('link', { name: /^Mitt eget push/ }).click();
+  await page.getByRole('heading', { name: 'Mitt eget push' }).waitFor();
+  await btn('Endre øvelser').waitFor();
+  await btn('Flytt til mappe').waitFor();
+  await page.getByRole('list', { name: 'Øvelser i rutinen' }).getByText('8–12 reps', { exact: false }).waitFor();
+  await shot('rutineside');
+  await btn('Endre øvelser').click();
+  await page.getByRole('heading', { name: 'Endre øvelser' }).waitFor();
+  assert.equal(await page.getByPlaceholder('F.eks. Push, Overkropp A').count(), 0, 'navnefeltet vises bare når rutinen lages');
+  await page.goBack();
+  await page.getByRole('heading', { name: 'Mitt eget push' }).waitFor();
+  await page.goBack();
+  await page.getByRole('heading', { name: 'Dine rutiner' }).waitFor();
+  // Start rutinen: notatet vises på øvelsen, og skråbenken får benkevinkel som huskes
+  await btn('Start rutinen Mitt eget push').click();
+  await page.locator('[data-routine-note]').getByText('8–12 reps').waitFor();
+  await btn('Sett benkevinkel').click();
+  await dialog().getByRole('button', { name: 'Benkevinkel minus' }).click();
+  await dialog().getByText('25°').waitFor();
+  await dialog().getByRole('button', { name: 'Lagre' }).click();
+  await btn('Benkevinkel 25 grader, endre').waitFor();
+  await shot('benkevinkel-og-rutinenotat');
+  // «Avbryt økt» nederst forkaster økta (ingen sett gjort: uten spørsmål), og kan angres
+  await btn('Avbryt økt', { exact: true }).click();
+  await page.getByRole('heading', { name: 'Dine rutiner' }).waitFor();
+  await page.getByText('Økta er forkastet').waitFor();
   // Nytt domene: «Vi er live på repgrade.app» én gang; gammel github.io-adresse: «Vi har flyttet» med backup (lokal konto)
   await page.evaluate(() => localStorage.setItem('repgrade-test-host', 'repgrade.app'));
   await page.reload();
@@ -1744,6 +1867,8 @@ try {
     .getByRole('button', { name: /^Havregryn\s*369 kcal/ })
     .click();
   await dialog().getByLabel('Mengde i gram').fill('60');
+  // Velg måltid selv, så testen ikke avhenger av klokka (måltidet foreslås etter tid på døgnet).
+  await dialog().getByRole('radio', { name: 'Frokost', exact: true }).click();
   await dialog().getByRole('button', { name: 'Legg til', exact: true }).click();
   await page
     .locator('main section')
@@ -1820,7 +1945,7 @@ try {
   // 9-1. Appfarge: velg blå, se at knapper og grafer følger, og at valget huskes
   await btn(/^Design/).click(); // innstillingene er gruppert og foldet sammen
   await page.getByRole('radiogroup', { name: 'Appfarge' }).getByRole('radio', { name: 'Blå' }).click();
-  // Brukerens farge brukes bare for rekorder og fullførte sett (--color-mark); resten er svart/hvitt.
+  // Brukerens farge er appens ene aksentfarge: hovedknapper, valgt tilstand og nøkkeltall (--color-accent og --color-mark).
   const accentNow = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-mark').trim());
   assert.equal(await accentNow(), '#4d9bf0');
   await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
@@ -1828,13 +1953,43 @@ try {
   const primary = page.locator('main button.bg-accent').first();
   await primary.waitFor();
   const startBg = await primary.evaluate((el) => getComputedStyle(el).backgroundColor);
-  assert.equal(startBg, 'rgb(242, 242, 243)', 'hovedknappen er blekk (hvit), ikke brukerens farge');
+  assert.equal(startBg, 'rgb(77, 155, 240)', 'hovedknappen har brukerens farge');
   await page.reload();
   await page.getByText('Dine rutiner').first().waitFor();
   assert.equal(await accentNow(), '#4d9bf0', 'fargen huskes etter omlasting');
   await shot('hjem-blaa');
   await page.getByRole('navigation').getByRole('link', { name: 'Profil' }).click();
   await page.getByText('Medlem siden').waitFor();
+  // Lys modus: Utseende → Lys bytter fargene, huskes etter omlasting, og Mørk setter dem tilbake
+  await btn(/^Design/).click();
+  await page.getByRole('radiogroup', { name: 'Utseende' }).getByRole('radio', { name: 'Lys' }).click();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(242, 242, 247)');
+  // «Hvit» er svart i lys modus (hvitt syns ikke på lys bakgrunn), og hvit igjen i mørk
+  await page.getByRole('radiogroup', { name: 'Appfarge' }).getByRole('radio', { name: 'Svart' }).click();
+  const cssAccent = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim());
+  assert.equal(await cssAccent(), '#1c1c1e', 'hvit vises som svart i lys modus');
+  await shot('lys-profil');
+  await page.reload();
+  await page.getByText('Medlem siden').waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light', 'lys modus huskes');
+  await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
+  await page.getByRole('heading', { name: 'Dine rutiner' }).waitFor();
+  await shot('lys-hjem');
+  await page.getByRole('navigation').getByRole('link', { name: 'Fremgang' }).click();
+  await page.waitForTimeout(600);
+  await shot('lys-fremgang');
+  await page.getByRole('navigation').getByRole('button', { name: 'Start økt' }).click();
+  await dialog().getByRole('button', { name: 'Tom økt' }).waitFor();
+  await shot('lys-start');
+  await dialog().getByRole('button', { name: 'Lukk' }).last().click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Profil' }).click();
+  await page.getByText('Medlem siden').waitFor();
+  await btn(/^Design/).click();
+  await page.getByRole('radiogroup', { name: 'Utseende' }).getByRole('radio', { name: 'Mørk' }).click();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+  assert.equal(await cssAccent(), '#e8e8e8', 'hvit er hvit igjen i mørk modus');
+  await page.getByRole('radiogroup', { name: 'Appfarge' }).getByRole('radio', { name: 'Blå' }).click();
 
   // 9a. Data og backup: JSON og CSV lastes ned, og backupen kan leses inn igjen
   const { readFile } = await import('node:fs/promises');

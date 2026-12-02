@@ -14,7 +14,7 @@ function Still({ move, name }: { move: Move; name: string }) {
     <img
       src={`${import.meta.env.BASE_URL}demos/${move.slug}.jpg`}
       alt={t(`Illustrasjon av ${name}`, `Illustration of ${name}`)}
-      className="aspect-square w-full rounded-xl border border-line bg-raised object-contain"
+      className="aspect-square w-full rounded-xl bg-raised object-contain"
     />
   );
 }
@@ -87,7 +87,7 @@ export default function ExerciseDemo3D({ exercise }: { exercise: Exercise }) {
   };
 
   return (
-    <figure className="overflow-hidden rounded-xl border border-line bg-raised" data-demo3d={move.slug}>
+    <figure className="overflow-hidden rounded-xl bg-raised" data-demo3d={move.slug}>
       <div ref={wrap} className="relative aspect-square w-full" onDoubleClick={() => sceneRef.current?.setView(view)}>
         <canvas
           ref={canvas}
@@ -114,7 +114,7 @@ export default function ExerciseDemo3D({ exercise }: { exercise: Exercise }) {
         <button type="button" onClick={changeView} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-muted">
           {nextView === 'front' ? t('Forfra', 'Front') : t('Fra siden', 'Side')}
         </button>
-        <figcaption className="ml-auto pr-2 text-xs text-faint">{t('Dra for å snu', 'Drag to turn')}</figcaption>
+        <figcaption className="ml-auto pr-2 text-[13px] text-faint">{t('Dra for å snu', 'Drag to turn')}</figcaption>
       </div>
     </figure>
   );

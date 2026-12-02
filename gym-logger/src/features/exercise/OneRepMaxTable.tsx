@@ -49,7 +49,7 @@ export function OneRepMaxTable({ oneRm, equipment }: { oneRm: number; equipment?
           </tbody>
         </table>
       </Card>
-      <p className="mt-2 text-xs text-faint">
+      <p className="mt-2 text-[13px] text-faint">
         {t('Basert på beste beregnede 1RM', 'Based on your best estimated 1RM')}: {num(toDisplay(oneRm, unit), 0)} {unit}.{' '}
         {t('Avrundet ned til', 'Rounded down to')}{' '}
         {equipment === 'Stang' ? t('skivene dine', 'your plates') : t('nærmeste steg', 'the nearest step')}.

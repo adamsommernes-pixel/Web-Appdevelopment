@@ -56,7 +56,7 @@ export function EditExerciseSheet({ exercise, onClose, onDeleted }: { exercise: 
         >
           {t('Slett øvelse', 'Delete exercise')}
         </Button>
-        <p className="text-center text-xs text-faint">
+        <p className="text-center text-[13px] text-faint">
           {t(
             'Sletting skjuler øvelsen fra listene. Øktene der du har brukt den beholdes.',
             'Deleting hides the exercise from the lists. Workouts where you used it are kept.',

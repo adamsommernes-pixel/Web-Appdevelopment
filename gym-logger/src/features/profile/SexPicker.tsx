@@ -19,7 +19,7 @@ export function SexPicker({
   return (
     <div className={className} role="group" aria-label={label}>
       <h3 className="mb-1 text-sm font-semibold text-muted">{label}</h3>
-      <p className="mb-2 text-xs text-faint">{hint}</p>
+      <p className="mb-2 text-[13px] text-faint">{hint}</p>
       <div className="flex flex-wrap gap-2">
         {SEXES.map((s) => (
           <Chip key={s} active={value === s} onClick={() => onChange(s)}>

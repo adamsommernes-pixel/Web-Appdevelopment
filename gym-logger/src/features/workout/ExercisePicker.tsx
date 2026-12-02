@@ -150,12 +150,15 @@ export function ExercisePicker({
             {MUSCLE_LABEL[e.muscle_group]} · {EQUIPMENT_LABEL[e.equipment]}
             {isRanked(e.id) ? ` · ${t('teller i styrkenivået', 'counts towards your strength level')}` : ''}
           </span>
-          <span className={`max-w-[45%] shrink-0 truncate text-xs text-pencil ${showLast && last ? 'font-num' : ''}`} aria-hidden="true">
+          <span
+            className={`max-w-[45%] shrink-0 truncate text-[13px] text-pencil ${showLast && last ? 'font-num' : ''}`}
+            aria-hidden="true"
+          >
             {detail}
             {e.custom ? ` · ${t('Egen', 'Custom')}` : ''}
           </span>
           {!single && on && (
-            <span className="font-num grid size-6 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-on-accent">
+            <span className="font-num grid size-6 shrink-0 place-items-center rounded-full bg-accent text-[13px] font-bold text-on-accent">
               {selected.indexOf(e.id) + 1}
             </span>
           )}
@@ -175,9 +178,7 @@ export function ExercisePicker({
   const list = (items: Exercise[], showLast = false) => (
     <ul className="divide-y divide-line overflow-hidden rounded-xl bg-raised">{items.map((e) => row(e, showLast))}</ul>
   );
-  const Header = ({ children }: { children: string }) => (
-    <h3 className="pt-5 pb-2 text-xs font-semibold tracking-[0.08em] text-faint uppercase">{children}</h3>
-  );
+  const Header = ({ children }: { children: string }) => <h3 className="pt-5 pb-2 text-[15px] font-semibold text-muted">{children}</h3>;
 
   return (
     <Sheet
@@ -238,7 +239,7 @@ export function ExercisePicker({
                   type="button"
                   aria-pressed={equipment === q}
                   onClick={() => setEquipment(equipment === q ? null : q)}
-                  className={`min-h-8 shrink-0 rounded-lg px-2.5 text-xs font-medium ${equipment === q ? 'bg-ink text-black' : 'bg-raised text-muted'}`}
+                  className={`min-h-8 shrink-0 rounded-lg px-2.5 text-[13px] font-medium ${equipment === q ? 'bg-accent text-on-accent' : 'bg-raised text-muted'}`}
                 >
                   {EQUIPMENT_LABEL[q]}
                 </button>
@@ -402,7 +403,7 @@ export function ExerciseFields(p: {
               className={`rounded-xl border p-3 text-left ${p.kind === k ? 'border-accent bg-accent-soft/30' : 'border-line bg-raised'}`}
             >
               <span className="block text-sm font-semibold">{KIND_LABEL[k]}</span>
-              <span className="block text-xs text-muted">{KIND_HINT[k]}</span>
+              <span className="block text-[13px] text-muted">{KIND_HINT[k]}</span>
             </button>
           ))}
         </div>

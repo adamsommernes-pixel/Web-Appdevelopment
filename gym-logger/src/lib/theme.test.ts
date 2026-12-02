@@ -23,3 +23,17 @@ describe('app colour', () => {
     expect(normalizeAccent('#38bdf8')).toBe(SWATCHES[1].hex); // gammel blå
   });
 });
+
+describe('white accent in light mode', () => {
+  it('shows white as black on light backgrounds and keeps it white in dark', async () => {
+    const { shownSwatch } = await import('./theme');
+    const white = SWATCHES.find((s) => s.hex === '#e8e8e8')!;
+    expect(shownSwatch(white, true)).toMatchObject({ hex: '#1c1c1e', en: 'Black' });
+    expect(shownSwatch(white, false)).toBe(white);
+    expect(accentPalette('#e8e8e8', true).accent).toBe('#1c1c1e');
+    expect(accentPalette('#e8e8e8', true).on).toBe('#ffffff');
+    expect(accentPalette('#e8e8e8', false).accent).toBe('#e8e8e8');
+    // Andre farger er like i begge moduser. Other colours are the same in both modes.
+    expect(accentPalette('#4d9bf0', true).accent).toBe('#4d9bf0');
+  });
+});

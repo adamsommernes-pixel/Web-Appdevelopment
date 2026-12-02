@@ -113,7 +113,7 @@ export function LeaderboardTab() {
         </Chip>
       </div>
       {scope === 'tier' && (
-        <p className="-mt-1 mb-3 text-xs text-faint">
+        <p className="-mt-1 mb-3 text-[13px] text-faint">
           {profile.tier_index !== null
             ? t(
                 `Bare de på ditt nivå: ${tierAt(profile.tier_index).name}.`,
@@ -156,7 +156,7 @@ export function LeaderboardTab() {
                         {r.display_name}
                         {r.user_id === me && <span className="text-faint"> ({t('deg', 'you')})</span>}
                       </span>
-                      <span className="block truncate text-xs text-faint">@{r.handle}</span>
+                      <span className="block truncate text-[13px] text-faint">@{r.handle}</span>
                     </span>
                   </Link>
                   {r.tier_index !== null && <TierEmblem index={r.tier_index} size={24} />}

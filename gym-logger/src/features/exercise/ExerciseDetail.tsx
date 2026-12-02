@@ -225,14 +225,14 @@ export function ExerciseDetail() {
                 setAutoDemo(true);
                 setTab('guide');
               }}
-              className="mb-3 flex w-full items-center gap-3 rounded-xl border border-line bg-raised px-3 py-2.5 text-left active:bg-line"
+              className="mb-3 flex w-full items-center gap-3 rounded-xl bg-raised px-3 py-2.5 text-left active:bg-line"
             >
               <span className="grid size-9 place-items-center rounded-lg bg-accent-soft text-accent-strong">
                 <Icon name="play" size={16} filled />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold">{t('Se øvelsen i 3D', 'Watch it in 3D')}</span>
-                <span className="block text-xs text-muted">
+                <span className="block text-[13px] text-muted">
                   {t('Animert demo av riktig teknikk', 'Animated demo of the right technique')}
                 </span>
               </span>
@@ -250,7 +250,7 @@ export function ExerciseDetail() {
               <DumbbellCheck only={exercise.id} />
               {perHand(exercise) && (
                 <div
-                  className="mb-3 flex items-start gap-2.5 rounded-xl border border-line bg-raised px-3 py-2.5 text-xs text-muted"
+                  className="mb-3 flex items-start gap-2.5 rounded-xl bg-raised px-3 py-2.5 text-[13px] text-muted"
                   data-per-hand-history
                 >
                   <Icon name="info" size={15} className="mt-0.5 shrink-0 text-faint" />
@@ -279,10 +279,10 @@ export function ExerciseDetail() {
                   </span>
                 </div>
               )}
-              <div className="mb-1.5 text-xs font-semibold text-faint">{t('Rekorder · alle tider', 'Records · all time')}</div>
+              <div className="mb-1.5 text-[13px] font-semibold text-faint">{t('Rekorder · alle tider', 'Records · all time')}</div>
               <Records kind={kind} sessions={sessions} unit={unit} />
 
-              <div className="mt-5 mb-1.5 text-xs font-semibold text-faint">
+              <div className="mt-5 mb-1.5 text-[13px] font-semibold text-faint">
                 {t('Graf og økter · velg tidsrom', 'Chart and workouts · choose a range')}
               </div>
               <div>
@@ -343,10 +343,10 @@ export function ExerciseDetail() {
                         <Line
                           type="monotone"
                           dataKey="value"
-                          stroke="var(--color-ink)"
+                          stroke="var(--color-accent)"
                           strokeWidth={2.5}
-                          dot={{ r: 3, fill: 'var(--color-ink)', strokeWidth: 0 }}
-                          activeDot={{ r: 5, fill: 'var(--color-ink)' }}
+                          dot={{ r: 3, fill: 'var(--color-accent)', strokeWidth: 0 }}
+                          activeDot={{ r: 5, fill: 'var(--color-accent)' }}
                         />
                       </LineChart>
                     </ResponsiveContainer>
@@ -435,14 +435,14 @@ function Records({ kind, sessions, unit }: { kind: ExerciseKind; sessions: Sessi
       <div className="grid grid-cols-3 gap-2 text-center">
         {tiles.map((t) => (
           <div key={t.label} className="card border-accent/30 py-2.5">
-            <div className="text-xs text-muted">{t.label}</div>
+            <div className="text-[13px] text-muted">{t.label}</div>
             <div className="font-num text-2xl font-bold text-accent">{t.value}</div>
-            <div className="text-xs text-faint">{t.sub}</div>
+            <div className="text-[13px] text-faint">{t.sub}</div>
           </div>
         ))}
       </div>
       {kind === 'weight' && (
-        <p className="mt-1 text-center text-xs text-faint">
+        <p className="mt-1 text-center text-[13px] text-faint">
           {t('Alle vekter i', 'All weights in')} {unit}
         </p>
       )}

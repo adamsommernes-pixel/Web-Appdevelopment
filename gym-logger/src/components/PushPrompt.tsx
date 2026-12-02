@@ -96,7 +96,7 @@ export function PushPromptView({
       aria-modal="true"
       aria-labelledby="push-prompt-title"
     >
-      <div className="pb-safe w-full max-w-md animate-sheet rounded-2xl border border-line bg-surface p-5">
+      <div className="pb-safe w-full max-w-md animate-sheet rounded-2xl bg-surface p-5">
         <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent-strong">
           <Icon name="timer" size={28} />
         </div>
@@ -122,7 +122,7 @@ export function PushPromptView({
             {t('Ikke nå', 'Not now')}
           </Button>
         </div>
-        <p className="mt-2 text-center text-xs text-faint">
+        <p className="mt-2 text-center text-[13px] text-faint">
           {t('Du kan endre dette under Profil når som helst.', 'You can change this under Profile at any time.')}
         </p>
       </div>
@@ -179,7 +179,7 @@ export function PushOnboard({ workoutActive, eligible }: { workoutActive: boolea
       aria-modal="true"
       aria-labelledby="push-onboard-title"
     >
-      <div className="pb-safe w-full max-w-md animate-sheet rounded-2xl border border-line bg-surface p-5">
+      <div className="pb-safe w-full max-w-md animate-sheet rounded-2xl bg-surface p-5">
         <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent-strong">
           <Icon name="bell" size={28} />
         </div>
@@ -243,7 +243,7 @@ export function PushOnboard({ workoutActive, eligible }: { workoutActive: boolea
             {t('Ikke nå', 'Not now')}
           </Button>
         </div>
-        <p className="mt-2 text-center text-xs text-faint">
+        <p className="mt-2 text-center text-[13px] text-faint">
           {t('Du kan endre dette under Profil når som helst.', 'You can change this under Profile at any time.')}
         </p>
       </div>

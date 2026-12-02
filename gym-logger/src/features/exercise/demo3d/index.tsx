@@ -37,7 +37,7 @@ export function ExerciseDemo({ exercise, autoStart = false }: { exercise: Exerci
       <button
         type="button"
         onClick={() => setStarted(true)}
-        className="relative block aspect-square w-full overflow-hidden rounded-xl border border-line bg-raised"
+        className="relative block aspect-square w-full overflow-hidden rounded-xl bg-raised"
         aria-label={t(`Vis 3D-demo av ${name}`, `Show 3D demo of ${name}`)}
         data-demo-poster={slug}
       >
@@ -54,7 +54,7 @@ export function ExerciseDemo({ exercise, autoStart = false }: { exercise: Exerci
   return (
     <Suspense
       fallback={
-        <div className="grid aspect-square w-full place-items-center rounded-xl border border-line bg-raised text-sm text-faint">
+        <div className="grid aspect-square w-full place-items-center rounded-xl bg-raised text-sm text-faint">
           {t('Laster 3D …', 'Loading 3D …')}
         </div>
       }

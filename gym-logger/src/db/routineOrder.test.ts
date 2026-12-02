@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db, openUserDb } from './dexie';
-import { moveRoutine, nextRoutine, saveRoutine, sortedRoutines } from './repo';
+import { moveRoutine, nextRoutine, reorderRoutines, saveRoutine, setRoutineFolder, sortedRoutines } from './repo';
 
 let n = 0;
 beforeEach(() => {
@@ -44,5 +44,18 @@ describe('routine order', () => {
     // Etter den siste begynner det på toppen igjen.
     await done(pull, '2026-11-22T10:00:00.000Z');
     expect((await nextRoutine())?.name).toBe('Push');
+  });
+});
+
+describe('drag to reorder', () => {
+  it('reorders routines within a folder and keeps the other routines in place', async () => {
+    const a = await make('A');
+    const push = await make('Push');
+    const pull = await make('Pull');
+    const legs = await make('Legs');
+    for (const id of [push, pull, legs]) await setRoutineFolder(id, 'PPL');
+    await reorderRoutines([legs, push, pull]);
+    expect((await sortedRoutines()).map((r) => r.name)).toEqual(['A', 'Legs', 'Push', 'Pull']);
+    expect((await sortedRoutines())[0].id).toBe(a);
   });
 });

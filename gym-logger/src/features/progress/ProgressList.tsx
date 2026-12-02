@@ -91,12 +91,7 @@ export function ProgressList() {
   return (
     <Page title={t('Fremgang', 'Progress')}>
       <ProgressTabs />
-      <div
-        role="tablist"
-        aria-label={t('Vis', 'Show')}
-        className="mb-4 grid grid-cols-3 rounded-xl border border-line p-1"
-        data-progress-tabs
-      >
+      <div role="tablist" aria-label={t('Vis', 'Show')} className="mb-4 grid grid-cols-3 bg-raised rounded-xl p-1" data-progress-tabs>
         {(
           [
             ['overview', t('Oversikt', 'Overview')],
@@ -110,7 +105,7 @@ export function ProgressList() {
             role="tab"
             aria-selected={tab === id}
             onClick={() => setTab(id)}
-            className={`min-h-10 rounded-lg text-sm font-semibold ${tab === id ? 'bg-ink text-bg' : 'text-muted'}`}
+            className={`min-h-10 rounded-lg text-sm font-semibold ${tab === id ? 'bg-segment text-ink shadow-sm' : 'text-muted'}`}
           >
             {label}
           </button>
@@ -119,7 +114,7 @@ export function ProgressList() {
       {tab === 'overview' && (
         <>
           <BarbellSpine />
-          <Link to="/bodyweight" className="mb-4 flex items-center gap-3 border-y border-line py-3 active:bg-raised">
+          <Link to="/bodyweight" className="press mb-4 flex items-center gap-3 rounded-2xl bg-surface px-4 py-3 active:bg-raised">
             <span className="flex-1">
               <span className="block">{t('Kroppsvekt', 'Bodyweight')}</span>
               <span className="block text-sm text-pencil">

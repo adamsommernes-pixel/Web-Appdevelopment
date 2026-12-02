@@ -75,7 +75,7 @@ export function AccountTypePrompt() {
             <Icon name="play" size={16} />
             {t('Se filmen om Sosialt', 'Watch the Socials video')}
           </button>
-          <p className="mt-3 text-center text-xs text-faint">
+          <p className="mt-3 text-center text-[13px] text-faint">
             {t('Du kan bytte når som helst under Profil → Kontotype.', 'You can switch any time under Profile → Account type.')}
           </p>
         </div>
@@ -102,7 +102,7 @@ function Choice({
     <button
       type="button"
       onClick={onClick}
-      className={`flex w-full items-center gap-3 rounded-xl border p-3.5 text-left transition active:scale-[0.99] ${recommended ? 'border-accent bg-accent-soft/40' : 'border-line bg-raised'}`}
+      className={`flex w-full items-center gap-3 rounded-xl border p-3.5 text-left transition active:scale-[0.99] ${recommended ? 'border-accent bg-accent-soft/40' : 'border-transparent bg-raised'}`}
     >
       <span
         className={`grid size-11 shrink-0 place-items-center rounded-xl ${recommended ? 'bg-accent text-on-accent' : 'bg-surface text-muted'}`}

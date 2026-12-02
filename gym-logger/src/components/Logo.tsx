@@ -30,7 +30,7 @@ export function Logo({
         <rect x="416" y="216" width="40" height="80" rx="12" />
         <rect x="152" y="234" width="208" height="44" rx="10" />
       </svg>
-      {name && <span className="font-num font-bold tracking-tight">RepGrade</span>}
+      {name && <span className="font-mono font-bold tracking-tight">RepGrade</span>}
     </span>
   );
 }

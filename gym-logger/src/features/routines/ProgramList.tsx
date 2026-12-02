@@ -77,13 +77,13 @@ function ProgramOption({
           )}
         </span>
         <span className="mt-0.5 block text-sm text-muted">{program.description}</span>
-        <span className="mt-1.5 block text-xs text-faint">{program.routines.map((r) => r.name).join(' · ')}</span>
+        <span className="mt-1.5 block text-[13px] text-faint">{program.routines.map((r) => r.name).join(' · ')}</span>
       </button>
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-1 px-4 pb-3 text-xs font-semibold text-accent"
+        className="flex items-center gap-1 px-4 pb-3 text-[13px] font-semibold text-accent"
       >
         {open ? t('Skjul øvelser', 'Hide exercises') : t('Se øvelser', 'See exercises')}
         <Icon name={open ? 'up' : 'down'} size={14} />

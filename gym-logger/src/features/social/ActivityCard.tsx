@@ -74,7 +74,7 @@ export function ActivityCard({
             <Avatar name={name} color={author?.color ?? '#6c6c72'} size={40} />
             <span className="min-w-0">
               <span className="block truncate font-semibold">{name}</span>
-              <span className="block truncate text-xs text-faint">
+              <span className="block truncate text-[13px] text-faint">
                 {author ? `@${author.handle} · ` : ''}
                 {timeAgo(a.started_at)}
               </span>
@@ -121,7 +121,7 @@ export function ActivityCard({
                       const label = SET_TYPE_SHORT[s.set_type] || String(++n);
                       return (
                         <li key={j} className="flex items-center gap-2 text-sm">
-                          <span className={`font-num w-5 text-center text-xs ${s.set_type === 'normal' ? 'text-faint' : 'text-warn'}`}>
+                          <span className={`font-num w-5 text-center text-[13px] ${s.set_type === 'normal' ? 'text-faint' : 'text-warn'}`}>
                             {label}
                           </span>
                           <span className="font-num">{formatSetShort(s, e.kind, unit)}</span>
@@ -154,7 +154,7 @@ export function ActivityCard({
             })}
           </ul>
         )}
-        <button type="button" className="mt-2 text-sm underline underline-offset-4" onClick={() => setAll((v) => !v)}>
+        <button type="button" className="mt-2 text-sm font-medium text-accent" onClick={() => setAll((v) => !v)}>
           {all
             ? t('Vis kort', 'Show less')
             : d.exercises.length > SHOWN
@@ -168,7 +168,7 @@ export function ActivityCard({
               type="button"
               aria-expanded={picking}
               onClick={() => setPicking((v) => !v)}
-              className={`flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm ${mine ? 'border-accent bg-accent-soft' : 'border-line'}`}
+              className={`flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm ${mine ? 'border-accent bg-accent-soft' : 'border-transparent bg-raised'}`}
             >
               <span aria-hidden="true">{mine ?? '👏'}</span>
               {mine ? t('Reagert', 'Reacted') : t('Reager', 'React')}
@@ -197,10 +197,10 @@ export function ActivityCard({
                     setPicking(false);
                     void onReact(emoji).catch((e) => showToast(errorText(e)));
                   }}
-                  className={`flex min-h-9 items-center gap-1 rounded-full border px-2.5 text-sm ${on ? 'border-accent bg-accent-soft' : 'border-line bg-raised'}`}
+                  className={`flex min-h-9 items-center gap-1 rounded-full border px-2.5 text-sm ${on ? 'border-accent bg-accent-soft' : 'border-transparent bg-raised'}`}
                 >
                   <span aria-hidden="true">{emoji}</span>
-                  {c > 0 && <span className="font-num text-xs text-muted">{c}</span>}
+                  {c > 0 && <span className="font-num text-[13px] text-muted">{c}</span>}
                 </button>
               );
             })}

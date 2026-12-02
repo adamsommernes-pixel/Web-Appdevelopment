@@ -124,12 +124,12 @@ export function PersonPage() {
         <p className="text-muted">@{person.handle}</p>
         <FollowCounts userId={person.user_id} className="mt-1" />
         {person.visibility && (
-          <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-raised px-2 py-0.5 text-xs text-muted">
+          <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-raised px-2 py-0.5 text-[13px] text-muted">
             <Icon name={VISIBILITY_ICON[person.visibility]} size={12} />
             {visibilityName(person.visibility)}
           </span>
         )}
-        {followsMe && <span className="mt-2 text-xs text-faint">{t('Følger deg', 'Follows you')}</span>}
+        {followsMe && <span className="mt-2 text-[13px] text-faint">{t('Følger deg', 'Follows you')}</span>}
         <BadgeRow userId={person.user_id} />
         <div className="mt-4">
           <FollowButton person={person} />
@@ -231,7 +231,7 @@ function PersonLevel({ personId }: { personId: string }) {
     <Card className="mb-4 flex items-center gap-3 p-3.5">
       <TierEmblem index={tier.index} size={44} />
       <div>
-        <div className="text-xs text-muted">{t('Styrkenivå', 'Strength level')}</div>
+        <div className="text-[13px] text-muted">{t('Styrkenivå', 'Strength level')}</div>
         <div className="text-lg font-bold">{tierAt(tier.index).name}</div>
       </div>
     </Card>

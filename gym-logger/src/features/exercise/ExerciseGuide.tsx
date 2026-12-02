@@ -21,7 +21,7 @@ export function ExerciseMeta({ exercise }: { exercise: Exercise }) {
       {isRanked(exercise.id) && (
         <Link
           to="/level"
-          className="inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent-strong"
+          className="inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent-soft px-2.5 py-1 text-[13px] font-medium text-accent-strong"
         >
           <Icon name="trophy" size={12} />
           {isMachineRanked(exercise.id)
@@ -29,10 +29,10 @@ export function ExerciseMeta({ exercise }: { exercise: Exercise }) {
             : t('Teller i styrkenivået', 'Counts towards your strength level')}
         </Link>
       )}
-      <span className="rounded-full border border-line px-2.5 py-1 text-xs text-muted">{EQUIPMENT_LABEL[exercise.equipment]}</span>
-      {guide && <span className="rounded-full border border-line px-2.5 py-1 text-xs text-muted">{LEVEL_LABEL[guide.level]}</span>}
+      <span className="bg-raised rounded-full px-2.5 py-1 text-[13px] text-muted">{EQUIPMENT_LABEL[exercise.equipment]}</span>
+      {guide && <span className="bg-raised rounded-full px-2.5 py-1 text-[13px] text-muted">{LEVEL_LABEL[guide.level]}</span>}
       {exercise.kind && exercise.kind !== 'weight' && (
-        <span className="rounded-full border border-line px-2.5 py-1 text-xs text-muted">{KIND_LABEL[exercise.kind]}</span>
+        <span className="bg-raised rounded-full px-2.5 py-1 text-[13px] text-muted">{KIND_LABEL[exercise.kind]}</span>
       )}
     </div>
   );
@@ -50,7 +50,7 @@ function Block({ icon, title, tone, items, ordered }: { icon: IconName; title: s
         {items.map((t, i) => (
           <li key={i} className="flex gap-3">
             {ordered ? (
-              <span className="font-num grid size-6 shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-bold text-accent-strong">
+              <span className="font-num grid size-6 shrink-0 place-items-center rounded-full bg-accent-soft text-[13px] font-bold text-accent-strong">
                 {i + 1}
               </span>
             ) : (
@@ -69,7 +69,7 @@ export function ExerciseGuide({ exercise, autoStartDemo = false }: { exercise: E
   const guide = guideFor(exercise.id);
   if (!guide) {
     return (
-      <p className="rounded-xl border border-line bg-raised p-4 text-sm text-muted">
+      <p className="rounded-xl bg-raised p-4 text-sm text-muted">
         {t(
           'Dette er en egen øvelse, så den har ingen innebygd fremgangsmåte. Skriv dine egne stikkord under «Mine notater».',
           'This is a custom exercise, so it has no built-in guide. Write your own notes under “My notes”.',

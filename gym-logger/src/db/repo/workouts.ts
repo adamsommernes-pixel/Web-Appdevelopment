@@ -1,3 +1,4 @@
+import { clampIncline } from '../../lib/incline';
 import { db, now, uuid } from '../dexie';
 import { kindOf } from '../../lib/kinds';
 import type { RoutineExercise, Workout, WorkoutExercise, WorkoutSet } from '../types';
@@ -105,6 +106,8 @@ export async function addExerciseToWorkout(
   const weId = uuid();
   // Hviletid: rutinens verdi, ellers den du sist valgte for øvelsen, ellers standard.
   const rest = opts.restSeconds ?? (await rememberedRest(exerciseId)) ?? (await getSetting('defaultRest'));
+  // Vinkelen fra sist følger med (skrå/sittende øvelser). Bare satt når den finnes, så andre rader er uendret.
+  const incline = await lastIncline(exerciseId, workoutId);
   await db.workout_exercises.add(
     touched<WorkoutExercise>({
       id: weId,
@@ -114,6 +117,7 @@ export async function addExerciseToWorkout(
       rest_seconds: rest,
       notes: '',
       target_reps: opts.reps ?? null,
+      ...(incline !== null ? { incline } : {}),
       deleted: 0,
       updated_at: '',
       dirty: 1,
@@ -289,6 +293,26 @@ export async function rememberedRest(exerciseId: string): Promise<number | undef
   return typeof v === 'number' ? v : undefined;
 }
 
+/** Setter benkevinkelen for øvelsen i økta (null fjerner den). Huskes til neste gang via lastIncline. */
+export async function setExerciseIncline(weId: string, incline: number | null) {
+  const we = await db.workout_exercises.get(weId);
+  if (we) await db.workout_exercises.put(touched({ ...we, incline: incline === null ? null : clampIncline(incline) }));
+}
+
+/** Vinkelen fra sist gang øvelsen ble gjort med en vinkel satt (nyeste økt først). Incline from last time. */
+export async function lastIncline(exerciseId: string, excludeWorkoutId?: string): Promise<number | null> {
+  const wes = alive(await db.workout_exercises.where('exercise_id').equals(exerciseId).toArray()).filter(
+    (we) => we.workout_id !== excludeWorkoutId && typeof we.incline === 'number',
+  );
+  if (!wes.length) return null;
+  const workouts = await db.workouts.bulkGet(wes.map((we) => we.workout_id));
+  const dated = wes
+    .map((we, i) => ({ we, w: workouts[i] }))
+    .filter((x) => x.w && !x.w.deleted)
+    .sort((a, b) => (a.w!.started_at < b.w!.started_at ? 1 : -1));
+  return dated[0]?.we.incline ?? null;
+}
+
 /** Notatet fra sist gang øvelsen ble gjort i en ferdig økt (f.eks. «setehøyde 4»). */
 export async function lastNotes(exerciseId: string, excludeWorkoutId: string): Promise<string> {
   const wes = alive(await db.workout_exercises.where('exercise_id').equals(exerciseId).toArray()).filter(
@@ -315,11 +339,13 @@ export async function swapWorkoutExercise(weId: string, newExerciseId: string): 
   const pending = sets.filter((s) => !s.completed_at);
   const last = (await lastPerformance(newExerciseId, we.workout_id)).filter((s) => s.set_type !== 'warmup');
   const rest = (await rememberedRest(newExerciseId)) ?? we.rest_seconds;
+  const incline = (await lastIncline(newExerciseId, we.workout_id)) ?? (typeof we.incline === 'number' ? null : undefined);
+  const inclinePatch = incline === undefined ? {} : { incline };
 
   await db.transaction('rw', db.workout_exercises, db.sets, async () => {
     let target = we;
     if (pending.length === sets.length) {
-      target = touched({ ...we, exercise_id: newExerciseId, rest_seconds: rest, notes: '' });
+      target = touched({ ...we, exercise_id: newExerciseId, rest_seconds: rest, notes: '', ...inclinePatch });
       await db.workout_exercises.put(target);
     } else {
       target = touched<WorkoutExercise>({
@@ -329,6 +355,7 @@ export async function swapWorkoutExercise(weId: string, newExerciseId: string): 
         position: we.position + 0.5,
         rest_seconds: rest,
         notes: '',
+        ...inclinePatch,
         updated_at: '',
         dirty: 1,
       });

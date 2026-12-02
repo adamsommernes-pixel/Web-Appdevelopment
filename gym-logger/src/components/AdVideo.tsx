@@ -20,7 +20,7 @@ export function AdVideo({ src, poster, className = '' }: { src: string; poster?:
     void v.play().catch(() => {});
   };
   return (
-    <div className={`relative overflow-hidden rounded-2xl border border-line bg-surface ${className}`} style={{ aspectRatio: '9 / 16' }}>
+    <div className={`relative overflow-hidden rounded-2xl bg-surface ${className}`} style={{ aspectRatio: '9 / 16' }}>
       <video
         ref={ref}
         poster={poster ? `${base}${poster}` : undefined}

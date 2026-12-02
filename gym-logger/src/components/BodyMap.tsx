@@ -159,7 +159,7 @@ export function BodyMap({
               type="button"
               aria-pressed={selected === g}
               onClick={() => toggle(g)}
-              className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition ${
+              className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 text-[13px] font-medium transition ${
                 selected === g ? 'border-ink text-ink' : level ? 'border-mark/40 text-mark-strong' : 'border-line text-faint'
               }`}
             >
@@ -201,7 +201,7 @@ export function BodyMap({
       </div>
 
       {cardioSessions > 0 && (
-        <p className="mt-2 text-center text-xs text-muted">
+        <p className="mt-2 text-center text-[13px] text-muted">
           + {cardioSessions} {cardioSessions === 1 ? t('kondisjonsøkt', 'cardio session') : t('kondisjonsøkter', 'cardio sessions')}
         </p>
       )}

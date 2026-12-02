@@ -14,7 +14,7 @@ export function SocialProfileHeader({ profile }: { profile: SocialProfile }) {
       <div className="min-w-0 flex-1">
         <div className="truncate text-lg font-bold">{profile.display_name}</div>
         <div className="truncate text-sm text-muted">@{profile.handle}</div>
-        <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-raised px-2 py-0.5 text-xs text-muted">
+        <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-raised px-2 py-0.5 text-[13px] text-muted">
           <Icon name={VISIBILITY_ICON[profile.visibility]} size={12} />
           {visibilityName(profile.visibility)}
         </div>

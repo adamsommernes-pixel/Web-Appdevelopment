@@ -39,7 +39,7 @@ export function Calendar({
         />
         <div className="flex-1 text-center">
           <div className="font-semibold first-letter:uppercase">{title}</div>
-          <div className="text-xs text-muted">
+          <div className="text-[13px] text-muted">
             {count} {t('treningsdager', 'training days')}
           </div>
         </div>

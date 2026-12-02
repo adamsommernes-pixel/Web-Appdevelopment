@@ -13,40 +13,48 @@
  * last time's numbers in pencil grey, and one accent colour (the user's choice).
  */
 @theme {
-  --color-bg: #0a0a0a;
-  /* Kort er mørkegrå flater på svart bakgrunn, så hver del står tydelig for seg. Cards are dark grey on black. */
-  --color-surface: #18181a;
-  --color-raised: #242427;
-  --color-line: #2b2b2e;
-  /* Hårfin skillestrek mellom rader i en liste (svakere enn kantene). */
-  --color-rule: #1f1f21;
-  /* Blyant: forrige gangs tall og hint. */
-  --color-pencil: #7c7c82;
-  /* Skarpere hjørner gir et trykt preg. Tailwinds rounded-* leser disse. */
-  --radius-lg: 0.375rem;
-  --radius-xl: 0.5rem;
-  --radius-2xl: 0.625rem;
-  --radius-3xl: 0.875rem;
   /*
-   * «Accent» er blekk: hovedknapper, valgt fane, lenker og fokus er svart/hvitt.
-   * «Mark» er brukerens farge (applyAccent), og brukes bare for rekorder og fullførte sett.
-   * Accent is ink (primary buttons, tabs, links, focus); mark is the user's colour, only for PRs and done sets.
+   * iOS-aktig mørk modus: svart bakgrunn, grupperte flater i to grånyanser, tydelig sekundærtekst.
+   * iOS-style dark mode: black background, grouped surfaces in two greys, readable secondary text.
    */
-  --color-accent: #f2f2f3;
-  --color-accent-strong: #ffffff;
-  --color-accent-soft: #232325;
+  --color-bg: #000000;
+  --color-surface: #1c1c1e;
+  --color-raised: #2c2c2e;
+  /* Nesten svart: menyen nederst. Near-black for the bottom menu. */
+  --color-dock: #141416;
+  --color-line: #38383a;
+  /* Skillestrek mellom rader i en gruppe. Separator between rows in a group. */
+  --color-rule: #2c2c2e;
+  /* Valgt del i en segmentkontroll (lysere grå i mørk, hvit i lys). Selected segment in a segmented control. */
+  --color-segment: #636366;
+  /* Forrige gangs tall og hint. Previous values and hints. */
+  --color-pencil: #8e8e93;
+  /* Myke, jevne hjørner. Soft, consistent corners. */
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.25rem;
+  /*
+   * Én aksentfarge: brukerens farge (applyAccent setter både accent og mark). Hovedknapper, valgt tilstand,
+   * lenker og nøkkeltall. Alt annet er nøytralt. One accent: the user's colour, for main actions and selection.
+   */
+  --color-accent: #34c56a;
+  --color-accent-strong: #7dd89e;
+  --color-accent-soft: #123a22;
   --color-on-accent: #0a0a0a;
   --color-mark: #34c56a;
   --color-mark-strong: #7dd89e;
   --color-mark-soft: #123a22;
   --color-on-mark: #0a0a0a;
-  --color-ink: #f2f2f3;
-  --color-muted: #a1a1a6;
-  --color-faint: #6c6c72;
+  --color-ink: #ffffff;
+  --color-muted: #aeaeb2;
+  --color-faint: #8e8e93;
   --color-warn: #f5b942;
   --color-danger: #ff6b6b;
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Space Grotesk', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Overskrifter i samme skrift som resten (som SF Pro); Space Grotesk bare i logoen. Headings in Inter. */
+  --font-display: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-brand: 'Space Grotesk', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --animate-pop: pop 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
   /* Stempel: trykkes ned i papiret med et lite vipp. Stamp: pressed into the page with a slight tilt. */
@@ -115,6 +123,27 @@
   }
 }
 
+/*
+ * Lys modus (Profil → Innstillinger → Design → Utseende): iOS sine lyse farger. Aksentfargen settes av applyAccent.
+ * Light mode: iOS light grouped colours. The accent comes from applyAccent.
+ */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #f2f2f7;
+  --color-surface: #ffffff;
+  --color-raised: #e9e9ee;
+  --color-dock: #ffffff;
+  --color-line: #d1d1d6;
+  --color-rule: #e5e5ea;
+  --color-segment: #ffffff;
+  --color-pencil: #8a8a8e;
+  --color-ink: #000000;
+  --color-muted: #5c5c61;
+  --color-faint: #8a8a8e;
+  --color-danger: #e5342a;
+  --color-warn: #b86e00;
+}
+
 /* Grunnstiler i base-laget, så Tailwind-klasser (text-black osv.) vinner over dem. */
 @layer base {
   html,
@@ -124,8 +153,9 @@
   }
 
   /* Litt mindre grunnstørrelse gir mer plass: alt som måles i rem krymper likt (ca. 6 %). */
+  /* Litt større grunnstørrelse for lesbarhet (nær iOS sin 17 pt brødtekst). Slightly larger base size. */
   html {
-    font-size: 15px;
+    font-size: 16px;
   }
 
   :root {
@@ -156,7 +186,7 @@
   h3 {
     font-family: var(--font-display);
     text-wrap: balance;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
   }
 
   :focus-visible {
@@ -175,11 +205,23 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Tall i samme skrift, med like brede sifre (som SF Pro sine tabelltall). Numbers in Inter, tabular. */
 @utility font-num {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
+}
+
+/* Fjærende trykk: knapper krymper litt og spretter tilbake. Springy press feedback. */
+@utility press {
+  transition:
+    transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 150ms ease;
+  &:active {
+    transform: scale(0.97);
+    transition-duration: 90ms;
+  }
 }
 
 /*
@@ -187,16 +229,15 @@
  * Home block: each part as a clearly separated panel. Økta og resten av appen holder seg minimalistisk.
  */
 @utility home-block {
-  background: color-mix(in srgb, var(--color-raised) 70%, transparent);
-  border: 1px solid var(--color-line);
-  border-radius: 1rem;
+  background: var(--color-surface);
+  border-radius: 1.25rem;
   padding: 1rem;
 }
 
 /* Forrige gangs tall / previous values. */
 @utility text-pencil-num {
   color: var(--color-pencil);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 
@@ -220,6 +261,17 @@
   box-shadow: none;
   /* Luft til kanten for lister uten egen padding (p- og px-klasser på kortet vinner). Edge space, overridable. */
   padding-inline: 0.875rem;
+}
+
+/*
+ * «Boble»: en avrundet, hevet boks for grupperte rader (øvelsesvelgeren, øvelsesmenyen og Profil).
+ * A "bubble": a rounded, raised box for grouped rows (exercise picker, exercise menu and Profile).
+ */
+@utility bubble {
+  /* Samme mørkegrå som kortene, så Profil passer med resten. Same dark grey as cards. */
+  background: var(--color-surface);
+  border-radius: 0.75rem;
+  overflow: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {

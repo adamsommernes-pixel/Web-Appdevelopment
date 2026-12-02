@@ -1,4 +1,4 @@
-import { SWATCHES, normalizeAccent } from '../lib/theme';
+import { SWATCHES, normalizeAccent, shownSwatch } from '../lib/theme';
 import { getLang } from '../i18n';
 import { Icon } from './Icon';
 
@@ -7,17 +7,19 @@ export function ColorPicker({ value, onChange, label }: { value: string; onChang
   const selected = normalizeAccent(value);
   return (
     <div className="flex flex-wrap gap-3" role="radiogroup" aria-label={label}>
-      {SWATCHES.map((s) => {
-        const on = s.hex === selected;
+      {SWATCHES.map((saved) => {
+        // Vist farge (hvit blir svart i lys modus); valget lagres som den vanlige fargen. Shown vs saved colour.
+        const s = shownSwatch(saved);
+        const on = saved.hex === selected;
         return (
           <button
-            key={s.hex}
+            key={saved.hex}
             type="button"
             role="radio"
             aria-checked={on}
             aria-label={getLang() === 'en' ? s.en : s.nb}
             title={getLang() === 'en' ? s.en : s.nb}
-            onClick={() => onChange(s.hex)}
+            onClick={() => onChange(saved.hex)}
             className={`grid size-10 place-items-center rounded-full transition ${on ? 'ring-2 ring-ink ring-offset-2 ring-offset-bg' : ''}`}
             style={{ background: s.hex }}
           >

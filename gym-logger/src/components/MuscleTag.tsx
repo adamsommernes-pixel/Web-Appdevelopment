@@ -16,7 +16,7 @@ export function MuscleTag({ group, secondary }: { group: MuscleGroup; secondary?
   const c = MUSCLE_COLOR[group];
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium"
+      className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[13px] font-medium"
       style={{
         borderColor: secondary ? 'var(--color-line)' : `${c}55`,
         background: secondary ? 'transparent' : `${c}1a`,

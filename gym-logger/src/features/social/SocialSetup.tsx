@@ -125,7 +125,7 @@ export function SocialSetup({
         <span className="text-sm text-muted">{t('Navn som vises', 'Display name')}</span>
         <input className={inputClass} value={name} maxLength={40} onChange={(e) => setName(e.target.value)} autoComplete="nickname" />
         {badName && (
-          <span role="status" className="text-xs text-danger">
+          <span role="status" className="text-[13px] text-danger">
             {t('Navnet inneholder et ord som ikke er tillatt.', 'The name contains a word that is not allowed.')}
           </span>
         )}
@@ -149,7 +149,7 @@ export function SocialSetup({
           />
         </div>
         {hint[check] && (
-          <span role="status" className={`text-xs ${hint[check]!.tone}`}>
+          <span role="status" className={`text-[13px] ${hint[check]!.tone}`}>
             {hint[check]!.text}
           </span>
         )}
@@ -173,7 +173,7 @@ export function SocialSetup({
           </Chip>
         </div>
         {adult === false && (
-          <p className="text-xs text-faint">
+          <p className="text-[13px] text-faint">
             {t('Under 16 år kan du bare ha privat konto.', 'Under 16 you can only have a private account.')}
           </p>
         )}
@@ -192,7 +192,7 @@ export function SocialSetup({
               aria-checked={on}
               disabled={locked}
               onClick={() => setVisibility(v)}
-              className={`flex items-start gap-3 rounded-xl border p-3 text-left transition-colors disabled:opacity-40 ${on ? 'border-accent bg-accent-soft/40' : 'border-line bg-raised'}`}
+              className={`flex items-start gap-3 rounded-xl border p-3 text-left transition-colors disabled:opacity-40 ${on ? 'border-accent bg-accent-soft/40' : 'border-transparent bg-raised'}`}
             >
               <span
                 className={`mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg ${on ? 'bg-accent text-on-accent' : 'bg-surface text-muted'}`}
@@ -240,7 +240,7 @@ export function SocialSetup({
               role="radio"
               aria-checked={history === id}
               onClick={() => setHistory(id)}
-              className={`rounded-xl border p-3 text-left transition-colors ${history === id ? 'border-accent bg-accent-soft/40' : 'border-line bg-raised'}`}
+              className={`rounded-xl border p-3 text-left transition-colors ${history === id ? 'border-accent bg-accent-soft/40' : 'border-transparent bg-raised'}`}
             >
               <span className="block font-semibold">{title}</span>
               <span className="block text-sm text-muted">{text}</span>
@@ -249,7 +249,7 @@ export function SocialSetup({
         </fieldset>
       )}
 
-      <p className="text-xs text-faint">
+      <p className="text-[13px] text-faint">
         {t(
           'Kroppsvekten din deles aldri. Andre ser navnet, brukernavnet, appfargen, styrkenivået og øktene dine etter valget over. Er du 16 eller eldre, kan navnet, brukernavnet og fargen din foreslås for andre (kan slås av under Profil).',
           'Your bodyweight is never shared. Others see your name, username, app colour, strength level and workouts as chosen above. If you are 16 or older, your name, username and colour can be suggested to others (you can turn this off under Profile).',

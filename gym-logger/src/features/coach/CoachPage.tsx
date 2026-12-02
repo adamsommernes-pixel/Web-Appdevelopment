@@ -88,7 +88,7 @@ export function CoachPage() {
             <li key={day.dayName} className={`home-block ${next ? 'border-ink/60' : ''}`} data-coach-day={day.dayName}>
               <div className="flex items-start gap-2">
                 <div className="min-w-0 flex-1">
-                  <span className="font-num text-xs text-pencil">
+                  <span className="font-num text-[13px] text-pencil">
                     {t('Dag', 'Day')} {i + 1}
                     {next && <span className="ml-2 font-sans font-semibold text-ink">· {t('Står for tur', 'Up next')}</span>}
                   </span>
@@ -137,7 +137,7 @@ export function CoachPage() {
         })}
       </ol>
       {custom && (
-        <button type="button" className="mt-4 text-sm underline underline-offset-4" onClick={() => void resetOrder()}>
+        <button type="button" className="mt-4 text-sm font-medium text-accent" onClick={() => void resetOrder()}>
           {t('Tilbakestill rekkefølgen', 'Reset the order')}
         </button>
       )}

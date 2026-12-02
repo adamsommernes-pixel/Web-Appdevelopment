@@ -1,32 +1,72 @@
 {
-  "version": "2.2.0",
+  "version": "2.3.0",
   "headline": {
-    "nb": "RepGrade 2.2",
-    "en": "RepGrade 2.2"
+    "nb": "RepGrade 2.3",
+    "en": "RepGrade 2.3"
   },
   "items": [
     {
-      "icon": "star",
-      "nb": "Ballsport: fotball, basketball, håndball, volleyball, ishockey, innebandy, tennis og padel. Logg minutter, og mål eller poeng om du vil",
-      "en": "Ball sports: football, basketball, handball, volleyball, ice hockey, floorball, tennis and padel. Log minutes, plus goals or points if you like"
+      "icon": "sparkle",
+      "nb": "Ny, roligere stil: din farge på hovedknapper, valg og nøkkeltall, tydeligere overskrifter, mykere bokser og større, lettere lest tekst",
+      "en": "A new, calmer look: your colour on main buttons, selections and key numbers, clearer headings, softer boxes and larger, easier-to-read text"
+    },
+    {
+      "icon": "sparkle",
+      "nb": "Lys modus: velg System, Lys eller Mørk under Profil → Innstillinger → Design",
+      "en": "Light mode: choose System, Light or Dark under Profile → Settings → Design"
     },
     {
       "icon": "list",
-      "nb": "Mørkegrå kort på svart bakgrunn, og kg og reps i grå bokser i økta",
-      "en": "Dark grey cards on black, and kg and reps in grey boxes during a workout"
+      "nb": "Lag dine egne rutiner med egne navn, og legg dem i mapper rett fra redigeringen, f.eks. «PPLPPL» og «PPLUL». Hjem viser rutinene samlet per mappe, og mappene kan lukkes og åpnes. Slett en rutine rett fra lista, eller en hel mappe med rutinene (kan angres). Dra rutinene i ≡ på Hjem for å endre rekkefølgen",
+      "en": "Make your own routines with your own names and put them in folders right from the editor, e.g. “PPLPPL” and “PPLUL”. Home shows your routines grouped by folder, and folders can be collapsed and expanded. Delete a routine straight from the list, or a whole folder with its routines (can be undone). Drag routines by ≡ on Home to change the order"
     },
     {
-      "icon": "search",
-      "nb": "Ryddigere øvelsesvelger og øvelsesmeny (···)",
-      "en": "A tidier exercise picker and exercise menu (···)"
+      "icon": "up",
+      "nb": "Benkevinkel: skrå, nedover og sittende øvelser har en vinkelknapp i økta (f.eks. 30°), og vinkelen huskes til neste gang. Andre øvelser kan få vinkel under ···",
+      "en": "Incline: incline, decline and seated exercises have an angle button in the workout (e.g. 30°), and the angle is remembered for next time. Other exercises can get one under ···"
     },
     {
-      "icon": "check",
-      "nb": "Mindre tekst: nytt nivå viser bare nivå og poeng, og måltidene i kaloridagboka åpnes ved trykk",
-      "en": "Less text: a new level shows just the level and points, and meals in the calorie diary open on tap"
+      "icon": "note",
+      "nb": "Notat per øvelse i rutinene, f.eks. «8–12 reps» eller «setehøyde 4». Det vises på øvelsen når du starter rutinen",
+      "en": "A note per exercise in routines, e.g. “8–12 reps” or “seat height 4”. It shows on the exercise when you start the routine"
+    },
+    {
+      "icon": "x",
+      "nb": "«Avbryt økt» nederst i økta forkaster den med én gang (kan angres). Har du fullført sett, spør appen først",
+      "en": "“Cancel workout” at the bottom of the workout discards it right away (can be undone). If you have completed sets, the app asks first"
+    },
+    {
+      "icon": "user",
+      "nb": "Profil i samme stil som resten: hver del i sin egen boks. Menyen nederst er en avrundet boks i nesten-svart, med en boble bak fanen du står på",
+      "en": "Profile in the same style as the rest: each part in its own box. The bottom menu is a rounded near-black box, with a bubble behind the tab you are on"
     }
   ],
   "history": [
+    {
+      "version": "2.2.0",
+      "items": [
+        {
+          "icon": "star",
+          "nb": "Ballsport: fotball, basketball, håndball, volleyball, ishockey, innebandy, tennis og padel. Logg minutter, og mål eller poeng om du vil",
+          "en": "Ball sports: football, basketball, handball, volleyball, ice hockey, floorball, tennis and padel. Log minutes, plus goals or points if you like"
+        },
+        {
+          "icon": "list",
+          "nb": "Mørkegrå kort på svart bakgrunn, og kg og reps i grå bokser i økta",
+          "en": "Dark grey cards on black, and kg and reps in grey boxes during a workout"
+        },
+        {
+          "icon": "search",
+          "nb": "Ryddigere øvelsesvelger og øvelsesmeny (···)",
+          "en": "A tidier exercise picker and exercise menu (···)"
+        },
+        {
+          "icon": "check",
+          "nb": "Mindre tekst: nytt nivå viser bare nivå og poeng, og måltidene i kaloridagboka åpnes ved trykk",
+          "en": "Less text: a new level shows just the level and points, and meals in the calorie diary open on tap"
+        }
+      ]
+    },
     {
       "version": "2.1.1",
       "items": [

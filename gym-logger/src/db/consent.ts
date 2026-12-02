@@ -40,7 +40,7 @@ export function keepLocalSensitive<T extends Record<string, unknown>>(remote: T,
 const INTEGER_COLUMNS: Partial<Record<SyncedTable, string[]>> = {
   sets: ['position', 'reps'],
   routine_exercises: ['position', 'target_sets', 'target_reps', 'rest_seconds'],
-  workout_exercises: ['position', 'rest_seconds', 'target_reps'],
+  workout_exercises: ['position', 'rest_seconds', 'target_reps', 'incline'],
   routines: ['position'],
   profiles: ['weekly_target', 'birth_year', 'social'],
 };

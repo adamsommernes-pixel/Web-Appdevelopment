@@ -4,7 +4,7 @@ import { locale } from '../i18n';
 // Felles grafstil: svak rutelinje, grønn strek, tekst i dempede tokens.
 const AXIS = { stroke: 'var(--color-faint)', tick: { fontSize: 11 }, tickLine: false, axisLine: false } as const;
 const TOOLTIP = {
-  contentStyle: { background: 'var(--color-raised)', border: '1px solid var(--color-line)', borderRadius: 12, color: 'var(--color-ink)' },
+  contentStyle: { background: 'var(--color-raised)', border: 'none', borderRadius: 12, color: 'var(--color-ink)' },
   labelStyle: { color: 'var(--color-muted)' },
   cursor: { fill: 'color-mix(in srgb, var(--color-accent) 10%, transparent)' },
 };
@@ -21,10 +21,10 @@ export function LineTrend({ data, label, unit }: { data: { x: string; y: number 
           <Line
             type="monotone"
             dataKey="y"
-            stroke="var(--color-ink)"
+            stroke="var(--color-accent)"
             strokeWidth={2.5}
-            dot={{ r: 3, fill: 'var(--color-ink)', strokeWidth: 0 }}
-            activeDot={{ r: 5, fill: 'var(--color-ink)' }}
+            dot={{ r: 3, fill: 'var(--color-accent)', strokeWidth: 0 }}
+            activeDot={{ r: 5, fill: 'var(--color-accent)' }}
           />
         </LineChart>
       </ResponsiveContainer>
@@ -45,7 +45,7 @@ export function BarTrend({ data, label, unit }: { data: { x: string; y: number; 
             tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toLocaleString(locale(), { maximumFractionDigits: 1 })}k` : String(v))}
           />
           <Tooltip {...TOOLTIP} formatter={(v) => [`${Number(v).toLocaleString(locale(), { maximumFractionDigits: 0 })} ${unit}`, label]} />
-          <Bar dataKey="y" radius={[6, 6, 0, 0]} fill="var(--color-ink)" fillOpacity={0.85} />
+          <Bar dataKey="y" radius={[6, 6, 0, 0]} fill="var(--color-accent)" />
         </BarChart>
       </ResponsiveContainer>
     </div>

@@ -59,7 +59,7 @@ export function NextSetBar() {
   };
 
   return (
-    <div className="border-t border-line bg-bg" data-dock="next" data-next-set>
+    <div className="bg-bg" data-dock="next" data-next-set>
       <div className="mx-auto flex w-full max-w-xl items-center gap-3 py-2 pr-2 pl-3.5">
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm text-pencil">

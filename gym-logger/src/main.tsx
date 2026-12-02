@@ -8,6 +8,7 @@ import { showToast } from './components/toast';
 import { WhatsNewHost, fetchWhatsNew, showWhatsNew } from './components/whatsNew';
 import { listenForInstall } from './lib/pwa';
 import { flushPendingSaves } from './lib/autosave';
+import { initAppearance } from './lib/appearance';
 import { watchResume } from './lib/resume';
 import { reportError } from './lib/errorReport';
 import { guardConnection } from './db/connection';
@@ -44,6 +45,9 @@ if (!__ARTIFACT__) {
     },
   });
 }
+
+// Lys/mørk før første tegning. Light or dark before the first paint.
+initAppearance();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

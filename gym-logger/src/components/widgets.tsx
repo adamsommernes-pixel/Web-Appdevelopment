@@ -84,7 +84,7 @@ export function WeekStrip({ trained, today }: { trained: boolean[]; today: numbe
       {days().map((d, i) => (
         <li key={i} className="flex flex-col items-center gap-1.5">
           {/* Bokstav og en prikk i brukerens farge for treningsdager. Letter, and a dot for trained days. */}
-          <span className={`text-xs ${i === today ? 'font-semibold text-ink underline underline-offset-4' : 'text-faint'}`}>{d}</span>
+          <span className={`text-[13px] ${i === today ? 'font-bold text-accent' : 'text-faint'}`}>{d}</span>
           <span
             className={`size-1.5 rounded-full ${trained[i] ? 'bg-mark' : 'bg-transparent'}`}
             role="img"
@@ -145,7 +145,7 @@ export function PasswordField({
               <span key={i} className={`h-1 rounded-full ${i <= strength ? colors[strength] : 'bg-line'}`} />
             ))}
           </div>
-          <span className="w-14 text-right text-xs text-muted">{words[strength]}</span>
+          <span className="w-14 text-right text-[13px] text-muted">{words[strength]}</span>
         </div>
       )}
     </div>

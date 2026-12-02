@@ -303,7 +303,7 @@ export function SetRow({
         </button>
       </div>
       {extraStats && (
-        <button type="button" onClick={onMenu} className="block pr-1 pb-2 pl-12 text-left text-xs text-muted">
+        <button type="button" onClick={onMenu} className="block pr-1 pb-2 pl-12 text-left text-[13px] text-muted">
           {extraStats}
         </button>
       )}

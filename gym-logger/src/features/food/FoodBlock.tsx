@@ -21,7 +21,7 @@ export function FoodBlock() {
   return (
     <section className="home-block" aria-labelledby="food-title" data-home-food>
       <button type="button" className="block w-full text-left" onClick={() => navigate('/food')}>
-        <h2 id="food-title" className="mb-2 text-xs font-semibold tracking-[0.08em] text-muted uppercase">
+        <h2 id="food-title" className="mb-2 text-[15px] font-semibold text-muted">
           {t('Kalorier i dag', 'Calories today')}
         </h2>
         <DaySummary sum={totals(data.entries)} goal={goal} />

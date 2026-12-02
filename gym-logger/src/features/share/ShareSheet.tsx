@@ -108,8 +108,8 @@ export default function ShareSheet({ workoutId, onClose }: { workoutId: string; 
                 role="tab"
                 aria-selected={level === c.level}
                 onClick={() => setLevel(c.level)}
-                className={`flex flex-col items-center gap-0.5 rounded-xl border px-1 py-2 text-xs font-semibold transition ${
-                  level === c.level ? 'border-accent bg-accent-soft/40 text-accent-strong' : 'border-line bg-raised text-muted'
+                className={`flex flex-col items-center gap-0.5 rounded-xl border px-1 py-2 text-[13px] font-semibold transition ${
+                  level === c.level ? 'border-accent bg-accent-soft/40 text-accent-strong' : 'border-transparent bg-raised text-ink'
                 }`}
               >
                 <span className="font-num text-base">{c.level}</span>
@@ -117,7 +117,7 @@ export default function ShareSheet({ workoutId, onClose }: { workoutId: string; 
               </button>
             ))}
           </div>
-          <p className="text-center text-xs text-faint">{CARD_LEVELS[level - 1].text}</p>
+          <p className="text-center text-[13px] text-faint">{CARD_LEVELS[level - 1].text}</p>
 
           <div className="mx-auto w-full" style={{ maxWidth: `calc(34vh * ${ratio})` }}>
             <div

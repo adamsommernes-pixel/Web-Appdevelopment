@@ -40,7 +40,7 @@ export function BarbellSpine() {
   return (
     <section aria-label={t('Øktene dine som skiver på en stang', 'Your workouts as plates on a bar')} className="mb-4" data-spine>
       <div className="mb-1 flex items-baseline justify-between text-sm">
-        <span className="text-xs font-semibold tracking-[0.08em] text-muted uppercase">{t('Stanga', 'The bar')}</span>
+        <span className="text-[15px] font-semibold text-muted">{t('Stanga', 'The bar')}</span>
       </div>
       <div ref={scroller} className="relative -mx-3.5 overflow-x-auto px-3.5 pb-1" style={{ scrollbarWidth: 'none' }}>
         <ul className="relative flex items-center gap-1.5" style={{ height: big + 26 }}>
@@ -68,7 +68,7 @@ export function BarbellSpine() {
                     style={{ width: d, height: d }}
                   >
                     {/* Hullet i skiva / the plate's centre hole */}
-                    <span className="block rounded-full border border-line bg-bg" style={{ width: d * 0.24, height: d * 0.24 }} />
+                    <span className="block rounded-full bg-bg" style={{ width: d * 0.24, height: d * 0.24 }} />
                   </span>
                 </button>
                 <span className="font-num mt-0.5 text-[10px] whitespace-nowrap text-pencil">{dateShort(p.date)}</span>

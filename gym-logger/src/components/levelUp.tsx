@@ -96,7 +96,7 @@ function RecordCard({ ev }: { ev: ShownLevelEvent }) {
       <div
         role="status"
         aria-live="polite"
-        className={`level-card pointer-events-auto relative mt-3 w-full max-w-md overflow-hidden rounded-xl border border-line bg-surface shadow-2xl ${leaving ? 'leaving' : ''}`}
+        className={`level-card pointer-events-auto relative mt-3 w-full max-w-md overflow-hidden rounded-xl bg-surface shadow-2xl ${leaving ? 'leaving' : ''}`}
       >
         <button
           type="button"
@@ -118,7 +118,7 @@ function RecordCard({ ev }: { ev: ShownLevelEvent }) {
           </span>
           <span className="shrink-0 text-right">
             <span className="font-num block text-2xl font-bold">{num(score, 1)}</span>
-            <span className="block text-xs text-muted">{t('poeng', 'points')}</span>
+            <span className="block text-[13px] text-muted">{t('poeng', 'points')}</span>
           </span>
         </button>
         <button

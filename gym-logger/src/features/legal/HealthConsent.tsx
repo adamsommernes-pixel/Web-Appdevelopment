@@ -7,7 +7,7 @@ import { t } from '../../i18n';
 export function HealthConsent({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="mt-4 rounded-xl border border-line bg-raised p-3">
+    <div className="mt-4 rounded-xl bg-raised p-3">
       <label className="flex cursor-pointer items-start gap-3">
         <input
           type="checkbox"
@@ -22,7 +22,7 @@ export function HealthConsent({ checked, onChange }: { checked: boolean; onChang
           )}
         </span>
       </label>
-      <p className="mt-2 pl-8 text-xs text-faint">
+      <p className="mt-2 pl-8 text-[13px] text-faint">
         {t(
           'Uten samtykke blir disse bare på telefonen. Du kan trekke samtykket når som helst.',
           'Without consent they stay on your phone only. You can withdraw consent at any time.',

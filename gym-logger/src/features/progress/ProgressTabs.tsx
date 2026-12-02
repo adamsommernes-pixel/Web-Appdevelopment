@@ -12,10 +12,7 @@ export function ProgressTabs() {
   const tab = ({ isActive }: { isActive: boolean }) =>
     `flex min-h-9 flex-1 items-center justify-center rounded-lg text-sm font-semibold transition-colors ${isActive ? 'bg-raised text-ink' : 'text-muted'}`;
   return (
-    <nav
-      aria-label={t('Fremgang og historikk', 'Progress and history')}
-      className="mb-3 flex gap-1 rounded-xl border border-line bg-surface p-1"
-    >
+    <nav aria-label={t('Fremgang og historikk', 'Progress and history')} className="mb-3 flex gap-1 rounded-xl bg-surface p-1">
       <NavLink to="/progress" replace className={tab}>
         {t('Fremgang', 'Progress')}
       </NavLink>

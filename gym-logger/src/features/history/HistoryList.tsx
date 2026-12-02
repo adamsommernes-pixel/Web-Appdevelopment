@@ -84,7 +84,7 @@ export function HistoryList() {
         </div>
       )}
       {view === 'list' && workouts.length > 0 && (
-        <label className="mb-3 flex items-center gap-2 rounded-xl border border-line bg-raised px-3">
+        <label className="mb-3 flex items-center gap-2 rounded-xl bg-raised px-3">
           <Icon name="search" size={18} className="shrink-0 text-faint" />
           <input
             type="search"

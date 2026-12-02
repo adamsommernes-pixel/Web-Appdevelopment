@@ -24,7 +24,7 @@ export function SuggestionsCard({ people, title, onSeeAll }: { people: Suggestio
         {people.map((p) => (
           <li
             key={p.user_id}
-            className="relative flex w-36 shrink-0 snap-start flex-col items-center rounded-xl border border-line bg-raised px-2.5 pt-4 pb-3 text-center"
+            className="relative flex w-36 shrink-0 snap-start flex-col items-center rounded-xl bg-raised px-2.5 pt-4 pb-3 text-center"
             data-person={p.handle}
           >
             <button
@@ -45,8 +45,8 @@ export function SuggestionsCard({ people, title, onSeeAll }: { people: Suggestio
                 )}
               </span>
               <span className="mt-2 block w-full truncate text-sm font-semibold">{p.display_name}</span>
-              <span className="block w-full truncate text-xs text-faint">@{p.handle}</span>
-              <span className="mt-1 line-clamp-2 min-h-8 text-xs leading-4 text-muted">{suggestionReason(p)}</span>
+              <span className="block w-full truncate text-[13px] text-faint">@{p.handle}</span>
+              <span className="mt-1 line-clamp-2 min-h-8 text-[13px] leading-4 text-muted">{suggestionReason(p)}</span>
             </Link>
             <span className="mt-2 w-full [&>button]:w-full">
               <FollowButton person={p} compact />

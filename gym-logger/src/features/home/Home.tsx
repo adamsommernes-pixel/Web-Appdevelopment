@@ -76,16 +76,16 @@ export function Home() {
       {/* Bare dagen: dato, hilsen og nivå som én tekstlinje. Just the day: date, greeting and level. */}
       <header className="pt-safe px-5">
         <div className="pt-6">
-          <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight first-letter:uppercase">
+          <h1 className="text-[2rem] leading-tight font-bold tracking-tight first-letter:uppercase">
             {new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}
           </h1>
-          <p className="mt-0.5 text-sm text-muted">
+          <p className="mt-0.5 text-[17px] text-muted">
             {greeting()}, {first}
           </p>
         </div>
       </header>
 
-      <main className="flex flex-col gap-3 px-4 pt-5 pb-44">
+      <main className="flex flex-col gap-4 px-4 pt-6 pb-44">
         {/* Bare én beskjed om gangen (den viktigste først). Neste vises når den er lukket. */}
         {/* Styrkenivået først: det RepGrade handler om. The strength level first. */}
         {strength && <LevelBadge strength={strength.profile} />}
@@ -149,13 +149,13 @@ export function Home() {
         {!active && !coachPlan && data?.next && (
           // Neste økt: hovedsaken på siden, med øvelsene som linjer i loggen. The main thing on the page.
           <section className="home-block" aria-labelledby="next-workout">
-            <div className="text-xs font-semibold tracking-[0.08em] text-muted uppercase">{t('Neste økt', 'Next workout')}</div>
+            <div className="text-[15px] font-semibold text-muted">{t('Neste økt', 'Next workout')}</div>
             <h2 id="next-workout" className="mt-1 text-2xl font-bold">
               {data.next.name}
             </h2>
             <ol className="mt-2 divide-y divide-rule">
               {data.nextItems.slice(0, 6).map((i) => (
-                <li key={i.id} className="flex items-baseline justify-between gap-3 py-1.5 text-sm">
+                <li key={i.id} className="flex items-baseline justify-between gap-3 py-2.5 text-[15px]">
                   <span className="truncate">{exerciseName(exMap.get(i.exercise_id))}</span>
                   <span className="font-num shrink-0 text-pencil">
                     {i.target_sets} × {i.target_reps}
@@ -188,7 +188,7 @@ export function Home() {
 
         {/* Uka som én linje: tre tall og sju dager. The week as one ruled line: three figures and seven days. */}
         <section className="home-block" aria-labelledby="week-title">
-          <h2 id="week-title" className="text-xs font-semibold tracking-[0.08em] text-muted uppercase">
+          <h2 id="week-title" className="text-[15px] font-semibold text-muted">
             {t('Denne uka', 'This week')}
           </h2>
           <div className="mt-2 grid grid-cols-3 divide-x divide-line">
@@ -197,21 +197,22 @@ export function Home() {
               role="img"
               aria-label={t(`${stats?.count ?? 0} av ${target} økter denne uka`, `${stats?.count ?? 0} of ${target} workouts this week`)}
             >
-              <div className="font-num text-2xl">
+              {/* Nøkkeltallet i aksentfargen. The key number in the accent colour. */}
+              <div className="font-num text-[28px] font-bold text-accent">
                 {stats?.count ?? 0}
-                <span className="text-base text-pencil">/{target}</span>
+                <span className="text-base font-semibold text-pencil">/{target}</span>
               </div>
-              <div className="text-xs text-muted">{t('økter', 'workouts')}</div>
+              <div className="text-[13px] text-muted">{t('økter', 'workouts')}</div>
             </div>
             <div className="px-3">
-              <div className="font-num text-2xl">{stats?.streak ?? 0}</div>
-              <div className="text-xs text-muted">
+              <div className="font-num text-[28px] font-bold">{stats?.streak ?? 0}</div>
+              <div className="text-[13px] text-muted">
                 {stats?.streak === 1 ? t('uke på rad', 'week in a row') : t('uker på rad', 'weeks in a row')}
               </div>
             </div>
             <div className="pl-3">
-              <div className="font-num text-2xl">{num(toDisplay(stats?.volume ?? 0, unit), 0)}</div>
-              <div className="text-xs text-muted">
+              <div className="font-num text-[28px] font-bold">{num(toDisplay(stats?.volume ?? 0, unit), 0)}</div>
+              <div className="text-[13px] text-muted">
                 {unit} {t('løftet', 'lifted')}
               </div>
             </div>

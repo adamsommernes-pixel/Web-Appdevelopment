@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { db } from '../../db/dexie';
-import { deleteRoutine, duplicateRoutine, restore, routineItems, saveRoutine, type RoutineDraftItem } from '../../db/repo';
-import { showToast, undoToast } from '../../components/toast';
+import { folderNames, routineItems, saveRoutine, sortedRoutines, type RoutineDraftItem } from '../../db/repo';
+import { useLiveQuery } from 'dexie-react-hooks';
 import type { ExerciseKind } from '../../db/types';
 import { exerciseName } from '../../lib/exerciseName';
-import { Button, Card, IconButton, NumberStepper, Page, inputClass } from '../../components/ui';
+import { Button, Card, Chip, IconButton, NumberStepper, Page, inputClass } from '../../components/ui';
 import { ExercisePicker, useExerciseMap } from '../workout/ExercisePicker';
 import { getSetting } from '../../lib/settings';
 import { duration } from '../../lib/format';
@@ -20,6 +20,9 @@ export function RoutineEditor() {
   const exMap = useExerciseMap();
   const [name, setName] = useState('');
   const [notes, setNotes] = useState('');
+  // Mappe kan settes allerede når rutinen lages (f.eks. «PPLPPL»). Folder can be set when the routine is made.
+  const [folder, setFolder] = useState('');
+  const folders = useLiveQuery(async () => folderNames(await sortedRoutines()), [], []);
   const [items, setItems] = useState<RoutineDraftItem[]>([]);
   const [loaded, setLoaded] = useState(!id);
   const [picker, setPicker] = useState(false);
@@ -31,13 +34,15 @@ export function RoutineEditor() {
       if (r) {
         setName(r.name);
         setNotes(r.notes);
+        setFolder(r.folder ?? '');
         setItems(
-          (await routineItems(id)).map(({ id, exercise_id, target_sets, target_reps, rest_seconds }) => ({
+          (await routineItems(id)).map(({ id, exercise_id, target_sets, target_reps, rest_seconds, notes }) => ({
             id,
             exercise_id,
             target_sets,
             target_reps,
             rest_seconds,
+            notes: notes ?? '',
           })),
         );
       }
@@ -57,7 +62,7 @@ export function RoutineEditor() {
     });
 
   const save = async () => {
-    await saveRoutine({ id, name: name.trim() || t('Ny rutine', 'New routine'), notes }, items);
+    await saveRoutine({ id, name: name.trim() || t('Ny rutine', 'New routine'), notes, folder }, items);
     if (id) navigate(-1);
     else navigate('/routines', { replace: true });
   };
@@ -71,23 +76,52 @@ export function RoutineEditor() {
 
   return (
     <Page
-      title={id ? t('Rediger rutine', 'Edit routine') : t('Ny rutine', 'New routine')}
+      title={id ? t('Endre øvelser', 'Edit exercises') : t('Ny rutine', 'New routine')}
       back
       actions={
-        <Button className="min-h-10 px-4" onClick={() => void save()}>
+        <Button size="sm" onClick={() => void save()}>
           {t('Lagre', 'Save')}
         </Button>
       }
     >
-      <label className="flex flex-col gap-1">
-        <span className="text-sm text-muted">{t('Navn', 'Name')}</span>
-        <input
-          className={inputClass}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder={t('F.eks. Push, Overkropp A', 'E.g. Push, Upper body A')}
-        />
-      </label>
+      {/* Navn og mappe settes når rutinen lages; senere på rutinesiden. Name and folder: here when creating only. */}
+      {!id && (
+        <>
+          <label className="flex flex-col gap-1">
+            <span className="text-sm text-muted">{t('Navn', 'Name')}</span>
+            <input
+              className={inputClass}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder={t('F.eks. Push, Overkropp A', 'E.g. Push, Upper body A')}
+            />
+          </label>
+          <label className="mt-3 flex flex-col gap-1">
+            <span className="text-sm text-muted">{t('Mappe', 'Folder')}</span>
+            <input
+              id="routine-folder"
+              className={inputClass}
+              value={folder}
+              onChange={(e) => setFolder(e.target.value)}
+              maxLength={40}
+              placeholder={t('Ny mappe, f.eks. PPLPPL', 'New folder, e.g. PPLPPL')}
+            />
+          </label>
+          {/* Mapper du har fra før, som knapper (datalist virker dårlig på iPhone). Existing folders as buttons. */}
+          {folders.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t('Velg en mappe du har', 'Pick an existing folder')}>
+              <Chip active={!folder.trim()} onClick={() => setFolder('')}>
+                {t('Ingen mappe', 'No folder')}
+              </Chip>
+              {folders.map((f) => (
+                <Chip key={f} active={folder.trim() === f} onClick={() => setFolder(f)}>
+                  {f}
+                </Chip>
+              ))}
+            </div>
+          )}
+        </>
+      )}
       <label className="mt-3 flex flex-col gap-1">
         <span className="text-sm text-muted">{t('Notat', 'Note')}</span>
         <input className={inputClass} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('Valgfritt', 'Optional')} />
@@ -97,7 +131,7 @@ export function RoutineEditor() {
         {items.map((it, i) => (
           <Card key={it.id ?? `${it.exercise_id}-${i}`} className="p-3">
             <div className="mb-3 flex items-center gap-1">
-              <h2 className="min-w-0 flex-1 truncate font-bold text-accent">{exerciseName(exMap.get(it.exercise_id))}</h2>
+              <h2 className="min-w-0 flex-1 truncate font-bold text-ink">{exerciseName(exMap.get(it.exercise_id))}</h2>
               <IconButton
                 icon="up"
                 label={t('Flytt opp', 'Move up')}
@@ -147,6 +181,18 @@ export function RoutineEditor() {
                   onChange={(v) => update(i, { rest_seconds: v })}
                 />
               </div>
+              {/* Notat per øvelse, vises på øvelsen i økta. Note per exercise, shown in the workout. */}
+              <label className="col-span-2 flex flex-col gap-1">
+                <span className="text-muted">{t('Notat', 'Note')}</span>
+                <input
+                  className={inputClass}
+                  value={it.notes ?? ''}
+                  maxLength={200}
+                  onChange={(e) => update(i, { notes: e.target.value })}
+                  placeholder={t('F.eks. 8–12 reps, setehøyde 4', 'E.g. 8–12 reps, seat height 4')}
+                  aria-label={`${t('Notat', 'Note')}: ${exerciseName(exMap.get(it.exercise_id))}`}
+                />
+              </label>
             </div>
           </Card>
         ))}
@@ -155,40 +201,6 @@ export function RoutineEditor() {
       <Button full variant="secondary" icon="plus" className="mt-4 border-accent/50 text-accent" onClick={() => setPicker(true)}>
         {t('Legg til øvelse', 'Add exercise')}
       </Button>
-
-      {id && (
-        <Button
-          full
-          variant="secondary"
-          icon="repeat"
-          className="mt-8"
-          onClick={async () => {
-            // Lagre endringene først, så kopien blir lik det som står på skjermen.
-            await saveRoutine({ id, name: name.trim() || t('Rutine', 'Routine'), notes }, items);
-            const copy = await duplicateRoutine(id);
-            navigate(`/routines/${copy}`, { replace: true });
-            showToast(t('Kopi laget. Du redigerer nå kopien.', 'Copy created. You are now editing the copy.'));
-          }}
-        >
-          {t('Dupliser rutine', 'Duplicate routine')}
-        </Button>
-      )}
-
-      {id && (
-        <Button
-          full
-          variant="danger"
-          icon="trash"
-          className="mt-2"
-          onClick={async () => {
-            const removed = await deleteRoutine(id);
-            navigate('/routines', { replace: true });
-            undoToast(t('Rutinen er slettet', 'Routine deleted'), () => restore(removed));
-          }}
-        >
-          {t('Slett rutine', 'Delete routine')}
-        </Button>
-      )}
 
       <ExercisePicker
         open={picker}

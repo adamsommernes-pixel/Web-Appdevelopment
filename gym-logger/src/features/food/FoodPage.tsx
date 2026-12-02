@@ -99,7 +99,7 @@ export function FoodPage() {
               >
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{mealName(m)}</span>
-                  <span className="block text-xs text-pencil">
+                  <span className="block text-[13px] text-pencil">
                     {list.length} {list.length === 1 ? t('matvare', 'item') : t('matvarer', 'items')}
                   </span>
                 </span>

@@ -10,8 +10,10 @@ permissions:
   pages: write
   id-token: write
 
+# Én kø per gren: pushes til andre grener (f.eks. Dependabot) avbryter ikke publiseringen fra main.
+# One queue per branch, so pushes to other branches (e.g. Dependabot) never cancel the main deploy.
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

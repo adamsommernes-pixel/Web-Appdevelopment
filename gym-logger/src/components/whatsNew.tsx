@@ -197,13 +197,13 @@ function WhatsNewScreen({ state }: { state: NonNullable<typeof current> }) {
           {state.releases.map((r, ri) => (
             <li key={r.version} className="flex flex-col gap-3">
               {state.releases.length > 1 && (
-                <div className={`text-xs font-semibold text-faint ${ri ? 'pt-2' : ''}`}>
+                <div className={`text-[13px] font-semibold text-faint ${ri ? 'pt-2' : ''}`}>
                   {t('Versjon', 'Version')} <span className="font-num">{r.version}</span>
                 </div>
               )}
               <ul className="flex flex-col gap-3">
                 {r.items.map((i) => (
-                  <li key={i.nb} className="flex items-start gap-3 rounded-xl border border-line bg-surface px-3.5 py-3">
+                  <li key={i.nb} className="flex items-start gap-3 rounded-xl bg-surface px-3.5 py-3">
                     <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-strong">
                       <Icon name={i.icon ?? 'check'} size={18} />
                     </span>
@@ -216,7 +216,7 @@ function WhatsNewScreen({ state }: { state: NonNullable<typeof current> }) {
         </ul>
         <div className="flex flex-col gap-2 pt-2 pb-5">
           {state.mode === 'update' && (
-            <p className="mb-1 text-center text-xs text-muted">
+            <p className="mb-1 text-center text-[13px] text-muted">
               {t(
                 'Øktene dine er lagret. Oppdateringen tar et par sekunder.',
                 'Your workouts are saved. Updating takes a couple of seconds.',

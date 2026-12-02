@@ -65,12 +65,12 @@ export function CaloriesPrompt() {
           <button
             type="button"
             onClick={() => void choose(false)}
-            className="flex min-h-12 items-center justify-center rounded-xl border border-line px-4 font-semibold active:bg-raised"
+            className="flex min-h-12 items-center justify-center rounded-xl px-4 font-semibold active:bg-line"
           >
             {t('Nei takk, bare trening', 'No thanks, just training')}
           </button>
         </div>
-        <p className="mt-3 text-center text-xs text-faint">
+        <p className="mt-3 text-center text-[13px] text-faint">
           {t('Du kan endre dette når som helst under Profil → Kalorier.', 'You can change this any time under Profile → Calories.')}
         </p>
       </div>

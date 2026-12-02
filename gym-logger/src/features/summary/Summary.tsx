@@ -108,7 +108,7 @@ export function Summary() {
         ).map(([label, value]) => (
           <div key={label} className="px-2 py-3 first:pl-0">
             <div className="font-num text-2xl">{value}</div>
-            <div className="text-xs text-muted">{label}</div>
+            <div className="text-[13px] text-muted">{label}</div>
           </div>
         ))}
       </div>
@@ -145,7 +145,7 @@ export function Summary() {
           <SectionTitle>{t('Trent i dag', 'Trained today')}</SectionTitle>
           <div className="flex flex-wrap gap-2">
             {groups.map((g) => (
-              <span key={g} className="rounded-full border border-line bg-raised px-3 py-1.5 text-sm">
+              <span key={g} className="rounded-full bg-raised px-3 py-1.5 text-sm">
                 {MUSCLE_LABEL[g as MuscleGroup]}
               </span>
             ))}

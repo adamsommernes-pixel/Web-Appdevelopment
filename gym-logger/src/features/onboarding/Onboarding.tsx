@@ -112,8 +112,8 @@ export function Onboarding({ user }: { user: AuthUser }) {
               <h3 className="mt-8 mb-1 text-[15px] font-semibold">{t('Appfarge', 'App colour')}</h3>
               <p className="mb-3 text-sm text-muted">
                 {t(
-                  'Vises på rekorder, fullførte sett og avataren din. Du kan bytte når som helst under Profil.',
-                  'Shown on records, completed sets and your avatar. You can change it any time under Profile.',
+                  'Brukes på knapper, valg, nøkkeltall og rekorder. Du kan bytte når som helst under Profil.',
+                  'Used for buttons, selections, key numbers and records. You can change it any time under Profile.',
                 )}
               </p>
               <ColorPicker
@@ -243,7 +243,7 @@ export function Onboarding({ user }: { user: AuthUser }) {
           >
             <ProgramList days={perWeek} experience={experience} goal={goal} selected={program} onSelect={setPicked} allowNone />
             <div className="mt-2 flex flex-col gap-2">
-              <div className="mt-2 flex flex-col gap-2 rounded-xl border border-line bg-surface p-4">
+              <div className="mt-2 flex flex-col gap-2 rounded-xl bg-surface p-4">
                 <div className="font-semibold">{t('Bytter du fra en annen app?', 'Switching from another app?')}</div>
                 <p className="text-sm text-muted">
                   {t(

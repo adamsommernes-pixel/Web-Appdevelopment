@@ -60,7 +60,7 @@ export function ReorderSheet({
             <li
               key={id}
               data-reorder-item
-              className={`flex items-center gap-2 rounded-xl border bg-surface py-1 pr-1 pl-1 ${dragging ? 'z-10 border-accent shadow-xl' : 'border-line'}`}
+              className={`flex items-center gap-2 rounded-xl border bg-raised py-1 pr-1 pl-1 ${dragging ? 'z-10 border-accent shadow-xl' : 'border-transparent'}`}
               style={dragging ? { transform: `translateY(${drag.dy}px)` } : undefined}
             >
               <span
