@@ -6,9 +6,11 @@ import { preparePhoto } from '../../lib/photo';
 import { ActionList, Sheet } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { showToast } from '../../components/toast';
+import { useSocialMode } from '../../lib/socialMode';
 import { t } from '../../i18n';
 
 export function WorkoutCover({ workoutId, className = '' }: { workoutId: string; className?: string }) {
+  const social = useSocialMode();
   const url = usePhotoUrl(workoutId);
   const input = useRef<HTMLInputElement>(null);
   const [menu, setMenu] = useState(false);
@@ -53,14 +55,26 @@ export function WorkoutCover({ workoutId, className = '' }: { workoutId: string;
           <img src={url} alt="" className="aspect-[4/3] w-full object-cover" />
         </button>
       ) : (
+        // Tydelig knapp, ikke en stiplet ramme: lett å se rett etter økta. A clear button, easy to spot after a workout.
         <button
           type="button"
           onClick={pick}
           disabled={busy}
-          className="flex w-full items-center gap-3 rounded-xl border border-dashed border-line px-4 py-3 text-left text-muted"
+          className="press flex min-h-16 w-full items-center gap-3.5 rounded-2xl bg-raised px-4 py-3 text-left active:bg-line disabled:opacity-60"
+          data-add-photo
         >
-          <Icon name="camera" size={20} />
-          <span className="flex-1">{busy ? t('Legger til …', 'Adding …') : t('Legg til bilde', 'Add photo')}</span>
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-on-accent">
+            <Icon name="camera" size={22} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold text-ink">{busy ? t('Legger til …', 'Adding …') : t('Legg til bilde', 'Add photo')}</span>
+            <span className="block text-sm text-muted">
+              {social
+                ? t('Ta et bilde eller velg ett. Vises i feeden.', 'Take or pick a photo. Shows in the feed.')
+                : t('Ta et bilde eller velg ett fra biblioteket', 'Take a photo or pick one from your library')}
+            </span>
+          </span>
+          <Icon name="chevron" size={18} className="shrink-0 text-faint" />
         </button>
       )}
       <Sheet open={menu} onClose={() => setMenu(false)} title={t('Forsidebilde', 'Cover photo')}>

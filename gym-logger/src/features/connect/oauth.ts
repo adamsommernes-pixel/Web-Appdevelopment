@@ -56,13 +56,20 @@ let available: Promise<boolean> | null = null;
 
 /**
  * Er koblingen satt opp på serveren? Spør metadataene én gang per økt, så profilseksjonen bare vises når
- * funksjonen er deployet. Is the connector deployed? Asked once per session.
+ * funksjonen er deployet og OAuth-serveren i Supabase er slått på. Is the connector deployed? Asked once per session.
  */
 export function connectorAvailable(): Promise<boolean> {
   const url = connectorUrl();
   if (!url) return Promise.resolve(false);
   available ??= fetch(`${url}/.well-known/oauth-protected-resource`)
-    .then(async (r) => r.ok && Array.isArray((await r.json()).authorization_servers))
+    .then(async (r) => {
+      const servers = r.ok ? (await r.json()).authorization_servers : null;
+      if (!Array.isArray(servers) || typeof servers[0] !== 'string') return false;
+      // Innloggingen må også være slått på i Supabase, ellers vises en kobling som ikke virker.
+      // The OAuth server must be switched on too, or users would see a connection that can't sign in.
+      const auth = await fetch(`${servers[0].replace(/\/+$/, '')}/.well-known/oauth-authorization-server`);
+      return auth.ok;
+    })
     .catch(() => {
       available = null; // prøv igjen neste gang (f.eks. uten nett nå)
       return false;

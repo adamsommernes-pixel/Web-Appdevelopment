@@ -1,42 +1,52 @@
 {
-  "version": "2.4.0",
+  "version": "2.4.1",
   "headline": {
-    "nb": "RepGrade 2.4",
-    "en": "RepGrade 2.4"
+    "nb": "RepGrade 2.4.1",
+    "en": "RepGrade 2.4.1"
   },
   "items": [
     {
-      "icon": "sparkle",
-      "nb": "Nytt kroppskart: en ny, symmetrisk figur med tydelige muskler forfra og bakfra",
-      "en": "New body map: a new, symmetric figure with clear muscles from the front and back"
-    },
-    {
-      "icon": "sparkle",
-      "nb": "Koble Claude eller ChatGPT til RepGrade og spør om treningen din, f.eks. «Hvordan har benkpressen min utviklet seg?». Assistenten kan bare lese. Profil → Innstillinger → Claude og ChatGPT",
-      "en": "Connect Claude or ChatGPT to RepGrade and ask about your training, e.g. “How has my bench press developed?”. The assistant can only read. Profile → Settings → Claude and ChatGPT"
-    },
-    {
       "icon": "camera",
-      "nb": "Forsidebilde på økta: ta et bilde eller velg ett fra biblioteket på oppsummeringen eller i historikken. Deler du økta, vises bildet i feeden for dem som kan se den. Sveip til venstre på bildet for å se øvelsene, og trykk for å åpne økta",
-      "en": "Cover photo for a workout: take a photo or pick one from your library on the summary or in your history. If you share the workout, the photo shows in the feed for those who can see it. Swipe left on the photo to see the exercises, and tap to open the workout"
-    },
-    {
-      "icon": "users",
-      "nb": "Sosialt i ny drakt: roligere feed med bilder, enklere faner og profiler som ligner det du kjenner fra andre apper. Din egen profil åpnes fra bildet ditt øverst",
-      "en": "Social has a new look: a calmer feed with photos, simpler tabs and profiles like the ones you know from other apps. Open your own profile from your picture at the top"
-    },
-    {
-      "icon": "sparkle",
-      "nb": "Fanene glir: markeringen glir over til fanen du trykker på, under Fremgang og i Sosialt",
-      "en": "Sliding tabs: the highlight glides over to the tab you tap, under Progress and in Social"
-    },
-    {
-      "icon": "flame",
-      "nb": "Kaloridagboka: «Legg til i frokost» rett i måltidet, og måltidet du la til i åpnes av seg selv",
-      "en": "Calorie diary: \"Add to breakfast\" right in the meal, and the meal you added to opens by itself"
+      "nb": "Tydeligere «Legg til bilde» når du avslutter en økt",
+      "en": "A clearer \"Add photo\" button when you finish a workout"
     }
   ],
   "history": [
+    {
+      "version": "2.4.0",
+      "items": [
+        {
+          "icon": "sparkle",
+          "nb": "Nytt kroppskart: en ny, symmetrisk figur med tydelige muskler forfra og bakfra",
+          "en": "New body map: a new, symmetric figure with clear muscles from the front and back"
+        },
+        {
+          "icon": "sparkle",
+          "nb": "Koble Claude eller ChatGPT til RepGrade og spør om treningen din, f.eks. «Hvordan har benkpressen min utviklet seg?». Assistenten kan bare lese. Profil → Innstillinger → Claude og ChatGPT",
+          "en": "Connect Claude or ChatGPT to RepGrade and ask about your training, e.g. “How has my bench press developed?”. The assistant can only read. Profile → Settings → Claude and ChatGPT"
+        },
+        {
+          "icon": "camera",
+          "nb": "Forsidebilde på økta: ta et bilde eller velg ett fra biblioteket på oppsummeringen eller i historikken. Deler du økta, vises bildet i feeden for dem som kan se den. Sveip til venstre på bildet for å se øvelsene, og trykk for å åpne økta",
+          "en": "Cover photo for a workout: take a photo or pick one from your library on the summary or in your history. If you share the workout, the photo shows in the feed for those who can see it. Swipe left on the photo to see the exercises, and tap to open the workout"
+        },
+        {
+          "icon": "users",
+          "nb": "Sosialt i ny drakt: roligere feed med bilder, enklere faner og profiler som ligner det du kjenner fra andre apper. Din egen profil åpnes fra bildet ditt øverst",
+          "en": "Social has a new look: a calmer feed with photos, simpler tabs and profiles like the ones you know from other apps. Open your own profile from your picture at the top"
+        },
+        {
+          "icon": "sparkle",
+          "nb": "Fanene glir: markeringen glir over til fanen du trykker på, under Fremgang og i Sosialt",
+          "en": "Sliding tabs: the highlight glides over to the tab you tap, under Progress and in Social"
+        },
+        {
+          "icon": "flame",
+          "nb": "Kaloridagboka: «Legg til i frokost» rett i måltidet, og måltidet du la til i åpnes av seg selv",
+          "en": "Calorie diary: \"Add to breakfast\" right in the meal, and the meal you added to opens by itself"
+        }
+      ]
+    },
     {
       "version": "2.3.0",
       "items": [
