@@ -17,6 +17,7 @@ import { exerciseName } from '../../lib/exerciseName';
 import { MUSCLE_LABEL, type MuscleGroup } from '../../db/types';
 import { t } from '../../i18n';
 import { ShareToFollowers } from '../social/ShareToFollowers';
+import { WorkoutCover } from '../photo/WorkoutCover';
 
 const ShareSheet = lazy(() => import('../share/ShareSheet'));
 
@@ -117,6 +118,7 @@ export function Summary() {
           {diff >= 0 ? '▲' : '▼'} {num(Math.abs(diff), 0)} % {t('volum mot forrige gang', 'volume vs. last time')}
         </p>
       )}
+      <WorkoutCover workoutId={workout.id} className="mt-4" />
       <ShareToFollowers workoutId={workout.id} />
 
       {prSets.length > 0 && (

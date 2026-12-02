@@ -36,12 +36,22 @@ const FIGURES = {
   back: { muscles: shapes(BACK), body: silhouette(BACK, BACK_BODY) },
 };
 
-/** Faste flatefarger for kroppen (mørkt tema). */
-const SKIN = { body: '#232326', muscle: '#38383d', neutral: '#2d2d31' };
-const MIX = [0, 34, 56, 78, 100];
+type Skin = { body: string; muscle: string; neutral: string };
+/**
+ * Appen: temafarger. Silhuetten er en rolig grå med tynne skiller; musklene er litt lysere (mørk modus) eller
+ * mørkere (lys modus), og trente muskler fylles med aksentfargen. In the app: theme colours, thin seams.
+ */
+const APP_SKIN: Skin = {
+  body: 'var(--color-raised)',
+  muscle: 'color-mix(in srgb, var(--color-ink) 13%, var(--color-raised))',
+  neutral: 'color-mix(in srgb, var(--color-ink) 6%, var(--color-raised))',
+};
+/** Delekort tegnes på canvas og kan ikke lese CSS-variabler: faste mørke farger. Share cards: fixed dark colours. */
+const SKIN: Skin = { body: '#2c2c2e', muscle: '#48484c', neutral: '#38383b' };
+const MIX = [0, 38, 60, 80, 100];
 
 /** Fyllfarge for et nivå 0–4 med aksentfargen som CSS-variabel (appen). */
-const FILL = MIX.map((p) => (p ? `color-mix(in srgb, var(--color-mark) ${p}%, ${SKIN.muscle})` : SKIN.muscle));
+const FILL = MIX.map((p) => (p ? `color-mix(in srgb, var(--color-accent) ${p}%, ${APP_SKIN.muscle})` : APP_SKIN.muscle));
 
 function BodySvg({
   view,
@@ -49,8 +59,10 @@ function BodySvg({
   strokeOf,
   onSelect,
   className,
+  skin = APP_SKIN,
 }: {
   view: keyof typeof FIGURES;
+  skin?: Skin;
   fillOf: (g: MuscleGroup) => string;
   strokeOf?: (g: MuscleGroup) => string | undefined;
   onSelect?: (g: MuscleGroup) => void;
@@ -59,13 +71,14 @@ function BodySvg({
   const fig = FIGURES[view];
   return (
     <g className={className}>
-      <g style={{ fill: SKIN.body, stroke: SKIN.body }} strokeWidth={3.2} strokeLinejoin="round">
+      {/* Silhuetten bak musklene: tynne, myke skiller i stedet for tykke mørke kanter. Thin, soft seams. */}
+      <g style={{ fill: skin.body, stroke: skin.body }} strokeWidth={1.4} strokeLinejoin="round">
         {fig.body.map((d, i) => (
           <path key={i} d={d} />
         ))}
       </g>
       {fig.muscles.map((m, i) => {
-        if (!m.group) return <path key={i} d={m.d} style={{ fill: SKIN.neutral }} />;
+        if (!m.group) return <path key={i} d={m.d} style={{ fill: skin.neutral }} />;
         const g = m.group;
         const stroke = strokeOf?.(g);
         return (
@@ -73,7 +86,7 @@ function BodySvg({
             key={i}
             d={m.d}
             style={{ fill: fillOf(g), stroke: stroke ?? 'none', cursor: onSelect ? 'pointer' : undefined, transition: 'fill 400ms ease' }}
-            strokeWidth={stroke ? 0.6 : 0}
+            strokeWidth={stroke ? 1.2 : 0}
             strokeLinejoin="round"
             onClick={onSelect ? () => onSelect(g) : undefined}
           />
@@ -100,7 +113,7 @@ function Figure({
 }) {
   return (
     <figure className="flex flex-col items-center gap-1">
-      <svg viewBox={`-2 -2 ${VIEW.w + 4} ${VIEW.h + 4}`} className="h-auto w-full max-w-[150px]" aria-hidden="true">
+      <svg viewBox={`-2 -2 ${VIEW.w + 4} ${VIEW.h + 4}`} className="h-auto w-full max-w-[160px]" aria-hidden="true">
         <BodySvg
           view={view}
           fillOf={(g) => FILL[loadLevel(load.get(g)?.sets ?? 0, days)]}
@@ -108,7 +121,7 @@ function Figure({
           onSelect={onSelect}
         />
       </svg>
-      <figcaption className="text-[11px] font-semibold text-faint">{title}</figcaption>
+      <figcaption className="text-[13px] font-medium text-muted">{title}</figcaption>
     </figure>
   );
 }
@@ -143,8 +156,9 @@ export function BodyMap({
   const toggle = (g: MuscleGroup) => setSelected((s) => (s === g ? null : g));
 
   return (
-    <div>
-      <div className="grid grid-cols-2 gap-2" role="img" aria-label={summary}>
+    // Figurene i et kort, som resten av appen. The figures in a card like the rest of the app.
+    <div className="rounded-2xl bg-surface p-4">
+      <div className="grid grid-cols-2 gap-4" role="img" aria-label={summary}>
         <Figure view="front" load={load} days={days} selected={selected} onSelect={toggle} title={t('Forfra', 'Front')} />
         <Figure view="back" load={load} days={days} selected={selected} onSelect={toggle} title={t('Bakfra', 'Back')} />
       </div>
@@ -159,11 +173,14 @@ export function BodyMap({
               type="button"
               aria-pressed={selected === g}
               onClick={() => toggle(g)}
-              className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 text-[13px] font-medium transition ${
-                selected === g ? 'border-ink text-ink' : level ? 'border-mark/40 text-mark-strong' : 'border-line text-faint'
+              className={`press inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium ${
+                selected === g ? 'bg-accent text-on-accent' : level ? 'bg-accent-soft text-accent-strong' : 'bg-raised text-muted'
               }`}
             >
-              <span className="size-2 rounded-full" style={{ background: level ? FILL[level] : 'var(--color-line)' }} />
+              <span
+                className="size-2 rounded-full"
+                style={{ background: selected === g ? 'var(--color-on-accent)' : level ? FILL[level] : APP_SKIN.muscle }}
+              />
               {MUSCLE_LABEL[g]}
             </button>
           );
@@ -185,7 +202,7 @@ export function BodyMap({
         </p>
       )}
 
-      <div className="mt-3 flex items-center justify-center gap-3 text-[11px] text-faint" aria-hidden="true">
+      <div className="mt-3 flex items-center justify-center gap-3 text-[13px] text-muted" aria-hidden="true">
         {[
           [1, '1–3'],
           [2, '4–8'],
@@ -193,7 +210,7 @@ export function BodyMap({
           [4, '16+'],
         ].map(([lvl, label]) => (
           <span key={lvl} className="inline-flex items-center gap-1">
-            <span className="size-2.5 rounded-sm" style={{ background: FILL[lvl as number] }} />
+            <span className="size-3 rounded-full" style={{ background: FILL[lvl as number] }} />
             {label}
           </span>
         ))}
@@ -237,9 +254,9 @@ export function StaticBody({ levelOf, accent }: { levelOf: (g: MuscleGroup) => n
   const h = VIEW.h + 4;
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox={`-2 -2 ${w} ${h}`} width={w * 5} height={h * 5}>
-      <BodySvg view="front" fillOf={fill} />
+      <BodySvg view="front" fillOf={fill} skin={SKIN} />
       <g transform={`translate(${VIEW.w + 12} 0)`}>
-        <BodySvg view="back" fillOf={fill} />
+        <BodySvg view="back" fillOf={fill} skin={SKIN} />
       </g>
     </svg>
   );

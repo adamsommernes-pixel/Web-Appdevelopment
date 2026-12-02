@@ -143,6 +143,9 @@ export function createCloudBackend(sb: SupabaseClient): AuthBackend {
       if (!data.user?.email) throw new AuthError(t('Du er ikke logget inn.', "You're not logged in."));
       const check = await sb.auth.signInWithPassword({ email: data.user.email, password });
       if (check.error) throw new AuthError(t('Passordet er feil.', 'The password is wrong.'));
+      // Forsidebildene ligger i Storage, som delete_user() ikke når: slett dem først (024_workout_photos.sql).
+      // Cover photos live in Storage, which delete_user() can't reach, so remove them first.
+      await deleteOwnPhotos(sb, data.user.id);
       // Databasefunksjonen delete_user() sletter kontoen og alle rader (se 002_profiles.sql).
       const { error } = await sb.rpc('delete_user');
       if (error) throw new AuthError(message(error));
@@ -162,4 +165,22 @@ export function createCloudBackend(sb: SupabaseClient): AuthBackend {
       return () => data.subscription.unsubscribe();
     },
   };
+}
+
+/**
+ * Sletter alle brukerens forsidebilder i bøtta «workout-photos» (mappen «<bruker-id>/»). Feiler stille: finnes
+ * ikke bøtta ennå, er det heller ingen bilder. Deletes all of the user's cover photos; silent if the bucket is missing.
+ */
+export async function deleteOwnPhotos(sb: Pick<SupabaseClient, 'storage'>, userId: string): Promise<void> {
+  try {
+    const bucket = sb.storage.from('workout-photos');
+    for (;;) {
+      const { data, error } = await bucket.list(userId, { limit: 100 });
+      if (error || !data?.length) return;
+      const { error: removeError } = await bucket.remove(data.map((f) => `${userId}/${f.name}`));
+      if (removeError || data.length < 100) return;
+    }
+  } catch {
+    // Ingen bilder å slette, eller ikke nett: kontoen slettes uansett.
+  }
 }

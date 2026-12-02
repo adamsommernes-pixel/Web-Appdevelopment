@@ -1,6 +1,8 @@
 import { Logo } from './components/Logo';
 import { applyAccent } from './lib/theme';
-import { Suspense, lazy, useEffect, useMemo } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import { OAuthConsent } from './features/connect/OAuthConsent';
+import { clearPendingAuthorization, pendingAuthorization } from './features/connect/oauth';
 import { HashRouter, MemoryRouter, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { AuthProvider, useAuth, emailLink } from './auth/AuthProvider';
@@ -50,6 +52,7 @@ import { resetGraph } from './social/graph';
 import { resetSuggestions } from './social/suggestions';
 import { rememberInvite, takeInvite } from './social/invite';
 import { PersonPage } from './features/social/PersonPage';
+import { ActivityPage } from './features/social/ActivityPage';
 import { ChallengePage } from './features/social/ChallengePage';
 import { InboxPage } from './features/social/InboxPage';
 import { InboxPoller, resetInbox } from './social/inbox';
@@ -122,7 +125,22 @@ function InviteLanding() {
 
 function Gate() {
   const { status, user } = useAuth();
+  // Claude/ChatGPT vil koble seg til: logg inn først, så vises «Gi tilgang?». An AI assistant asked to connect.
+  const [oauthId, setOauthId] = useState(pendingAuthorization);
+  const oauthDone = useCallback(() => {
+    clearPendingAuthorization();
+    setOauthId(null);
+  }, []);
   if (status === 'loading') return <Splash />;
+  if (user && oauthId) return <OAuthConsent id={oauthId} user={user} onDone={oauthDone} />;
+  if (!user && oauthId) {
+    return (
+      <Routes>
+        <Route path="/signup" element={<SignUp />} />
+        <Route path="*" element={<Login />} />
+      </Routes>
+    );
+  }
   if (!user) {
     return (
       <Routes>
@@ -190,6 +208,7 @@ function SignedIn({ user }: { user: AuthUser }) {
           <Route path="/history/:id" element={<WorkoutDetail />} />
           <Route path="/social" element={<SocialPage />} />
           <Route path="/u/:handle" element={<PersonPage />} />
+          <Route path="/activity/:owner/:id" element={<ActivityPage />} />
           <Route path="/challenge/:id" element={<ChallengePage />} />
           <Route path="/inbox" element={<InboxPage />} />
           <Route path="/summary/:id" element={<Summary />} />

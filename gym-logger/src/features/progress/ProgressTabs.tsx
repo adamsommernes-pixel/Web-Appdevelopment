@@ -1,4 +1,5 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
+import { SegmentThumb } from '../../components/ui';
 import { useSocialMode } from '../../lib/socialMode';
 import { t } from '../../i18n';
 
@@ -8,11 +9,16 @@ import { t } from '../../i18n';
  */
 export function ProgressTabs() {
   const social = useSocialMode();
+  const { pathname } = useLocation();
   if (!social) return null;
   const tab = ({ isActive }: { isActive: boolean }) =>
-    `flex min-h-9 flex-1 items-center justify-center rounded-lg text-sm font-semibold transition-colors ${isActive ? 'bg-raised text-ink' : 'text-muted'}`;
+    `relative z-10 flex min-h-9 items-center justify-center rounded-lg text-sm font-semibold transition-colors ${isActive ? 'text-ink' : 'text-muted'}`;
   return (
-    <nav aria-label={t('Fremgang og historikk', 'Progress and history')} className="mb-3 flex gap-1 rounded-xl bg-surface p-1">
+    <nav
+      aria-label={t('Fremgang og historikk', 'Progress and history')}
+      className="relative mb-3 grid grid-cols-2 gap-1 rounded-xl bg-surface p-1"
+    >
+      <SegmentThumb index={pathname.startsWith('/history') ? 1 : 0} count={2} gap={0.25} memory="progress-history" className="bg-raised" />
       <NavLink to="/progress" replace className={tab}>
         {t('Fremgang', 'Progress')}
       </NavLink>

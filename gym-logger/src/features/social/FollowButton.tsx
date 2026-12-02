@@ -8,7 +8,7 @@ import type { Person } from '../../social';
 import { t } from '../../i18n';
 
 /** Følg / Følg tilbake / Forespurt / Følger, ut fra din status overfor personen. */
-export function FollowButton({ person, compact }: { person: Person; compact?: boolean }) {
+export function FollowButton({ person, compact, full }: { person: Person; compact?: boolean; full?: boolean }) {
   const { rel, me } = useGraph();
   const [busy, setBusy] = useState(false);
   if (!me) return null;
@@ -31,6 +31,7 @@ export function FollowButton({ person, compact }: { person: Person; compact?: bo
     return (
       <Button
         variant="secondary"
+        full={full}
         className={size}
         disabled={busy}
         onClick={() =>
@@ -51,6 +52,7 @@ export function FollowButton({ person, compact }: { person: Person; compact?: bo
   }
   return (
     <Button
+      full={full}
       className={size}
       disabled={busy}
       onClick={() =>

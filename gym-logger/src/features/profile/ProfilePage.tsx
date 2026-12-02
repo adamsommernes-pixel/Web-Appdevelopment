@@ -1,7 +1,7 @@
 import { ColorPicker } from '../../components/ColorPicker';
 import { applyAccent } from '../../lib/theme';
 import { Logo } from '../../components/Logo';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate } from 'react-router-dom';
 import { getProfile, saveProfile } from '../../db/repo';
@@ -15,7 +15,7 @@ import { useAuth, useUser } from '../../auth/AuthProvider';
 import { AuthError } from '../../auth/types';
 import { setSetting, useSetting } from '../../lib/settings';
 import { dateShort, duration, num } from '../../lib/format';
-import { Button, Chip, NumberStepper, Page, SectionTitle, Sheet, inputClass } from '../../components/ui';
+import { Button, Chip, NumberStepper, Page, SectionTitle, SegmentThumb, Sheet, inputClass } from '../../components/ui';
 import { PasswordField } from '../../components/widgets';
 import { Icon, type IconName } from '../../components/Icon';
 import { askConfirm } from '../../components/confirm';
@@ -23,6 +23,8 @@ import { InstallHint } from './InstallHint';
 import { TrainingCard } from './TrainingCard';
 import { AccountTypeCard } from '../social/AccountTypeCard';
 import { SocialProfileSection } from '../social/SocialProfileSection';
+import { AiConnectSection } from '../connect/AiConnectSection';
+import { connectorAvailable } from '../connect/oauth';
 import { LanguageToggle } from '../../components/LanguageToggle';
 import { locale, t, useLang } from '../../i18n';
 import { resolvedTheme, setAppearance, useAppearance } from '../../lib/appearance';
@@ -501,6 +503,16 @@ function SettingsSection() {
   const saved = SWATCHES.find((sw) => sw.hex === profile?.color);
   const colour = saved ? shownSwatch(saved, appearanceTheme === 'light') : undefined;
   const on = (v: boolean) => (v ? t('på', 'on') : t('av', 'off'));
+  // Claude/ChatGPT-koblingen vises først når den er satt opp på serveren (se docs/AI_CONNECTOR.md).
+  const [aiReady, setAiReady] = useState(false);
+  useEffect(() => {
+    if (user.kind !== 'cloud') return;
+    let live = true;
+    void connectorAvailable().then((ok) => live && setAiReady(ok));
+    return () => {
+      live = false;
+    };
+  }, [user.kind]);
   return (
     <div className="bubble divide-y divide-line">
       <Group
@@ -519,7 +531,12 @@ function SettingsSection() {
         {/* Utseende: følg telefonen, alltid lys eller alltid mørk. Appearance: system, light or dark. */}
         <div className="flex flex-col gap-2">
           <span>{t('Utseende', 'Appearance')}</span>
-          <div className="grid grid-cols-3 gap-1 rounded-xl bg-raised p-1" role="radiogroup" aria-label={t('Utseende', 'Appearance')}>
+          <div
+            className="relative grid grid-cols-3 gap-1 rounded-xl bg-raised p-1"
+            role="radiogroup"
+            aria-label={t('Utseende', 'Appearance')}
+          >
+            <SegmentThumb index={['system', 'light', 'dark'].indexOf(appearance)} count={3} gap={0.25} />
             {(
               [
                 ['system', t('System', 'System')],
@@ -533,7 +550,7 @@ function SettingsSection() {
                 role="radio"
                 aria-checked={appearance === value}
                 onClick={() => setAppearance(value)}
-                className={`press min-h-10 rounded-lg text-[15px] font-semibold ${appearance === value ? 'bg-segment text-ink shadow-sm' : 'text-muted'}`}
+                className={`press relative z-10 min-h-10 rounded-lg text-[15px] font-semibold transition-colors ${appearance === value ? 'text-ink' : 'text-muted'}`}
               >
                 {label}
               </button>
@@ -623,6 +640,18 @@ function SettingsSection() {
           onChange={(v) => void setSetting('keepAwake', v)}
         />
       </Group>
+
+      {user.kind === 'cloud' && aiReady && (
+        <Group
+          icon="sparkle"
+          title={t('Claude og ChatGPT', 'Claude and ChatGPT')}
+          summary={t('Spør en KI-assistent om treningen din', 'Ask an AI assistant about your training')}
+          open={open === 'ai'}
+          onToggle={() => toggle('ai')}
+        >
+          <AiConnectSection />
+        </Group>
+      )}
 
       <Group
         icon="download"

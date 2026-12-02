@@ -62,6 +62,7 @@ Google verification TXT record, or sign-up emails stop working.
 | `whats-new.json` | `fetch` from same origin | `connect-src 'self'` |
 | Open Food Facts search and barcode lookup (calorie diary, only when the user taps the search button) | `src/lib/foodSearch.ts` | `connect-src https://search.openfoodfacts.org https://world.openfoodfacts.org` |
 | Share cards: SVG drawn to canvas through a `data:` image, PNG download through `blob:` | `src/features/share/cards.ts`, `ShareSheet.tsx`, `src/db/backup.ts` | `img-src 'self' data: blob:` |
+| Workout cover photos: own photo from IndexedDB as `blob:`, others' photos as signed Supabase Storage URLs | `src/features/photo/WorkoutCover.tsx`, `ActivityCard.tsx` | `img-src blob: https://<project-ref>.supabase.co` |
 | Service worker (Workbox) and `push-sw.js` via `importScripts` | `vite.config.ts` | `worker-src 'self'` |
 | Ad video | `public/ad/` today; GitHub Releases if review task 14 moves it | `media-src 'self'` (+ `https://github.com https://objects.githubusercontent.com https://release-assets.githubusercontent.com` if moved, check the final redirect host) |
 | PWA manifest | `manifest.webmanifest` | `manifest-src 'self'` |
@@ -87,7 +88,7 @@ Content-Security-Policy:
   script-src 'self' 'sha256-<fallback script>';
   style-src 'self';
   font-src 'self';
-  img-src 'self' data: blob:;
+  img-src 'self' data: blob: https://<project-ref>.supabase.co;
   media-src 'self';
   connect-src 'self' https://<project-ref>.supabase.co https://search.openfoodfacts.org https://world.openfoodfacts.org;
   worker-src 'self';

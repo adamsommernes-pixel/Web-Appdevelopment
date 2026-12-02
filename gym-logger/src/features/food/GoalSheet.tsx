@@ -3,7 +3,7 @@ import { useUser } from '../../auth/AuthProvider';
 import { logBodyweight, saveProfile } from '../../db/repo';
 import type { Sex } from '../../db/types';
 import { AIMS, EVERYDAY, canLean, missingFor, smartGoal, type Aim, type Everyday } from '../../lib/calorieGoal';
-import { Button, Sheet, inputClass } from '../../components/ui';
+import { Button, SegmentThumb, Sheet, inputClass } from '../../components/ui';
 import { SexPicker } from '../profile/SexPicker';
 import { setSetting, useSetting } from '../../lib/settings';
 import { fromDisplay, num, parseNum, toDisplay } from '../../lib/format';
@@ -112,7 +112,8 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
         }}
         data-goal-sheet
       >
-        <div role="radiogroup" aria-label={t('Type mål', 'Kind of goal')} className="grid grid-cols-2 bg-raised rounded-xl p-1">
+        <div role="radiogroup" aria-label={t('Type mål', 'Kind of goal')} className="relative grid grid-cols-2 bg-raised rounded-xl p-1">
+          <SegmentThumb index={mode === 'own' ? 1 : 0} count={2} className="bg-accent" />
           {(
             [
               ['smart', t('Regn ut for meg', 'Work it out for me')],
@@ -125,7 +126,7 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
               role="radio"
               aria-checked={mode === m}
               onClick={() => setMode(m)}
-              className={`min-h-10 rounded-lg font-semibold ${mode === m ? 'bg-accent text-on-accent' : 'text-muted'}`}
+              className={`relative z-10 min-h-10 rounded-lg font-semibold transition-colors ${mode === m ? 'text-on-accent' : 'text-muted'}`}
             >
               {label}
             </button>

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { db } from '../../db/dexie';
-import { Chip, EmptyState, Page } from '../../components/ui';
+import { Chip, EmptyState, Page, SegmentThumb } from '../../components/ui';
 import { BarTrend } from '../../components/charts';
 import { Icon } from '../../components/Icon';
 import { useExerciseMap } from '../workout/ExercisePicker';
@@ -38,6 +38,9 @@ function bestFor(kind: ExerciseKind, list: WorkoutSet[], unit: 'kg' | 'lbs') {
       return { value: num(toDisplay(best1RM(list), unit), 0), label: `1RM ${unit}` };
   }
 }
+
+/** Fanene i rekkefølge, for markeringen som glir. Tab order, for the sliding highlight. */
+const PROGRESS_TABS: readonly Tab[] = ['overview', 'main', 'all'];
 
 export function ProgressList() {
   const navigate = useNavigate();
@@ -91,7 +94,13 @@ export function ProgressList() {
   return (
     <Page title={t('Fremgang', 'Progress')}>
       <ProgressTabs />
-      <div role="tablist" aria-label={t('Vis', 'Show')} className="mb-4 grid grid-cols-3 bg-raised rounded-xl p-1" data-progress-tabs>
+      <div
+        role="tablist"
+        aria-label={t('Vis', 'Show')}
+        className="relative mb-4 grid grid-cols-3 bg-raised rounded-xl p-1"
+        data-progress-tabs
+      >
+        <SegmentThumb index={PROGRESS_TABS.indexOf(tab)} count={3} />
         {(
           [
             ['overview', t('Oversikt', 'Overview')],
@@ -105,7 +114,7 @@ export function ProgressList() {
             role="tab"
             aria-selected={tab === id}
             onClick={() => setTab(id)}
-            className={`min-h-10 rounded-lg text-sm font-semibold ${tab === id ? 'bg-segment text-ink shadow-sm' : 'text-muted'}`}
+            className={`relative z-10 min-h-10 rounded-lg text-sm font-semibold transition-colors ${tab === id ? 'text-ink' : 'text-muted'}`}
           >
             {label}
           </button>

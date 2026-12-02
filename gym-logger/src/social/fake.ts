@@ -32,6 +32,8 @@ interface Store {
   members: ChallengeMember[];
   notifications: SocialNotification[];
   badges: Badge[];
+  /** Forsidebilder: sti → data-adresse. Cover photos: path → data URL. */
+  photos: Record<string, string>;
 }
 
 const empty = (): Store => ({
@@ -45,6 +47,7 @@ const empty = (): Store => ({
   members: [],
   notifications: [],
   badges: [],
+  photos: {},
 });
 
 export interface FakeStorage {
@@ -407,6 +410,31 @@ export function createFakeSocial(
         s.activities = s.activities.filter((x) => !(x.user_id === u && x.id === activityId));
         s.reactions = s.reactions.filter((r) => !(r.activity_owner === u && r.activity_id === activityId));
       });
+    },
+    async uploadPhoto(activityId, jpeg) {
+      const u = me();
+      const path = `${u}/${activityId}.jpg`;
+      const bytes = new Uint8Array(await jpeg.arrayBuffer());
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      const url = `data:image/jpeg;base64,${btoa(bin)}`;
+      tx((s) => void (s.photos[path] = url));
+      return path;
+    },
+    async deletePhoto(activityId) {
+      const u = me();
+      tx((s) => void delete s.photos[`${u}/${activityId}.jpg`]);
+    },
+    async photoUrls(paths) {
+      const s = read();
+      const u = me();
+      // Samme regel som 024: eieren alltid, andre når økta er delt og synlig for dem.
+      const visible = (path: string) => {
+        const [owner, file] = path.split('/');
+        const aid = file?.replace(/\.jpg$/, '');
+        return owner === u || s.activities.some((a) => a.user_id === owner && a.id === aid && canSee(s, u, owner));
+      };
+      return Object.fromEntries(paths.filter((p) => s.photos[p] && visible(p)).map((p) => [p, s.photos[p]]));
     },
     async feed({ before, limit = 20, userId } = {}) {
       const s = read();

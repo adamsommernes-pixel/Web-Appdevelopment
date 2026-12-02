@@ -1,47 +1,82 @@
 {
-  "version": "2.3.0",
+  "version": "2.4.0",
   "headline": {
-    "nb": "RepGrade 2.3",
-    "en": "RepGrade 2.3"
+    "nb": "RepGrade 2.4",
+    "en": "RepGrade 2.4"
   },
   "items": [
     {
       "icon": "sparkle",
-      "nb": "Ny, roligere stil: din farge på hovedknapper, valg og nøkkeltall, tydeligere overskrifter, mykere bokser og større, lettere lest tekst",
-      "en": "A new, calmer look: your colour on main buttons, selections and key numbers, clearer headings, softer boxes and larger, easier-to-read text"
+      "nb": "Nytt kroppskart: en ny, symmetrisk figur med tydelige muskler forfra og bakfra",
+      "en": "New body map: a new, symmetric figure with clear muscles from the front and back"
     },
     {
       "icon": "sparkle",
-      "nb": "Lys modus: velg System, Lys eller Mørk under Profil → Innstillinger → Design",
-      "en": "Light mode: choose System, Light or Dark under Profile → Settings → Design"
+      "nb": "Koble Claude eller ChatGPT til RepGrade og spør om treningen din, f.eks. «Hvordan har benkpressen min utviklet seg?». Assistenten kan bare lese. Profil → Innstillinger → Claude og ChatGPT",
+      "en": "Connect Claude or ChatGPT to RepGrade and ask about your training, e.g. “How has my bench press developed?”. The assistant can only read. Profile → Settings → Claude and ChatGPT"
     },
     {
-      "icon": "list",
-      "nb": "Lag dine egne rutiner med egne navn, og legg dem i mapper rett fra redigeringen, f.eks. «PPLPPL» og «PPLUL». Hjem viser rutinene samlet per mappe, og mappene kan lukkes og åpnes. Slett en rutine rett fra lista, eller en hel mappe med rutinene (kan angres). Dra rutinene i ≡ på Hjem for å endre rekkefølgen",
-      "en": "Make your own routines with your own names and put them in folders right from the editor, e.g. “PPLPPL” and “PPLUL”. Home shows your routines grouped by folder, and folders can be collapsed and expanded. Delete a routine straight from the list, or a whole folder with its routines (can be undone). Drag routines by ≡ on Home to change the order"
+      "icon": "camera",
+      "nb": "Forsidebilde på økta: ta et bilde eller velg ett fra biblioteket på oppsummeringen eller i historikken. Deler du økta, vises bildet i feeden for dem som kan se den. Sveip til venstre på bildet for å se øvelsene, og trykk for å åpne økta",
+      "en": "Cover photo for a workout: take a photo or pick one from your library on the summary or in your history. If you share the workout, the photo shows in the feed for those who can see it. Swipe left on the photo to see the exercises, and tap to open the workout"
     },
     {
-      "icon": "up",
-      "nb": "Benkevinkel: skrå, nedover og sittende øvelser har en vinkelknapp i økta (f.eks. 30°), og vinkelen huskes til neste gang. Andre øvelser kan få vinkel under ···",
-      "en": "Incline: incline, decline and seated exercises have an angle button in the workout (e.g. 30°), and the angle is remembered for next time. Other exercises can get one under ···"
+      "icon": "users",
+      "nb": "Sosialt i ny drakt: roligere feed med bilder, enklere faner og profiler som ligner det du kjenner fra andre apper. Din egen profil åpnes fra bildet ditt øverst",
+      "en": "Social has a new look: a calmer feed with photos, simpler tabs and profiles like the ones you know from other apps. Open your own profile from your picture at the top"
     },
     {
-      "icon": "note",
-      "nb": "Notat per øvelse i rutinene, f.eks. «8–12 reps» eller «setehøyde 4». Det vises på øvelsen når du starter rutinen",
-      "en": "A note per exercise in routines, e.g. “8–12 reps” or “seat height 4”. It shows on the exercise when you start the routine"
+      "icon": "sparkle",
+      "nb": "Fanene glir: markeringen glir over til fanen du trykker på, under Fremgang og i Sosialt",
+      "en": "Sliding tabs: the highlight glides over to the tab you tap, under Progress and in Social"
     },
     {
-      "icon": "x",
-      "nb": "«Avbryt økt» nederst i økta forkaster den med én gang (kan angres). Har du fullført sett, spør appen først",
-      "en": "“Cancel workout” at the bottom of the workout discards it right away (can be undone). If you have completed sets, the app asks first"
-    },
-    {
-      "icon": "user",
-      "nb": "Profil i samme stil som resten: hver del i sin egen boks. Menyen nederst er en avrundet boks i nesten-svart, med en boble bak fanen du står på",
-      "en": "Profile in the same style as the rest: each part in its own box. The bottom menu is a rounded near-black box, with a bubble behind the tab you are on"
+      "icon": "flame",
+      "nb": "Kaloridagboka: «Legg til i frokost» rett i måltidet, og måltidet du la til i åpnes av seg selv",
+      "en": "Calorie diary: \"Add to breakfast\" right in the meal, and the meal you added to opens by itself"
     }
   ],
   "history": [
+    {
+      "version": "2.3.0",
+      "items": [
+        {
+          "icon": "sparkle",
+          "nb": "Ny, roligere stil: din farge på hovedknapper, valg og nøkkeltall, tydeligere overskrifter, mykere bokser og større, lettere lest tekst",
+          "en": "A new, calmer look: your colour on main buttons, selections and key numbers, clearer headings, softer boxes and larger, easier-to-read text"
+        },
+        {
+          "icon": "sparkle",
+          "nb": "Lys modus: velg System, Lys eller Mørk under Profil → Innstillinger → Design",
+          "en": "Light mode: choose System, Light or Dark under Profile → Settings → Design"
+        },
+        {
+          "icon": "list",
+          "nb": "Lag dine egne rutiner med egne navn, og legg dem i mapper rett fra redigeringen, f.eks. «PPLPPL» og «PPLUL». Hjem viser rutinene samlet per mappe, og mappene kan lukkes og åpnes. Slett en rutine rett fra lista, eller en hel mappe med rutinene (kan angres). Dra rutinene i ≡ på Hjem for å endre rekkefølgen",
+          "en": "Make your own routines with your own names and put them in folders right from the editor, e.g. “PPLPPL” and “PPLUL”. Home shows your routines grouped by folder, and folders can be collapsed and expanded. Delete a routine straight from the list, or a whole folder with its routines (can be undone). Drag routines by ≡ on Home to change the order"
+        },
+        {
+          "icon": "up",
+          "nb": "Benkevinkel: skrå, nedover og sittende øvelser har en vinkelknapp i økta (f.eks. 30°), og vinkelen huskes til neste gang. Andre øvelser kan få vinkel under ···",
+          "en": "Incline: incline, decline and seated exercises have an angle button in the workout (e.g. 30°), and the angle is remembered for next time. Other exercises can get one under ···"
+        },
+        {
+          "icon": "note",
+          "nb": "Notat per øvelse i rutinene, f.eks. «8–12 reps» eller «setehøyde 4». Det vises på øvelsen når du starter rutinen",
+          "en": "A note per exercise in routines, e.g. “8–12 reps” or “seat height 4”. It shows on the exercise when you start the routine"
+        },
+        {
+          "icon": "x",
+          "nb": "«Avbryt økt» nederst i økta forkaster den med én gang (kan angres). Har du fullført sett, spør appen først",
+          "en": "“Cancel workout” at the bottom of the workout discards it right away (can be undone). If you have completed sets, the app asks first"
+        },
+        {
+          "icon": "user",
+          "nb": "Profil i samme stil som resten: hver del i sin egen boks. Menyen nederst er en avrundet boks i nesten-svart, med en boble bak fanen du står på",
+          "en": "Profile in the same style as the rest: each part in its own box. The bottom menu is a rounded near-black box, with a bubble behind the tab you are on"
+        }
+      ]
+    },
     {
       "version": "2.2.0",
       "items": [

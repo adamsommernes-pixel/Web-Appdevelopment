@@ -47,6 +47,9 @@ const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 const toProfile = (r: Record<string, unknown>): SocialProfile =>
   ({ ...r, score: num(r.score), lift_scores: (r.lift_scores as Record<string, number>) ?? {} }) as SocialProfile;
 
+/** Bøtta for forsidebilder (024_workout_photos.sql). */
+const PHOTO_BUCKET = 'workout-photos';
+
 export function createSupabaseSocial(sb: SupabaseClient): SocialBackend {
   const uid = async () => (await sb.auth.getSession()).data.session?.user.id ?? null;
   const me = async () => {
@@ -150,6 +153,24 @@ export function createSupabaseSocial(sb: SupabaseClient): SocialBackend {
           .eq('user_id', await me())
           .eq('id', id),
       );
+    },
+    async uploadPhoto(activityId, jpeg) {
+      const path = `${await me()}/${activityId}.jpg`;
+      const { error } = await sb.storage
+        .from(PHOTO_BUCKET)
+        .upload(path, jpeg, { upsert: true, contentType: 'image/jpeg', cacheControl: '3600' });
+      if (error) throw new SocialError(error.message);
+      return path;
+    },
+    async deletePhoto(activityId) {
+      const { error } = await sb.storage.from(PHOTO_BUCKET).remove([`${await me()}/${activityId}.jpg`]);
+      if (error) throw new SocialError(error.message);
+    },
+    async photoUrls(paths) {
+      if (!paths.length) return {};
+      const { data, error } = await sb.storage.from(PHOTO_BUCKET).createSignedUrls(paths, 60 * 60);
+      if (error) throw new SocialError(error.message);
+      return Object.fromEntries((data ?? []).filter((d) => d.signedUrl && !d.error && d.path).map((d) => [d.path!, d.signedUrl as string]));
     },
     async feed({ before, limit = 20, userId } = {}) {
       let q = sb.from('activities').select('*').order('started_at', { ascending: false }).limit(limit);

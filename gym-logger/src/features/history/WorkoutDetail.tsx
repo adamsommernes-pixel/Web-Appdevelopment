@@ -28,6 +28,7 @@ import {
   inputClass,
 } from '../../components/ui';
 import { undoToast } from '../../components/toast';
+import { WorkoutCover } from '../photo/WorkoutCover';
 import { MuscleDot } from '../../components/MuscleTag';
 import { formatSet, kindOf } from '../../lib/kinds';
 import { exerciseName } from '../../lib/exerciseName';
@@ -97,6 +98,7 @@ export function WorkoutDetail() {
         <Stat label={`${t('Volum', 'Volume')} (${unit})`} value={num(toDisplay(volume(sets), unit), 0)} />
         <Stat label={t('Rekorder', 'Records')} value={String(prCount)} />
       </div>
+      {workout.ended_at && <WorkoutCover workoutId={workout.id} className="mt-3" />}
       {workout.ended_at && <ShareToFollowers workoutId={workout.id} />}
       {workout.notes && <Card className="mt-3 p-3 whitespace-pre-wrap text-muted">{workout.notes}</Card>}
 

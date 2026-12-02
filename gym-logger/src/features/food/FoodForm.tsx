@@ -25,14 +25,25 @@ const opt = (s: string) => (s.trim() ? parseNum(s) : null);
  * og fyller inn skjemaet med ett trykk. Brukes i kaloridagboka og i Start-arket.
  * One food: name, calories, optional macros and meal. Recent foods fill the form in one tap.
  */
-export function FoodForm({ date, entry, onDone }: { date: string; entry?: FoodEntry; onDone?: () => void }) {
+export function FoodForm({
+  date,
+  entry,
+  meal: startMeal,
+  onDone,
+}: {
+  date: string;
+  entry?: FoodEntry;
+  /** Måltidet som er valgt fra start (f.eks. fra «Legg til i Frokost»). The meal chosen from the start. */
+  meal?: Meal;
+  onDone?: () => void;
+}) {
   const recent = useLiveQuery(() => (entry ? Promise.resolve([]) : recentFoods(8)), [entry], []);
   const [name, setName] = useState(entry?.name ?? '');
   const [kcal, setKcal] = useState(str(entry?.kcal));
   const [protein, setProtein] = useState(str(entry?.protein));
   const [carbs, setCarbs] = useState(str(entry?.carbs));
   const [fat, setFat] = useState(str(entry?.fat));
-  const [meal, setMeal] = useState<Meal>(entry?.meal ?? mealFor(new Date()));
+  const [meal, setMeal] = useState<Meal>(entry?.meal ?? startMeal ?? mealFor(new Date()));
   const ok = name.trim().length > 0 && kcal.trim().length > 0 && parseNum(kcal) >= 0;
 
   // Ny nøkkel etter lagring nullstiller søket. A new key after saving resets the search.

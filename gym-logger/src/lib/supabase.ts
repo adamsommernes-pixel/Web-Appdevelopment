@@ -22,6 +22,9 @@ function create(): SupabaseClient | null {
   }
 }
 
+/** Adressen til Supabase-prosjektet, eller null i lokal modus. The Supabase project URL. */
+export const supabaseUrl: string | null = config && !('error' in config) ? config.url : null;
+
 /** null når appen er bygget uten Supabase-nøkler (lokal modus) eller oppsettet er ugyldig. */
 export const supabase: SupabaseClient | null = create();
 

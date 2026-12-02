@@ -1,20 +1,18 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useUser } from '../../auth/AuthProvider';
 import { useGraph } from '../../social/graph';
 import { PeopleTab } from './PeopleTab';
-import { BadgeRow } from './BadgeRow';
-import { FollowCounts } from './FollowCounts';
 import { FeedList } from './FeedList';
 import { LeaderboardTab } from './LeaderboardTab';
 import { ChallengesTab } from './ChallengesTab';
 import { useInbox } from '../../social/inbox';
 import { Icon } from '../../components/Icon';
-import { Button, Card, EmptyState, Page } from '../../components/ui';
+import { Button, EmptyState, Page } from '../../components/ui';
+import { Avatar } from '../../components/widgets';
 import { socialAvailable } from '../../social';
 import { useMySocial } from '../../social/store';
 import { SocialSetup } from './SocialSetup';
-import { SocialProfileHeader } from './SocialProfileHeader';
 import { t } from '../../i18n';
 
 /** Sosialt-fanen. Første gang: lag sosial profil. Feed, følgere, ledertavler og utfordringer kommer i neste steg. */
@@ -101,6 +99,7 @@ function SocialTabs() {
       return 'feed';
     }
   });
+  const [reload, setReload] = useState(0);
   const choose = (next: Tab) => {
     // Står du langt nede i en lang fane (feeden), rulles fanelinja til toppen før byttet. Ellers kan en kort
     // fane (Topp) gjøre siden kortere enn der du står, og iPhone tegner da bunnmenyen for høyt.
@@ -124,72 +123,83 @@ function SocialTabs() {
   }, [then, navigate]);
   if (!profile) return null;
   const requests = g.rel.requests.length;
-  const tabClass = (on: boolean) =>
-    `relative flex min-h-9 min-w-0 flex-1 items-center justify-center gap-1 rounded-lg px-1 text-[13px] font-semibold transition-colors ${on ? 'bg-raised text-ink' : 'text-muted'}`;
-  const bell = (
-    <button
-      type="button"
-      onClick={() => navigate('/inbox')}
-      aria-label={inbox.unread ? t(`Varsler, ${inbox.unread} nye`, `Notifications, ${inbox.unread} new`) : t('Varsler', 'Notifications')}
-      className="relative grid size-11 place-items-center rounded-lg text-muted active:bg-raised"
-    >
-      <Icon name="bell" />
-      {inbox.unread > 0 && (
-        <span
-          className="absolute top-1.5 right-1.5 grid min-w-4.5 place-items-center rounded-full bg-accent px-1 text-[10px] leading-4.5 font-bold text-on-accent"
-          aria-hidden="true"
-        >
-          {inbox.unread > 9 ? '9+' : inbox.unread}
-        </span>
-      )}
-    </button>
+  const tabs: { id: Tab; label: string; badge?: number }[] = [
+    { id: 'feed', label: t('Feed', 'Feed') },
+    { id: 'people', label: t('Folk', 'People'), badge: requests },
+    { id: 'boards', label: t('Topp', 'Top') },
+    { id: 'challenges', label: t('Utfordringer', 'Challenges') },
+  ];
+  const actions = (
+    <div className="flex items-center gap-1">
+      <button
+        type="button"
+        onClick={() => navigate('/inbox')}
+        aria-label={inbox.unread ? t(`Varsler, ${inbox.unread} nye`, `Notifications, ${inbox.unread} new`) : t('Varsler', 'Notifications')}
+        className="relative grid size-11 place-items-center rounded-full text-ink active:bg-raised"
+      >
+        <Icon name="bell" />
+        {inbox.unread > 0 && (
+          <span
+            className="absolute top-2 right-2 grid min-w-4.5 place-items-center rounded-full bg-danger px-1 text-[10px] leading-4.5 font-bold text-white"
+            aria-hidden="true"
+          >
+            {inbox.unread > 9 ? '9+' : inbox.unread}
+          </span>
+        )}
+      </button>
+      <Link
+        to={`/u/${profile.handle}`}
+        aria-label={t('Din profil', 'Your profile')}
+        className="grid size-11 place-items-center rounded-full active:opacity-70"
+      >
+        <Avatar name={profile.display_name} color={profile.color} size={32} />
+      </Link>
+    </div>
   );
   return (
-    <Page title={t('Sosialt', 'Social')} actions={bell}>
-      <Card className="mb-3 p-3.5">
-        <SocialProfileHeader profile={profile} />
-        <FollowCounts userId={profile.user_id} className="mt-2" onClick={() => choose('people')} />
-        <BadgeRow userId={profile.user_id} />
-      </Card>
-      <div id="social-tabs" role="tablist" aria-label={t('Sosialt', 'Social')} className="mb-4 flex gap-1 rounded-xl bg-surface p-1">
-        <button type="button" role="tab" aria-selected={tab === 'feed'} className={tabClass(tab === 'feed')} onClick={() => choose('feed')}>
-          {t('Feed', 'Feed')}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'people'}
-          className={tabClass(tab === 'people')}
-          onClick={() => choose('people')}
-        >
-          {t('Folk', 'People')}
-          {requests > 0 && (
-            <span
-              className="grid min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-on-accent"
-              aria-label={t(`${requests} forespørsler`, `${requests} requests`)}
+    <Page title={t('Sosialt', 'Social')} actions={actions}>
+      <div id="social-tabs" role="tablist" aria-label={t('Sosialt', 'Social')} className="relative mb-4 flex border-b border-line">
+        {/* Streken under valgt fane glir over til fanen du trykker på. The underline slides to the tapped tab. */}
+        <span
+          aria-hidden="true"
+          data-tab-underline
+          className="pointer-events-none absolute -bottom-px left-0 h-0.5 bg-ink transition-transform duration-300 ease-[cubic-bezier(0.2,0.9,0.3,1)]"
+          style={{
+            width: `${100 / tabs.length}%`,
+            transform: `translateX(${
+              Math.max(
+                0,
+                tabs.findIndex((x) => x.id === tab),
+              ) * 100
+            }%)`,
+          }}
+        />
+        {tabs.map(({ id, label, badge }) => {
+          const on = tab === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              // Trykk på Feed når du allerede er der: hent nytt. Tap Feed again to refresh.
+              onClick={() => (on && id === 'feed' ? setReload((n) => n + 1) : choose(id))}
+              className={`relative -mb-px flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 px-1 text-[15px] transition-colors ${
+                on ? 'font-semibold text-ink' : 'text-muted'
+              }`}
             >
-              {requests}
-            </span>
-          )}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'boards'}
-          className={tabClass(tab === 'boards')}
-          onClick={() => choose('boards')}
-        >
-          {t('Topp', 'Top')}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'challenges'}
-          className={tabClass(tab === 'challenges')}
-          onClick={() => choose('challenges')}
-        >
-          {t('Utfordringer', 'Challenges')}
-        </button>
+              {label}
+              {!!badge && (
+                <span
+                  className="grid min-w-5 place-items-center rounded-full bg-danger px-1.5 text-[11px] leading-5 font-bold text-white"
+                  aria-label={t(`${badge} forespørsler`, `${badge} requests`)}
+                >
+                  {badge}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
       {/* Minst én skjerm høy: siden blir aldri kortere enn der du står når du bytter fane (iPhone-feil med bunnmenyen). */}
       <div className="min-h-dvh">
@@ -200,7 +210,7 @@ function SocialTabs() {
         ) : tab === 'challenges' ? (
           <ChallengesTab />
         ) : (
-          <FeedList onFindPeople={() => choose('people')} />
+          <FeedList onFindPeople={() => choose('people')} reload={reload} />
         )}
       </div>
     </Page>

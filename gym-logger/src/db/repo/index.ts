@@ -9,3 +9,4 @@ export { restore } from './shared';
 export type { Removed } from './shared';
 export type { SetType } from '../types';
 export * from './food';
+export * from './photos';

@@ -14,6 +14,7 @@ const ALLOWED: Record<string, string> = {
   '/src/components/BodyMap.tsx': 'hud og muskler i kroppskartet',
   '/src/components/widgets.tsx': 'konfetti',
   '/src/features/social/ActivityCard.tsx': 'grå reserve for avatar',
+  '/src/features/social/ActivityPage.tsx': 'grå reserve for avatar',
   '/src/features/social/ChallengePage.tsx': 'grå reserve for avatar',
   '/src/features/social/InboxPage.tsx': 'grå reserve for avatar',
   '/src/features/social/PeopleTab.tsx': 'grå reserve for avatar',

@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Avatar } from '../../components/widgets';
 import { Icon } from '../../components/Icon';
-import { TierEmblem } from '../../components/TierBadge';
 import { hideSuggestion, suggestionReason } from '../../social/suggestions';
 import type { Suggestion } from '../../social';
 import { FollowButton } from './FollowButton';
@@ -13,9 +12,9 @@ export function SuggestionsCard({ people, title, onSeeAll }: { people: Suggestio
   return (
     <section aria-label={title ?? t('Oppdag folk', 'Discover people')} className="card py-3.5" data-suggestions>
       <div className="mb-2.5 flex items-baseline justify-between px-4">
-        <h2 className="font-bold">{title ?? t('Oppdag folk', 'Discover people')}</h2>
+        <h2 className="text-[15px] font-semibold">{title ?? t('Oppdag folk', 'Discover people')}</h2>
         {onSeeAll && (
-          <button type="button" onClick={onSeeAll} className="text-sm font-medium text-accent">
+          <button type="button" onClick={onSeeAll} className="text-sm text-muted">
             {t('Se alle', 'See all')}
           </button>
         )}
@@ -24,7 +23,7 @@ export function SuggestionsCard({ people, title, onSeeAll }: { people: Suggestio
         {people.map((p) => (
           <li
             key={p.user_id}
-            className="relative flex w-36 shrink-0 snap-start flex-col items-center rounded-xl bg-raised px-2.5 pt-4 pb-3 text-center"
+            className="relative flex w-36 shrink-0 snap-start flex-col items-center rounded-xl border border-line px-2.5 pt-4 pb-3 text-center"
             data-person={p.handle}
           >
             <button
@@ -36,14 +35,7 @@ export function SuggestionsCard({ people, title, onSeeAll }: { people: Suggestio
               <Icon name="x" size={14} />
             </button>
             <Link to={`/u/${p.handle}`} className="flex w-full min-w-0 flex-col items-center">
-              <span className="relative">
-                <Avatar name={p.display_name} color={p.color} size={56} />
-                {p.tier_index !== null && p.tier_index !== undefined && (
-                  <span className="absolute -right-1.5 -bottom-1">
-                    <TierEmblem index={p.tier_index} size={22} />
-                  </span>
-                )}
-              </span>
+              <Avatar name={p.display_name} color={p.color} size={56} />
               <span className="mt-2 block w-full truncate text-sm font-semibold">{p.display_name}</span>
               <span className="block w-full truncate text-[13px] text-faint">@{p.handle}</span>
               <span className="mt-1 line-clamp-2 min-h-8 text-[13px] leading-4 text-muted">{suggestionReason(p)}</span>

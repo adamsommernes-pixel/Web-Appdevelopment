@@ -4,7 +4,18 @@ import { useGraph } from '../../social/graph';
 import { t } from '../../i18n';
 
 /** «12 følgere · 8 følger». Henter på nytt når dine egne følgere endres. Skjules om tallene ikke kan hentes. */
-export function FollowCounts({ userId, className = '', onClick }: { userId: string; className?: string; onClick?: () => void }) {
+export function FollowCounts({
+  userId,
+  className = '',
+  onClick,
+  stacked,
+}: {
+  userId: string;
+  className?: string;
+  onClick?: () => void;
+  /** Tallet over merkelappen (profilsiden). Number above the label. */
+  stacked?: boolean;
+}) {
   const { rel } = useGraph();
   const [c, setC] = useState<Counts | null>(null);
   const key = `${rel.followers.length}/${rel.following.length}`;
@@ -21,7 +32,20 @@ export function FollowCounts({ userId, className = '', onClick }: { userId: stri
   }, [userId, key]);
   if (!c) return null;
   // Som på Instagram: tallet først, så en fast merkelapp («1 Følgere · 0 Følger»)
-  const body = (
+  const body = stacked ? (
+    <>
+      {(
+        [
+          [c.followers, t('Følgere', 'Followers')],
+          [c.following, t('Følger', 'Following')],
+        ] as const
+      ).map(([n, label]) => (
+        <span key={label} className="flex min-w-16 flex-col items-center">
+          <b className="font-num text-lg leading-tight font-semibold text-ink">{n}</b> <span className="text-[13px]">{label}</span>
+        </span>
+      ))}
+    </>
+  ) : (
     <>
       <span>
         <b className="font-num text-ink">{c.followers}</b> {t('Følgere', 'Followers')}
@@ -34,7 +58,7 @@ export function FollowCounts({ userId, className = '', onClick }: { userId: stri
       </span>
     </>
   );
-  const cls = `flex items-center gap-2 text-sm text-muted ${className}`;
+  const cls = `flex items-center ${stacked ? 'gap-4' : 'gap-2 text-sm'} text-muted ${className}`;
   return onClick ? (
     <button
       type="button"

@@ -73,6 +73,11 @@ export interface SocialBackend {
   /** Økter du kan se (også dine egne), nyeste først. `before`: started_at for neste side. */
   feed(opts?: { before?: string; limit?: number; userId?: string }): Promise<Activity[]>;
   reactions(keys: { owner: string; id: string }[]): Promise<Reaction[]>;
+  /** Laster opp forsidebildet til en økt (JPEG) og gir stien som lagres i data.photo. Upload a cover photo. */
+  uploadPhoto(activityId: string, jpeg: Blob): Promise<string>;
+  deletePhoto(activityId: string): Promise<void>;
+  /** Adresser til bilder du har lov å se (sti → adresse). Mangler = ikke synlig. Viewable URLs per path. */
+  photoUrls(paths: string[]): Promise<Record<string, string>>;
   /** null fjerner reaksjonen din. */
   react(owner: string, activityId: string, emoji: Emoji | null): Promise<void>;
 

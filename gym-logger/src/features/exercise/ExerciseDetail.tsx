@@ -14,7 +14,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { db } from '../../db/dexie';
 import type { Exercise, ExerciseKind } from '../../db/types';
-import { Card, Chip, EmptyState, IconButton, Page, PRBadge, SectionTitle } from '../../components/ui';
+import { Card, Chip, EmptyState, IconButton, Page, PRBadge, SectionTitle, SegmentThumb } from '../../components/ui';
 import { toggleFavorite, useSetting } from '../../lib/settings';
 import { usePRMap } from '../../lib/prs';
 import { dateShort, duration, num, toDisplay } from '../../lib/format';
@@ -195,7 +195,8 @@ export function ExerciseDetail() {
       <ExerciseMeta exercise={exercise} />
       <LiftLevel exerciseId={exercise.id} />
 
-      <div className="mt-4 mb-4 grid grid-cols-2 gap-1 rounded-xl bg-raised p-1" role="tablist">
+      <div className="relative mt-4 mb-4 grid grid-cols-2 gap-1 rounded-xl bg-raised p-1" role="tablist">
+        <SegmentThumb index={shownTab === 'guide' ? 1 : 0} count={2} gap={0.25} className="bg-surface shadow" />
         {(['overview', 'guide'] as const).map((tab_) => (
           <button
             key={tab_}
@@ -203,7 +204,7 @@ export function ExerciseDetail() {
             role="tab"
             aria-selected={shownTab === tab_}
             onClick={() => setTab(tab_)}
-            className={`min-h-10 rounded-xl text-sm font-semibold transition ${shownTab === tab_ ? 'bg-surface text-ink shadow' : 'text-muted'}`}
+            className={`relative z-10 min-h-10 rounded-xl text-sm font-semibold transition-colors ${shownTab === tab_ ? 'text-ink' : 'text-muted'}`}
           >
             {tab_ === 'overview' ? t('Oversikt', 'Overview') : t('Slik gjør du', 'How to')}
             {tab_ === 'guide' && hasDemo(exercise) && <Demo3DBadge className="ml-1.5 align-middle" />}

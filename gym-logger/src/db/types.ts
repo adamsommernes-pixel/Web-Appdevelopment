@@ -310,6 +310,20 @@ export interface FoodEntry extends Row {
   fat: number | null;
 }
 
+/**
+ * Forsidebilde for en økt. Bare på enheten (synkes ikke med tabellene); deles i feeden via Supabase Storage.
+ * Lagret som ArrayBuffer, ikke Blob: eldre iPhone-er har hatt feil med Blob i IndexedDB.
+ * A workout's cover photo, kept on the device and shared through storage.
+ */
+export interface WorkoutPhoto {
+  workout_id: string;
+  data: ArrayBuffer;
+  type: string;
+  width: number;
+  height: number;
+  updated_at: string;
+}
+
 export interface KV {
   key: string;
   value: unknown;

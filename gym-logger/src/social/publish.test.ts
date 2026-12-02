@@ -1,7 +1,17 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db, openUserDb } from '../db/dexie';
-import { addExerciseToWorkout, deleteWorkout, finishWorkout, setsForWorkout, startWorkout, toggleSetDone, updateSet } from '../db/repo';
+import {
+  addExerciseToWorkout,
+  deleteWorkout,
+  finishWorkout,
+  removePhoto,
+  setPhoto,
+  setsForWorkout,
+  startWorkout,
+  toggleSetDone,
+  updateSet,
+} from '../db/repo';
 import { createFakeSocial, memoryStore } from './fake';
 import { setShared, syncActivities } from './publish';
 import type { SocialBackend } from './backend';
@@ -135,5 +145,67 @@ describe('publisering til feeden', () => {
     await expect(syncActivities(failing, ctx, since)).rejects.toThrow('offline');
     expect(await syncActivities(me, ctx, since)).toEqual({ published: 1, removed: 0 });
     expect(await db.kv.get('social-published')).toBeTruthy();
+  });
+});
+
+describe('forsidebilde i feeden', () => {
+  const jpeg = (n: number) => ({ data: new Uint8Array([255, 216, n]).buffer, type: 'image/jpeg', width: 4, height: 3 });
+  const stranger = () => createFakeSocial(() => 'S', storeRef);
+  let storeRef: ReturnType<typeof memoryStore>;
+  beforeEach(async () => {
+    storeRef = memoryStore();
+    me = createFakeSocial(() => 'ME', storeRef);
+    viewer = createFakeSocial(() => 'V', storeRef);
+    await me.saveProfile({ handle: 'meg', display_name: 'Meg', color: '#34c56a', visibility: 1, is_16_plus: true });
+    await viewer.saveProfile({ handle: 'viewer', display_name: 'V', color: '#34c56a', visibility: 1, is_16_plus: false });
+    await stranger().saveProfile({ handle: 'fremmed', display_name: 'S', color: '#34c56a', visibility: 1, is_16_plus: false });
+    await viewer.follow('ME');
+    await me.acceptFollower('V');
+  });
+
+  it('lastes opp med økta, og bare de som ser økta ser bildet', async () => {
+    const w = await workout();
+    await setPhoto(w, jpeg(1));
+    await syncActivities(me, ctx, since);
+    const [a] = await viewer.feed();
+    expect(a.data.photo).toBe(`ME/${w}.jpg`);
+    expect(Object.keys(await viewer.photoUrls([a.data.photo!]))).toEqual([`ME/${w}.jpg`]);
+    expect(await stranger().photoUrls([a.data.photo!])).toEqual({});
+  });
+
+  it('nytt bilde lastes opp på nytt; fjernet bilde fjernes fra feeden', async () => {
+    const w = await workout();
+    await setPhoto(w, jpeg(1));
+    await syncActivities(me, ctx, since);
+    const first = (await viewer.photoUrls([`ME/${w}.jpg`]))[`ME/${w}.jpg`];
+    await new Promise((r) => setTimeout(r, 5));
+    await setPhoto(w, jpeg(2));
+    expect((await syncActivities(me, ctx, since)).published).toBe(1);
+    expect((await viewer.photoUrls([`ME/${w}.jpg`]))[`ME/${w}.jpg`]).not.toBe(first);
+    await removePhoto(w);
+    await syncActivities(me, ctx, since);
+    expect((await viewer.feed())[0].data.photo).toBeUndefined();
+    expect(await me.photoUrls([`ME/${w}.jpg`])).toEqual({});
+  });
+
+  it('feiler opplastingen, deles økta uten bilde og bildet prøves igjen', async () => {
+    const w = await workout();
+    await setPhoto(w, jpeg(1));
+    const upload = me.uploadPhoto;
+    me.uploadPhoto = () => Promise.reject(new Error('bucket not found'));
+    await syncActivities(me, ctx, since);
+    expect((await viewer.feed())[0].data.photo).toBeUndefined();
+    me.uploadPhoto = upload;
+    expect((await syncActivities(me, ctx, since)).published).toBe(1);
+    expect((await viewer.feed())[0].data.photo).toBe(`ME/${w}.jpg`);
+  });
+
+  it('slettes økta, slettes bildet også', async () => {
+    const w = await workout();
+    await setPhoto(w, jpeg(1));
+    await syncActivities(me, ctx, since);
+    await deleteWorkout(w);
+    await syncActivities(me, ctx, since);
+    expect(await me.photoUrls([`ME/${w}.jpg`])).toEqual({});
   });
 });

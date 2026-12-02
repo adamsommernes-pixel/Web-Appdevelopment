@@ -60,14 +60,9 @@ export function Avatar({ name, color, size = 48 }: { name: string; color: string
   const p = accentPalette(color);
   return (
     <div
-      // Blekk med en ring i brukerens farge. Ink with a ring in the user's colour.
-      className="font-num grid shrink-0 place-items-center rounded-full bg-raised font-bold text-ink"
-      style={{
-        width: size,
-        height: size,
-        boxShadow: `inset 0 0 0 ${Math.max(2, Math.round(size / 24))}px ${p.accent}`,
-        fontSize: size * 0.38,
-      }}
+      // Rolig: en blek flate i brukerens farge med initialene i en mørkere tone. A soft tint with the initials.
+      className="grid shrink-0 place-items-center rounded-full font-semibold"
+      style={{ width: size, height: size, background: p.soft, color: p.strong, fontSize: size * 0.4 }}
       aria-hidden="true"
     >
       {initials(name)}

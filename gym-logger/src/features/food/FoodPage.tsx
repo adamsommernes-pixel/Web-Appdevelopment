@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useSearchParams } from 'react-router-dom';
 import { MEALS, deleteFood, foodForDay, restore, totals } from '../../db/repo';
-import type { FoodEntry } from '../../db/types';
+import type { FoodEntry, Meal } from '../../db/types';
 import { Button, IconButton, Page, Sheet } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { undoToast } from '../../components/toast';
@@ -12,6 +12,9 @@ import { DaySummary } from './DaySummary';
 import { GoalSheet } from './GoalSheet';
 import { useFoodGoal } from './goal';
 import { FoodForm, mealName } from './FoodForm';
+
+/** Åpne måltider huskes mens appen er åpen. Open meals are remembered while the app is open. */
+let openMeals: string[] = [];
 
 /** «2026-11-30» ± dager, i lokal tid. */
 export function shiftDay(date: string, days: number): string {
@@ -30,9 +33,28 @@ export function FoodPage() {
   const setDate = (d: string) => setParams(d === today ? {} : { d }, { replace: true });
   const goal = useFoodGoal();
   const entries = useLiveQuery(() => foodForDay(date), [date], []);
-  const [adding, setAdding] = useState(false);
+  // false = lukket; true = valgt måltid etter tid; ellers måltidet fra «Legg til i …». Closed, by time, or a given meal.
+  const [adding, setAdding] = useState<boolean | Meal>(false);
   // Åpne måltider (alle lukket til du trykker). Open meals; all closed until tapped.
-  const [open, setOpen] = useState<string[]>([]);
+  const [open, setOpenState] = useState<string[]>(openMeals);
+  const setOpen = (next: (cur: string[]) => string[]) =>
+    setOpenState((cur) => {
+      openMeals = next(cur);
+      return openMeals;
+    });
+  // Måltidet du nettopp la til i, åpnes av seg selv. The meal you just added to opens by itself.
+  const counts = useRef<Record<string, number> | null>(null);
+  useEffect(() => {
+    const now = Object.fromEntries(MEALS.map((m) => [m, entries.filter((e) => e.meal === m).length]));
+    const before = counts.current;
+    counts.current = now;
+    if (!before) return;
+    const grew = MEALS.filter((m) => now[m] > before[m]);
+    if (grew.length) setOpen((cur) => [...new Set([...cur, ...grew])]);
+  }, [entries]);
+  useEffect(() => {
+    counts.current = null; // ny dag: ikke åpne noe bare fordi lista byttet. A new day doesn't count as adding.
+  }, [date]);
   const [editing, setEditing] = useState<FoodEntry | null>(null);
   // ?setup=1 (etter «Ja» til kalorier) åpner målet med en gang. Opens the goal sheet right after opting in.
   const [goalOpen, setGoalOpen] = useState(params.get('setup') === '1');
@@ -120,6 +142,16 @@ export function FoodPage() {
                       </button>
                     </li>
                   ))}
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => setAdding(m)}
+                      className="flex min-h-11 w-full items-center gap-2 text-left text-sm font-medium text-muted"
+                    >
+                      <Icon name="plus" size={16} />
+                      {t(`Legg til i ${mealName(m).toLowerCase()}`, `Add to ${mealName(m).toLowerCase()}`)}
+                    </button>
+                  </li>
                 </ul>
               )}
             </section>
@@ -127,8 +159,8 @@ export function FoodPage() {
         })}
       </div>
 
-      <Sheet open={adding} onClose={() => setAdding(false)} title={t('Legg til mat', 'Add food')}>
-        <FoodForm date={date} onDone={() => setAdding(false)} />
+      <Sheet open={adding !== false} onClose={() => setAdding(false)} title={t('Legg til mat', 'Add food')}>
+        <FoodForm key={String(adding)} date={date} meal={typeof adding === 'string' ? adding : undefined} onDone={() => setAdding(false)} />
       </Sheet>
       <Sheet open={!!editing} onClose={() => setEditing(null)} title={t('Endre', 'Edit')}>
         {editing && (

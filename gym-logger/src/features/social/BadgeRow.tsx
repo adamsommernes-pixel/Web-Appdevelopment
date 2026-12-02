@@ -23,17 +23,14 @@ export function BadgeRow({ userId }: { userId: string }) {
     <div className="mt-3">
       <ul aria-label={t('Merker', 'Badges')} className="flex flex-wrap gap-1.5">
         {shown.map((b) => (
-          <li
-            key={b.id}
-            className="inline-flex items-center gap-1 rounded-full border border-accent/30 bg-accent-soft/30 px-2.5 py-1 text-[13px] font-medium text-accent-strong"
-          >
+          <li key={b.id} className="inline-flex items-center gap-1 rounded-full bg-raised px-2.5 py-1 text-[13px] text-muted">
             <span aria-hidden="true">{badgeIcon(b)}</span>
             {badgeText(b)}
           </li>
         ))}
       </ul>
       {badges.length > 3 && (
-        <button type="button" className="mt-1.5 text-[13px] font-medium text-accent" onClick={() => setAll((v) => !v)}>
+        <button type="button" className="mt-1.5 text-[13px] text-muted" onClick={() => setAll((v) => !v)}>
           {all ? t('Vis færre', 'Show fewer') : t(`Alle ${badges.length} merker`, `All ${badges.length} badges`)}
         </button>
       )}

@@ -12,10 +12,13 @@ import { initAppearance } from './lib/appearance';
 import { watchResume } from './lib/resume';
 import { reportError } from './lib/errorReport';
 import { guardConnection } from './db/connection';
+import { capturePendingAuthorization } from './features/connect/oauth';
 import { t } from './i18n';
 import './index.css';
 
 watchResume();
+// Kom brukeren hit fra «Koble til RepGrade» i Claude eller ChatGPT? Husk forespørselen til etter innlogging.
+capturePendingAuthorization();
 // iOS kan stenge databasen i bakgrunnen: sjekk og åpne den igjen når appen kommer fram. Reopen after iOS closes it.
 guardConnection();
 

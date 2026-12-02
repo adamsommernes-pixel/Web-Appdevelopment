@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useUser } from '../../auth/AuthProvider';
-import { ActionList, Button, Card, EmptyState, IconButton, Page, Sheet } from '../../components/ui';
+import { ActionList, Button, EmptyState, IconButton, Page, Sheet } from '../../components/ui';
 import { Avatar } from '../../components/widgets';
-import { TierEmblem } from '../../components/TierBadge';
 import { Icon } from '../../components/Icon';
 import { askConfirm } from '../../components/confirm';
 import { showToast } from '../../components/toast';
@@ -18,6 +17,7 @@ import { ReportSheet } from './ReportSheet';
 import { FeedList } from './FeedList';
 import { FollowCounts } from './FollowCounts';
 import { BadgeRow } from './BadgeRow';
+import { openSocialTab } from './SocialPage';
 import { t } from '../../i18n';
 
 /** Profilen til en annen bruker (/u/brukernavn), også målet for invitasjonslenker. */
@@ -114,39 +114,64 @@ export function PersonPage() {
 
   return (
     <Page
-      title={person.display_name}
+      title={`@${person.handle}`}
       back
       actions={!self && <IconButton icon="more" label={t('Valg', 'Options')} onClick={() => setMenu(true)} />}
     >
-      <div className="flex flex-col items-center pt-2 pb-4 text-center">
-        <Avatar name={person.display_name} color={person.color} size={80} />
-        <h2 className="mt-3 text-2xl font-bold">{person.display_name}</h2>
-        <p className="text-muted">@{person.handle}</p>
-        <FollowCounts userId={person.user_id} className="mt-1" />
-        {person.visibility && (
-          <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-raised px-2 py-0.5 text-[13px] text-muted">
-            <Icon name={VISIBILITY_ICON[person.visibility]} size={12} />
-            {visibilityName(person.visibility)}
-          </span>
-        )}
-        {followsMe && <span className="mt-2 text-[13px] text-faint">{t('Følger deg', 'Follows you')}</span>}
+      <div className="pb-5">
+        <div className="flex items-center gap-4">
+          <Avatar name={person.display_name} color={person.color} size={76} />
+          <FollowCounts
+            userId={person.user_id}
+            stacked
+            className="flex-1 justify-center"
+            onClick={
+              self
+                ? () => {
+                    openSocialTab('people');
+                    navigate('/social');
+                  }
+                : undefined
+            }
+          />
+        </div>
+        <h2 className="mt-3 text-[17px] font-semibold">{person.display_name}</h2>
+        <p className="text-[15px] text-muted">
+          @{person.handle}
+          {followsMe && <span className="text-faint"> · {t('Følger deg', 'Follows you')}</span>}
+        </p>
+        <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[13px] text-faint">
+          {person.visibility && (
+            <span className="inline-flex items-center gap-1">
+              <Icon name={VISIBILITY_ICON[person.visibility]} size={12} />
+              {visibilityName(person.visibility)}
+            </span>
+          )}
+          <PersonLevel personId={person.user_id} sep={!!person.visibility} />
+        </p>
         <BadgeRow userId={person.user_id} />
         <div className="mt-4">
-          <FollowButton person={person} />
+          {self ? (
+            <Button full variant="secondary" onClick={() => navigate('/profile')}>
+              {t('Rediger profil', 'Edit profile')}
+            </Button>
+          ) : (
+            <FollowButton person={person} full />
+          )}
         </div>
       </div>
 
-      <PersonLevel personId={person.user_id} />
-
-      {self || rel === 'following' || person.visibility === 3 ? (
-        <FeedList userId={person.user_id} />
-      ) : (
-        <EmptyState
-          icon="lock"
-          title={t('Privat profil', 'Private profile')}
-          text={t('Følg for å se øktene og nivået.', 'Follow to see their workouts and level.')}
-        />
-      )}
+      <div className="border-t border-line pt-4">
+        {self || rel === 'following' || person.visibility === 3 ? (
+          <FeedList userId={person.user_id} />
+        ) : (
+          <EmptyState
+            icon="lock"
+            title={t('Privat profil', 'Private profile')}
+            text={t('Følg for å se øktene og nivået.', 'Follow to see their workouts and level.')}
+          />
+        )}
+      </div>
 
       <Sheet open={menu} onClose={() => setMenu(false)} title={person.display_name}>
         <ActionList
@@ -213,7 +238,7 @@ export function PersonPage() {
 }
 
 /** Nivået, når du har lov til å se den sosiale profilen (følger, åpen eller ledertavle). */
-function PersonLevel({ personId }: { personId: string }) {
+function PersonLevel({ personId, sep }: { personId: string; sep?: boolean }) {
   const [tier, setTier] = useState<{ index: number; score: number | null } | null>(null);
   const g = useGraph();
   useEffect(() => {
@@ -228,12 +253,9 @@ function PersonLevel({ personId }: { personId: string }) {
   }, [personId, g.rel]);
   if (!tier) return null;
   return (
-    <Card className="mb-4 flex items-center gap-3 p-3.5">
-      <TierEmblem index={tier.index} size={44} />
-      <div>
-        <div className="text-[13px] text-muted">{t('Styrkenivå', 'Strength level')}</div>
-        <div className="text-lg font-bold">{tierAt(tier.index).name}</div>
-      </div>
-    </Card>
+    <span>
+      {sep ? '· ' : ''}
+      {t('Styrkenivå', 'Strength level')}: <span className="text-muted">{tierAt(tier.index).name}</span>
+    </span>
   );
 }

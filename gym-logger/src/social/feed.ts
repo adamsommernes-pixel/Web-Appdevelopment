@@ -12,6 +12,8 @@ export interface FeedItem {
   activity: Activity;
   author: Person | undefined;
   reactions: Reaction[];
+  /** Adressen til forsidebildet, når økta har et og du kan se det. */
+  photoUrl?: string;
 }
 
 export function useFeed(opts: { userId?: string } = {}) {
@@ -33,11 +35,17 @@ export function useFeed(opts: { userId?: string } = {}) {
             people.current.set(p.user_id, p);
             rememberPerson(p);
           }
-        const reactions = await b.reactions(page.map((a) => ({ owner: a.user_id, id: a.id })));
+        const paths = page.map((a) => a.data.photo).filter((p): p is string => !!p);
+        const [reactions, photos] = await Promise.all([
+          b.reactions(page.map((a) => ({ owner: a.user_id, id: a.id }))),
+          // Bildene er pynt: feiler de, vises øktene uten.
+          paths.length ? b.photoUrls(paths).catch(() => ({}) as Record<string, string>) : Promise.resolve({} as Record<string, string>),
+        ]);
         const next = page.map((activity) => ({
           activity,
           author: people.current.get(activity.user_id),
           reactions: reactions.filter((r) => r.activity_owner === activity.user_id && r.activity_id === activity.id),
+          photoUrl: activity.data.photo ? photos[activity.data.photo] : undefined,
         }));
         setItems((prev) => (before ? [...prev, ...next] : next));
         setMore(page.length === PAGE);

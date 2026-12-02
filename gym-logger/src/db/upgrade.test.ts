@@ -41,6 +41,20 @@ const SCHEMAS: Record<number, Record<string, string>> = {
     kv: 'key',
     food_entries: 'id, date, dirty',
   },
+  // 2.3: forsidebilder for økter (bare lokalt)
+  3: {
+    exercises: 'id, name, muscle_group, custom, dirty',
+    routines: 'id, name, dirty',
+    routine_exercises: 'id, routine_id, exercise_id, dirty',
+    workouts: 'id, started_at, ended_at, routine_id, dirty',
+    workout_exercises: 'id, workout_id, exercise_id, dirty',
+    sets: 'id, workout_exercise_id, workout_id, exercise_id, completed_at, dirty',
+    profiles: 'id, dirty',
+    bodyweights: 'id, date, dirty',
+    kv: 'key',
+    food_entries: 'id, date, dirty',
+    photos: 'workout_id',
+  },
 };
 
 const T = '2025-03-01T10:00:00.000Z';
@@ -99,6 +113,11 @@ FIXTURES[2] = {
   ],
 };
 
+FIXTURES[3] = {
+  ...FIXTURES[2],
+  photos: [{ workout_id: 'w1', data: new Uint8Array([255, 216, 255]).buffer, type: 'image/jpeg', width: 3, height: 1, updated_at: T }],
+};
+
 /** Lager en database slik versjon `v` av appen etterlot den. */
 async function seed(name: string, v: number) {
   const old = new Dexie(name);
@@ -146,6 +165,16 @@ describe('oppgradering av lokal database', () => {
       expect(await gym.food_entries.toArray()).toEqual(FIXTURES[v].food_entries ?? []);
       expect(await gym.food_entries.where('date').equals('2025-03-01').count()).toBe(FIXTURES[v].food_entries?.length ?? 0);
       expect(await gym.exercises.get('ex-mine')).toEqual(FIXTURES[v].exercises[2]);
+      // Forsidebilder: tom tabell fra v1/v2, uendret fra v3
+      const photos = await gym.photos.toArray();
+      expect(photos.map((p) => [p.workout_id, p.type, p.width, new Uint8Array(p.data).length])).toEqual(
+        ((FIXTURES[v].photos ?? []) as { workout_id: string; type: string; width: number }[]).map((p) => [
+          p.workout_id,
+          p.type,
+          p.width,
+          3,
+        ]),
+      );
       // Indeksene virker på gamle rader
       expect(await gym.sets.where('workout_id').equals('w1').count()).toBe(2);
       expect((await gym.workouts.orderBy('started_at').last())?.id).toBe('w2');

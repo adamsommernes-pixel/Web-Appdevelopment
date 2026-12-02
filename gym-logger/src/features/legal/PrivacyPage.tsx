@@ -87,6 +87,10 @@ const NB: Section[] = [
           styrkenivået og poengene per løft (regnet ut på telefonen), øktene du deler, hvem du følger og blokkerer, reaksjoner,
           utfordringer, varsler og rapporter du sender.
         </li>
+        <li>
+          <b>Forsidebilder (hvis du legger til et):</b> bildet du tar eller velger til en økt. Det gjøres mindre og lagres på telefonen; GPS
+          og andre opplysninger fra kameraet tas bort. Det lastes bare opp hvis du deler økta i Sosialt.
+        </li>
       </ul>
     ),
   },
@@ -144,8 +148,8 @@ const NB: Section[] = [
           <b>På enheten:</b> i nettleserens lagring (IndexedDB) for denne appen.
         </li>
         <li>
-          <b>I skyen (bare sky-konto):</b> hos Supabase, i et datasenter i EU (Frankfurt). Supabase er databehandler for oss og behandler
-          data bare etter våre instrukser.
+          <b>I skyen (bare sky-konto):</b> hos Supabase, i et datasenter i EU (Stockholm, Sverige). Supabase er databehandler for oss og
+          behandler data bare etter våre instrukser.
         </li>
         <li>
           <b>E-post</b> (bekreftelse av konto og tilbakestilling av passord) sendes via Resend, fra et datasenter i EU (Irland). Resend får
@@ -178,6 +182,16 @@ const NB: Section[] = [
           <b>Smart kalorimål</b> regnes ut på telefonen fra vekt, høyde, fødselsår, kjønn, treningsdager og hverdagsaktivitet. Det er et
           anslag, ikke medisinske råd.
         </li>
+        <li>
+          <b>Forsidebilder</b> du deler, lagres hos Supabase i EU i en lukket lagringsplass. Bare du og de som kan se økta i feeden, kan se
+          bildet. Fjerner du økta fra feeden eller bildet, slettes det i skyen.
+        </li>
+        <li>
+          <b>Claude og ChatGPT (hvis du kobler til):</b> du kan selv gi en KI-assistent, f.eks. Claude (Anthropic) eller ChatGPT (OpenAI),
+          lesetilgang til treningen din. Da sendes det assistenten spør om (økter, sett, rekorder, rutiner, profilen og kroppsvekten hvis du
+          har samtykket til å lagre den i skyen) til den tjenesten, som behandler det etter sine egne vilkår. Kaloridagboka sendes ikke.
+          Assistenten kan ikke endre eller slette noe, og du kan koble den fra når som helst under Profil → Innstillinger.
+        </li>
       </ul>
     ),
   },
@@ -188,7 +202,11 @@ const NB: Section[] = [
         <li>Treningsdata og konto: for å levere tjenesten du har bedt om (GDPR art. 6 nr. 1 b).</li>
         <li>Kroppsdata og kaloridagbok i skyen: ditt uttrykkelige samtykke (art. 9 nr. 2 a og art. 6 nr. 1 a).</li>
         <li>Søk i Open Food Facts: for å levere søket du ber om (art. 6 nr. 1 b).</li>
-        <li>Deling i Sosialt: for å levere funksjonen du har valgt å slå på (art. 6 nr. 1 b).</li>
+        <li>Deling i Sosialt, også forsidebilder: for å levere funksjonen du har valgt å slå på (art. 6 nr. 1 b).</li>
+        <li>
+          Kobling til Claude eller ChatGPT: for å levere tilkoblingen du selv ber om (art. 6 nr. 1 b). Kroppsvekten følger samtykket ditt
+          (art. 9 nr. 2 a).
+        </li>
         <li>Blokkering og rapporter: berettiget interesse i å holde appen trygg (art. 6 nr. 1 f).</li>
         <li>Feilrapporter: berettiget interesse i en app som virker (art. 6 nr. 1 f).</li>
       </ul>
@@ -198,8 +216,8 @@ const NB: Section[] = [
     h: 'Hvor lenge',
     body: (
       <p>
-        Til du sletter dem. «Slett konto» under Profil sletter alt på enheten og i skyen, også alt sosialt (profil, delte økter, følgere,
-        reaksjoner og utfordringer). Eventuelle sikkerhetskopier hos Supabase slettes etter deres faste rutine.
+        Til du sletter dem. «Slett konto» under Profil sletter alt på enheten og i skyen, også alt sosialt (profil, delte økter,
+        forsidebilder, følgere, reaksjoner og utfordringer). Eventuelle sikkerhetskopier hos Supabase slettes etter deres faste rutine.
       </p>
     ),
   },
@@ -238,8 +256,8 @@ const NB: Section[] = [
     h: 'Endringer',
     body: (
       <p>
-        Ved vesentlige endringer oppdaterer vi denne siden og datoen under. Sist oppdatert: 30. november 2026 (kaloridagbok, Open Food
-        Facts, smart kalorimål og strekkodeskanner). Se også{' '}
+        Ved vesentlige endringer oppdaterer vi denne siden og datoen under. Sist oppdatert: 2. desember 2026 (forsidebilder, kobling til
+        Claude og ChatGPT, og riktig datasenter: Stockholm). Se også{' '}
         <a className="font-semibold text-accent underline" href="#/terms">
           vilkårene for bruk
         </a>
@@ -311,6 +329,10 @@ const EN: Section[] = [
           strength level and points per lift (calculated on your phone), the workouts you share, who you follow and block, reactions,
           challenges, notifications and reports you send.
         </li>
+        <li>
+          <b>Cover photos (if you add one):</b> the photo you take or pick for a workout. It is made smaller and stored on your phone; GPS
+          and other camera details are removed. It is only uploaded if you share the workout in Social.
+        </li>
       </ul>
     ),
   },
@@ -370,8 +392,8 @@ const EN: Section[] = [
           <b>On the device:</b> in the browser storage (IndexedDB) for this app.
         </li>
         <li>
-          <b>In the cloud (cloud accounts only):</b> with Supabase, in a data centre in the EU (Frankfurt). Supabase is our data processor
-          and only processes data on our instructions.
+          <b>In the cloud (cloud accounts only):</b> with Supabase, in a data centre in the EU (Stockholm, Sweden). Supabase is our data
+          processor and only processes data on our instructions.
         </li>
         <li>
           <b>Email</b> (account confirmation and password reset) is sent through Resend, from a data centre in the EU (Ireland). Resend only
@@ -405,6 +427,16 @@ const EN: Section[] = [
           <b>The smart calorie goal</b> is worked out on your phone from your weight, height, year of birth, sex, training days and everyday
           activity. It is an estimate, not medical advice.
         </li>
+        <li>
+          <b>Cover photos</b> you share are stored with Supabase in the EU in private storage. Only you and the people who can see the
+          workout in the feed can see the photo. If you remove the workout from the feed, or the photo, it is deleted in the cloud.
+        </li>
+        <li>
+          <b>Claude and ChatGPT (if you connect one):</b> you can give an AI assistant, such as Claude (Anthropic) or ChatGPT (OpenAI), read
+          access to your training. What the assistant asks for (workouts, sets, records, routines, your profile, and your bodyweight if you
+          consented to storing it in the cloud) is then sent to that service, which processes it under its own terms. The calorie diary is
+          not sent. The assistant cannot change or delete anything, and you can disconnect it at any time under Profile → Settings.
+        </li>
       </ul>
     ),
   },
@@ -415,7 +447,11 @@ const EN: Section[] = [
         <li>Training data and account: to provide the service you asked for (GDPR Art. 6(1)(b)).</li>
         <li>Body data and the calorie diary in the cloud: your explicit consent (Art. 9(2)(a) and Art. 6(1)(a)).</li>
         <li>Searching Open Food Facts: to provide the search you ask for (Art. 6(1)(b)).</li>
-        <li>Sharing in Social: to provide the feature you chose to turn on (Art. 6(1)(b)).</li>
+        <li>Sharing in Social, including cover photos: to provide the feature you chose to turn on (Art. 6(1)(b)).</li>
+        <li>
+          Connecting Claude or ChatGPT: to provide the connection you ask for (Art. 6(1)(b)). Your bodyweight follows your consent (Art.
+          9(2)(a)).
+        </li>
         <li>Blocking and reports: legitimate interest in keeping the app safe (Art. 6(1)(f)).</li>
         <li>Error reports: legitimate interest in an app that works (Art. 6(1)(f)).</li>
       </ul>
@@ -426,7 +462,8 @@ const EN: Section[] = [
     body: (
       <p>
         Until you delete it. “Delete account” under Profile deletes everything on the device and in the cloud, including everything social
-        (profile, shared workouts, followers, reactions and challenges). Any Supabase backups are deleted on their regular schedule.
+        (profile, shared workouts, cover photos, followers, reactions and challenges). Any Supabase backups are deleted on their regular
+        schedule.
       </p>
     ),
   },
@@ -465,8 +502,8 @@ const EN: Section[] = [
     h: 'Changes',
     body: (
       <p>
-        If we make significant changes, we update this page and the date below. Last updated: 30 November 2026 (calorie diary, Open Food
-        Facts, smart calorie goal and barcode scanner). See also the{' '}
+        If we make significant changes, we update this page and the date below. Last updated: 2 December 2026 (cover photos, connecting
+        Claude and ChatGPT, and the correct data centre: Stockholm). See also the{' '}
         <a className="font-semibold text-accent underline" href="#/terms">
           terms of use
         </a>

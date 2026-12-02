@@ -96,6 +96,8 @@ export interface ActivityData {
   /** Styrkenivået etter økta. */
   tier: { index: number; score: number } | null;
   notes?: string;
+  /** Forsidebilde i Storage («<bruker-id>/<økt-id>.jpg»). Mangler = uten bilde. Cover photo path. */
+  photo?: string;
 }
 
 export interface Activity {

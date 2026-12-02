@@ -65,6 +65,20 @@ const shot = async (name) => {
   await page.waitForTimeout(350);
   await page.screenshot({ path: `tests/screens/${String(++n).padStart(2, '0')}-${name}.png` });
 };
+
+/** Markeringen i en fanerad: x-posisjonen nå og når den har stoppet. The sliding tab highlight's position. */
+const thumbX = (scope) => scope.locator('[data-segment-thumb]').evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+async function expectSlide(scope, click, name) {
+  const before = await thumbX(scope);
+  await click();
+  await page.waitForTimeout(90);
+  const mid = await thumbX(scope);
+  await page.screenshot({ path: `tests/screens/${String(++n).padStart(2, '0')}-${name}-glir.png` });
+  await page.waitForTimeout(450);
+  const after = await thumbX(scope);
+  assert.ok(after > before + 20, `${name}: markeringen flyttet seg (${before} → ${after})`);
+  assert.ok(mid > before && mid < after, `${name}: markeringen gled (${before} → ${mid} → ${after})`);
+}
 const btn = (name, opts = {}) => page.getByRole('button', { name, ...opts });
 const dialog = () => page.getByRole('dialog');
 
@@ -608,12 +622,13 @@ try {
     await page.getByRole('radio', { name: /^Start fra null/ }).click();
     await shot('sosial-oppsett');
     await btn('Lag sosial profil').click();
-    await page.getByText('@ola.lofter').waitFor();
+    await page.getByRole('link', { name: 'Din profil' }).waitFor();
     assert.equal((await fakeStore()).profiles.find((p) => p.handle === 'ola.lofter')?.visibility, 3, 'profilen er lagret som åpen');
     await nav().getByRole('link', { name: 'Sosialt' }).waitFor();
     assert.equal(await nav().getByRole('link', { name: 'Historikk' }).count(), 0, 'Historikk er ikke i bunnmenyen');
     // Styrkenivået regnes ut på telefonen og publiseres i den sosiale profilen (aldri kroppsvekten)
-    await page.getByLabel(/^Nivå: /).waitFor({ timeout: 8000 });
+    const olaTier = async () => (await fakeStore()).profiles.find((p) => p.handle === 'ola.lofter')?.tier_index;
+    for (let i = 0; i < 32 && (await olaTier()) == null; i++) await page.waitForTimeout(250);
     const published = (await fakeStore()).profiles.find((p) => p.handle === 'ola.lofter');
     assert.ok(published.tier_index !== null && published.score > 0 && published.lift_scores['ex-kneboy'] > 0, 'nivå og knebøy publisert');
     assert.deepEqual(
@@ -788,6 +803,26 @@ try {
       await page.getByText('Økt fullført').waitFor();
       const shareSwitch = page.getByRole('switch', { name: 'Del i feeden' });
       assert.ok(await shareSwitch.isChecked(), 'økta deles som standard');
+      // Forsidebilde: velg et bilde (tegnet i nettleseren her). Vises på oppsummeringen og i feeden
+      const photo = await page.evaluate(async () => {
+        const c = document.createElement('canvas');
+        c.width = 2400;
+        c.height = 1800;
+        const g = c.getContext('2d');
+        const grd = g.createLinearGradient(0, 0, 2400, 1800);
+        grd.addColorStop(0, '#4a5058');
+        grd.addColorStop(1, '#16181c');
+        g.fillStyle = grd;
+        g.fillRect(0, 0, 2400, 1800);
+        g.fillStyle = '#a7afb8';
+        g.fillRect(400, 860, 1600, 70);
+        g.fillRect(300, 640, 120, 510);
+        g.fillRect(1980, 640, 120, 510);
+        const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9));
+        return [...new Uint8Array(await blob.arrayBuffer())];
+      });
+      await page.getByTestId('cover-input').setInputFiles({ name: 'okt.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(photo) });
+      await btn(/^Forsidebilde/).waitFor();
       await shot('oppsummering-deling');
       await btn('Ferdig').click();
       const mine = async () => (await fakeStore()).activities.filter((a) => a.user_id === me);
@@ -796,10 +831,15 @@ try {
       assert.ok(act, 'økta er publisert');
       assert.equal(act.data.exercises[0].exercise_id, 'ex-kneboy', 'hele økta er med');
       assert.equal(act.data.exercises[0].sets[0].weight, 110, 'settene er med');
+      for (let i = 0; i < 40 && !(await mine())[0].data.photo; i++) await page.waitForTimeout(250);
+      const photoPath = (await mine())[0].data.photo;
+      assert.match(photoPath ?? '', /\.jpg$/, 'forsidebildet er lastet opp');
+      assert.ok((await fakeStore()).photos[photoPath], 'bildet ligger i lagringen');
       // Feeden viser din og Zaras økt; Zaras viser alle sets med oppvarming (W) og rekord
       await nav().getByRole('link', { name: 'Sosialt' }).click();
       await page.getByRole('tab', { name: 'Feed' }).click();
       await page.locator(`[data-activity="${act.id}"]`).waitFor();
+      await page.locator(`[data-activity="${act.id}"] img[data-cover]`).waitFor();
       const z = page.locator('[data-activity="z1"]');
       await z.getByText('Zara push').waitFor();
       // Kort visning: én linje per øvelse; alle sett (med oppvarming W) bak «Se alle settene»
@@ -816,9 +856,28 @@ try {
         'nyeste øverst',
       );
       await shot('feed');
-      await z.getByRole('button', { name: 'Se alle settene' }).click();
-      await z.getByText('W', { exact: true }).waitFor();
-      await z.getByRole('button', { name: 'Vis kort' }).click();
+      // Bildekarusell (som Hevy): sveip til venstre for øvelsene. Photo carousel: swipe left for the exercises.
+      const mineCard = page.locator(`[data-activity="${act.id}"]`);
+      const strip = mineCard.locator('[data-carousel] > div').first();
+      await strip.evaluate((el) => el.scrollTo({ left: el.clientWidth, behavior: 'instant' }));
+      await mineCard.locator('[data-carousel-exercises]').getByText('Knebøy').waitFor();
+      await page.waitForTimeout(200);
+      await mineCard.screenshot({ path: `tests/screens/${String(++n).padStart(2, '0')}-feed-karusell.png` });
+      // Trykk på øvelsene åpner økta (din egen: i historikken). Tapping opens the workout (yours: in history).
+      await mineCard.locator('[data-carousel-exercises]').click();
+      await page.waitForURL(new RegExp(`/history/${act.id}`));
+      await page.goBack();
+      await z.waitFor();
+      // Andres økt åpnes på øktsiden med alle sett (oppvarming W). Others' workouts open on the workout page.
+      await z.getByRole('button', { name: /^Se hele økta/ }).click();
+      const workoutPage = page.locator('[data-activity-page="z1"]');
+      await workoutPage.getByText('W', { exact: true }).first().waitFor();
+      await shot('okt-fra-feeden');
+      // Direkte adresse (f.eks. etter omlasting) henter økta selv. A direct open fetches the workout itself.
+      await page.reload();
+      await workoutPage.getByText('W', { exact: true }).first().waitFor();
+      await page.goBack();
+      await z.waitFor();
       // Kudos: «Reager» åpner valgene; trykk 🔥, så igjen for å fjerne
       await z.getByRole('button', { name: 'Reager' }).click();
       await z.getByRole('button', { name: '🔥 0' }).click();
@@ -1014,7 +1073,8 @@ try {
       // Følg rett fra forslagene
       await sugg.locator('[data-person="aapen_1"]').getByRole('button', { name: 'Følg' }).click();
       await sugg.locator('[data-person="aapen_1"]').getByRole('button', { name: 'Følger' }).waitFor();
-      // Antall følgere på profilkortet (Per følger deg; du følger Per og Åpen 1, Liv venter)
+      // Antall følgere på egen profil (bildet øverst på Sosialt). Per følger deg; du følger Per og Åpen 1, Liv venter
+      await page.getByRole('link', { name: 'Din profil' }).click();
       await page.locator('[data-follow-counts]').filter({ hasText: '1 Følgere' }).filter({ hasText: '2 Følger' }).waitFor();
       // Trykk på tallene åpner Folk
       await page.locator('[data-follow-counts]').first().click();
@@ -1291,6 +1351,7 @@ try {
       ];
       await putFake(st2);
       await page.reload();
+      await page.getByRole('link', { name: 'Din profil' }).click();
       const mineBadges = page.getByRole('list', { name: 'Merker' });
       await mineBadges.getByText('Vant «Uka»').waitFor();
       await mineBadges.getByText('#1 Fremgang · Rookie · okt 2026').waitFor();
@@ -1300,7 +1361,7 @@ try {
     }
     await nav().getByRole('link', { name: 'Fremgang' }).click();
     const tabs = page.getByRole('navigation', { name: 'Fremgang og historikk' });
-    await tabs.getByRole('link', { name: 'Historikk' }).click();
+    await expectSlide(tabs, () => tabs.getByRole('link', { name: 'Historikk' }).click(), 'fremgang-historikk');
     await btn(/1 øvelse/)
       .first()
       .waitFor();
@@ -1341,14 +1402,14 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.3' }).count(), 0, 'ingen nyheter på ny telefon');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.4' }).count(), 0, 'ingen nyheter på ny telefon');
   // Oppdatert fra 1.3.0: nyhetene for de siste versjonene (opptil 3) vises, gruppert per versjon, med den nyeste som overskrift
   await page.evaluate(() => localStorage.setItem('repgrade-seen-version', '1.3.0'));
   await page.reload();
-  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.3' }).waitFor();
+  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.4' }).waitFor();
+  await page.getByText('Versjon 2.3.0').waitFor();
   await page.getByText('Versjon 2.2.0').waitFor();
-  await page.getByText('Versjon 2.1.1').waitFor();
-  assert.equal(await page.getByText('Versjon 2.1.0').count(), 0, 'høyst tre versjoner vises');
+  assert.equal(await page.getByText('Versjon 2.1.1').count(), 0, 'høyst tre versjoner vises');
   await page
     .getByRole('dialog')
     .getByText(/Ballsport/)
@@ -1359,7 +1420,7 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.3' }).count(), 0, 'nyhetene vises bare én gang');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.4' }).count(), 0, 'nyhetene vises bare én gang');
 
   // 7. Fremgang og øvelse
   await page.getByRole('navigation').getByRole('link', { name: 'Fremgang' }).click();
@@ -1369,7 +1430,7 @@ try {
   await shot('fremgang');
   await btn('30 d').click();
   // Hovedløft og alle øvelser er egne faner
-  await page.getByRole('tab', { name: 'Hovedløft' }).click();
+  await expectSlide(page.locator('[data-progress-tabs]'), () => page.getByRole('tab', { name: 'Hovedløft' }).click(), 'faner');
   await page.getByText('Løftene som teller i styrkenivået ditt').waitFor();
   await btn(/Knebøy/).waitFor();
   assert.equal(await btn(/Lateral raise|Sidehev/).count(), 0, 'bare hovedløft under Hovedløft');
@@ -1758,13 +1819,14 @@ try {
   await dialog().getByRole('radio', { name: 'Frokost' }).click();
   await shot('kalorier-egendefinert');
   await dialog().getByRole('button', { name: 'Legg til', exact: true }).click();
-  // Måltidene er lukket til du trykker. Meals stay closed until tapped.
+  // Måltidet du la til i, åpnes av seg selv; trykk lukker det. The meal you added to opens; tapping closes it.
   await page.getByRole('region', { name: 'Frokost' }).getByText('1 matvare').waitFor();
-  assert.equal(
-    await page.getByRole('region', { name: 'Frokost' }).getByText('Havregrøt').count(),
-    0,
-    'maten vises først når måltidet åpnes',
-  );
+  await page.getByRole('region', { name: 'Frokost' }).getByText('Havregrøt').waitFor();
+  await page
+    .getByRole('region', { name: 'Frokost' })
+    .getByRole('button', { name: /^Frokost/ })
+    .click();
+  assert.equal(await page.getByRole('region', { name: 'Frokost' }).getByText('Havregrøt').count(), 0, 'lukket måltid skjuler maten');
   // Mine egne mål i stedet. Own goals instead.
   await btn('Mål for kalorier').click();
   await dialog().getByRole('radio', { name: 'Mine egne mål' }).click();
@@ -1780,23 +1842,24 @@ try {
   assert.equal(await dialog().getByLabel('kcal').inputValue(), '350', 'tidligere mat fyller inn skjemaet');
   await dialog().getByRole('radio', { name: 'Middag' }).click();
   await dialog().getByRole('button', { name: 'Legg til', exact: true }).click();
-  await page.getByRole('region', { name: 'Middag' }).getByText('1 matvare').waitFor();
+  await page.getByRole('region', { name: 'Middag' }).getByText('Havregrøt').waitFor();
   await page
     .getByRole('region', { name: 'Frokost' })
     .getByRole('button', { name: /^Frokost/ })
     .click();
   await page.getByRole('region', { name: 'Frokost' }).getByText('Havregrøt').waitFor();
+  // «Legg til i frokost» velger måltidet på forhånd. "Add to breakfast" picks the meal up front.
+  await page.getByRole('region', { name: 'Frokost' }).getByRole('button', { name: 'Legg til i frokost' }).click();
+  await dialog().getByRole('button', { name: 'Egendefinert' }).click();
+  assert.equal(await dialog().getByRole('radio', { name: 'Frokost' }).getAttribute('aria-checked'), 'true', 'frokost er valgt');
+  await dialog().getByRole('button', { name: 'Lukk' }).last().click();
   await page.locator('[data-food-summary]').getByText(/^700/).waitFor();
   await page
     .locator('[data-food-summary]')
     .getByText(/1\s?800 igjen/)
     .waitFor();
   await shot('kaloridagbok');
-  // Slett og angre
-  await page
-    .getByRole('region', { name: 'Middag' })
-    .getByRole('button', { name: /^Middag/ })
-    .click();
+  // Slett og angre (Middag er åpen fordi du nettopp la til i den)
   await page
     .getByRole('region', { name: 'Middag' })
     .getByRole('button', { name: /Havregrøt/ })
@@ -2253,7 +2316,7 @@ try {
   await ep.getByRole('radio', { name: /^2\. Leaderboards/ }).click();
   await ep.getByRole('radio', { name: /^Start from scratch/ }).click();
   await ebtn('Create social profile').click();
-  await ep.getByText('@sam_lifts').waitFor();
+  await ep.getByRole('link', { name: 'Your profile' }).waitFor();
   const enNav = ep.getByRole('navigation', { name: 'Main menu' });
   await enNav.getByRole('link', { name: 'Social' }).waitFor();
   assert.equal(await enNav.getByRole('link', { name: 'History' }).count(), 0, 'History moved into Progress');

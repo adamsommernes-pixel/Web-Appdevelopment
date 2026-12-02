@@ -12,3 +12,6 @@ scripts/ad/**/*.html
 
 # Generert av scripts/make-foods.mjs
 src/data/matvaretabellen.json
+
+# Generert av scripts/make-mcp-exercises.ts (testen sammenligner tegn for tegn)
+supabase/functions/mcp/exercises.ts

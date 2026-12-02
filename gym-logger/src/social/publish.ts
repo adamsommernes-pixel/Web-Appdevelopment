@@ -9,8 +9,11 @@ import { buildActivity, type BuildContext } from './activity';
 // signatur, så bare endringer sendes. Feiler det (f.eks. uten nett), prøves det igjen neste gang.
 
 const SENT_KEY = 'social-published';
-/** Per økt: signaturen som ble sendt, og nivået økta ble publisert med første gang. */
-type Sent = Record<string, { sig: string; tier: BuildContext['tier'] }>;
+/**
+ * Per økt: signaturen som ble sendt, nivået økta ble publisert med første gang, og forsidebildet som er lastet
+ * opp (tidspunktet bildet ble satt, og stien), så det bare lastes opp på nytt når det er byttet.
+ */
+type Sent = Record<string, { sig: string; tier: BuildContext['tier']; photo?: string; photoPath?: string }>;
 
 async function sentMap(): Promise<Sent> {
   const raw = ((await db.kv.get(SENT_KEY))?.value as Record<string, unknown> | undefined) ?? {};
@@ -30,12 +33,13 @@ export async function signatures(since: string): Promise<Map<string, string>> {
     .where('workout_id')
     .anyOf(ws.map((w) => w.id))
     .toArray();
+  const photos = await db.photos.bulkGet(ws.map((w) => w.id));
   const out = new Map<string, string>();
-  for (const w of ws) {
+  ws.forEach((w, i) => {
     const own = sets.filter((s) => s.workout_id === w.id && !s.deleted && s.completed_at);
     const last = own.reduce((m, s) => (s.updated_at > m ? s.updated_at : m), '');
-    out.set(w.id, `${w.deleted}|${w.updated_at}|${own.length}|${last}`);
-  }
+    out.set(w.id, `${w.deleted}|${w.updated_at}|${own.length}|${last}|${photos[i]?.updated_at ?? ''}`);
+  });
   return out;
 }
 
@@ -62,6 +66,7 @@ export function syncActivities(backend: SocialBackend, ctx: BuildContext, since:
         if (hide) {
           if (sent[id] !== undefined) {
             await backend.unpublish(id);
+            if (sent[id].photo) await backend.deletePhoto(id).catch(() => {});
             delete sent[id];
             removed++;
           }
@@ -79,8 +84,30 @@ export function syncActivities(backend: SocialBackend, ctx: BuildContext, since:
           }
           continue;
         }
+        // Forsidebildet: last opp når det er nytt eller byttet. Feiler det (f.eks. før 024 er kjørt i Supabase),
+        // deles økta uten bilde, og bildet prøves igjen ved neste synk.
+        const photo = await db.photos.get(id);
+        let uploaded: { photo: string; photoPath: string } | null = null;
+        let retry = false;
+        if (photo) {
+          const prev = sent[id];
+          if (prev?.photo === photo.updated_at && prev.photoPath) uploaded = { photo: prev.photo, photoPath: prev.photoPath };
+          else {
+            try {
+              uploaded = {
+                photo: photo.updated_at,
+                photoPath: await backend.uploadPhoto(id, new Blob([photo.data], { type: photo.type })),
+              };
+            } catch {
+              retry = true;
+            }
+          }
+          if (uploaded) activity.data.photo = uploaded.photoPath;
+        } else if (sent[id]?.photo) {
+          await backend.deletePhoto(id).catch(() => {});
+        }
         await backend.publish(activity);
-        sent[id] = { sig, tier };
+        sent[id] = { sig: retry ? `${sig}|retry` : sig, tier, ...(uploaded ?? {}) };
         published++;
         // Lagre fortløpende, så det som er sendt ikke sendes igjen om noe senere feiler.
         await db.kv.put({ key: SENT_KEY, value: { ...sent } });
@@ -89,6 +116,7 @@ export function syncActivities(backend: SocialBackend, ctx: BuildContext, since:
       for (const id of Object.keys(sent)) {
         if (sigs.has(id)) continue;
         await backend.unpublish(id);
+        if (sent[id].photo) await backend.deletePhoto(id).catch(() => {});
         delete sent[id];
         removed++;
       }

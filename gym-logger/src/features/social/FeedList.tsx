@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import { Button, EmptyState } from '../../components/ui';
 import { useFeed } from '../../social/feed';
 import { useGraph } from '../../social/graph';
@@ -11,8 +11,14 @@ import { t } from '../../i18n';
 const EVERY = 4;
 
 /** Feed: dine og andres økter. Med `userId`: bare den personens økter (på profilsiden). */
-export function FeedList({ userId, onFindPeople }: { userId?: string; onFindPeople?: () => void }) {
+export function FeedList({ userId, onFindPeople, reload = 0 }: { userId?: string; onFindPeople?: () => void; reload?: number }) {
   const { items, status, error, more, refresh, loadMore, react, remove } = useFeed({ userId });
+  // `reload` økes når Feed-fanen trykkes igjen: hent nytt. Bumped when the Feed tab is tapped again.
+  const refreshRef = useRef(refresh);
+  refreshRef.current = refresh;
+  useEffect(() => {
+    if (reload) void refreshRef.current();
+  }, [reload]);
   const { me } = useGraph();
   const sugg = useSuggestions(!userId);
   // Forslag bare i hovedfeeden (ikke på en persons profil): et kort etter hver 4. økt, nye folk hver gang.
@@ -71,11 +77,6 @@ export function FeedList({ userId, onFindPeople }: { userId?: string; onFindPeop
   }
   return (
     <div className="flex flex-col gap-3">
-      {!userId && (
-        <button type="button" className="ml-auto text-sm font-medium text-muted" onClick={() => void refresh()}>
-          {t('Oppdater', 'Refresh')}
-        </button>
-      )}
       {items.map((item, i) => {
         const chunk = (i + 1) % EVERY === 0 ? suggestionChunk(suggestions, (i + 1) / EVERY - 1) : null;
         return (

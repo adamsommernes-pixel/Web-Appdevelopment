@@ -400,3 +400,49 @@ export function Stat({ label, value }: { label: string; value: string }) {
 // Fylte felt uten kantlinje (som iOS); aksentring ved fokus. Filled fields, accent ring on focus.
 export const inputClass =
   'min-h-12 w-full rounded-xl bg-raised px-3.5 text-[17px] outline-none placeholder:text-faint focus:ring-2 focus:ring-accent/60';
+
+/** Siste plass per glider (`memory`), så den kan gli videre når siden byttes. Last index per thumb, across pages. */
+const thumbMemory = new Map<string, number>();
+
+/**
+ * Den grå markeringen i en fanerad som glir over til fanen du trykker på. Legges først i en `relative`
+ * beholder med like brede kolonner og `p-1`; knappene får `relative z-10` og ingen egen bakgrunn.
+ * `memory` husker plassen mellom sider (f.eks. Fremgang ↔ Historikk), så den glir fra forrige fane.
+ * The highlight in a segmented control that slides to the tapped tab.
+ */
+export function SegmentThumb({
+  index,
+  count,
+  gap = 0,
+  memory,
+  className = 'bg-segment shadow-sm',
+}: {
+  index: number;
+  count: number;
+  /** Avstand mellom kolonnene i rem (som gap-1 = 0.25). Column gap in rem. */
+  gap?: number;
+  memory?: string;
+  className?: string;
+}) {
+  const remembered = memory ? thumbMemory.get(memory) : undefined;
+  const [shown, setShown] = useState(remembered ?? index);
+  useEffect(() => {
+    if (memory) thumbMemory.set(memory, index);
+    if (shown === index) return;
+    // Én ramme med forrige plass først, så glir den. Paint the previous spot once, then slide.
+    const id = requestAnimationFrame(() => setShown(index));
+    return () => cancelAnimationFrame(id);
+  }, [index, memory, shown]);
+  if (index < 0) return null;
+  return (
+    <span
+      aria-hidden="true"
+      data-segment-thumb
+      className={`pointer-events-none absolute top-1 bottom-1 left-1 rounded-lg transition-transform duration-300 ease-[cubic-bezier(0.2,0.9,0.3,1)] ${className}`}
+      style={{
+        width: `calc((100% - 0.5rem - ${(count - 1) * gap}rem) / ${count})`,
+        transform: `translateX(calc(${shown} * (100% + ${gap}rem)))`,
+      }}
+    />
+  );
+}
