@@ -45,11 +45,25 @@ const INTEGER_COLUMNS: Partial<Record<SyncedTable, string[]>> = {
   profiles: ['weekly_target', 'birth_year', 'social'],
 };
 
-/** Runder heltallskolonnene, så én rad med desimal ikke stopper hele synken. */
+/** Største og minste verdi en heltallskolonne (integer) i Postgres tar. Int range in Postgres. */
+const INT_MAX = 2147483647;
+const INT_MIN = -2147483648;
+
+/**
+ * Et heltall som databasen godtar: rundet, og holdt innenfor integer. Et altfor stort tall (f.eks. fra en
+ * import) ble ellers avvist og stoppet synken av alle settene. Ugyldige tall blir 0.
+ * A whole number the database accepts: rounded and kept within integer range; invalid numbers become 0.
+ */
+export function toInt(v: number): number {
+  if (Number.isNaN(v)) return 0;
+  return Math.max(INT_MIN, Math.min(INT_MAX, Math.round(v)));
+}
+
+/** Runder heltallskolonnene og holder dem innenfor integer, så én rad ikke stopper hele synken. */
 export function fitIntegers<T extends Record<string, unknown>>(table: SyncedTable, row: T): T {
   const cols = INTEGER_COLUMNS[table];
   if (!cols) return row;
   const copy: Record<string, unknown> = { ...row };
-  for (const c of cols) if (typeof copy[c] === 'number') copy[c] = Math.round(copy[c] as number);
+  for (const c of cols) if (typeof copy[c] === 'number') copy[c] = toInt(copy[c] as number);
   return copy as T;
 }

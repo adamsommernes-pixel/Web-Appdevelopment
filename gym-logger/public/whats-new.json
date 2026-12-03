@@ -1,17 +1,27 @@
 {
-  "version": "2.4.1",
+  "version": "2.4.2",
   "headline": {
-    "nb": "RepGrade 2.4.1",
-    "en": "RepGrade 2.4.1"
+    "nb": "RepGrade 2.4.2",
+    "en": "RepGrade 2.4.2"
   },
   "items": [
     {
-      "icon": "camera",
-      "nb": "Tydeligere «Legg til bilde» når du avslutter en økt",
-      "en": "A clearer \"Add photo\" button when you finish a workout"
+      "icon": "check",
+      "nb": "Fikset: ett ugyldig tall (f.eks. fra en import) kunne stoppe synken av alle settene dine. Nå synkes resten, og settene som ventet, sendes av seg selv",
+      "en": "Fixed: one invalid number (for example from an import) could stop all your sets from syncing. The rest now sync, and sets that were waiting are sent by themselves"
     }
   ],
   "history": [
+    {
+      "version": "2.4.1",
+      "items": [
+        {
+          "icon": "camera",
+          "nb": "Tydeligere «Legg til bilde» når du avslutter en økt",
+          "en": "A clearer \"Add photo\" button when you finish a workout"
+        }
+      ]
+    },
     {
       "version": "2.4.0",
       "items": [

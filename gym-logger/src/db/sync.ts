@@ -87,6 +87,8 @@ export async function pushWith(client: Upserter, userId: string): Promise<number
     .filter((e) => !e.custom)
     .modify({ dirty: 0 });
   let repaired = 0;
+  // Rader databasen avviste (hoppet over). Rapporteres én gang etter synken. Rows the database rejected.
+  const rejected: string[] = [];
   for (let pass = 0; pass < 3; pass++) {
     let fixed = 0;
     for (const t of SYNCED_TABLES) {
@@ -104,8 +106,10 @@ export async function pushWith(client: Upserter, userId: string): Promise<number
         const { error } = await client.from(t).upsert(payload, { onConflict: CONFLICT_KEY });
         if (error && skippable(t, error)) break;
         if (error) {
-          if (!isForeignId(error) || t === 'profiles') throw new Error(`${t}: ${error.message}`);
-          // Finn radene som tilhører andre, én og én, og gi dem egne id-er.
+          if (t === 'profiles' || !(isForeignId(error) || isBadRow(error))) throw new Error(`${t}: ${error.message}`);
+          // Send én og én: rader som tilhører andre får egne id-er, og en rad databasen avviser (f.eks. et
+          // altfor stort tall) hoppes over, så resten kommer fram. Den blir liggende som ikke synket.
+          // One by one: foreign ids are rekeyed, and a row the database rejects is skipped so the rest arrive.
           sent = [];
           for (const r of chunk) {
             const p = payloadOf(r);
@@ -116,6 +120,7 @@ export async function pushWith(client: Upserter, userId: string): Promise<number
             const res = await client.from(t).upsert([p], { onConflict: CONFLICT_KEY });
             if (!res.error) sent.push(r);
             else if (isForeignId(res.error) && (await rekey(t, r.id, ownId(r.id, userId)))) fixed++;
+            else if (isBadRow(res.error)) rejected.push(`${t}: ${res.error.message}`);
             else throw new Error(`${t}: ${res.error.message}`);
           }
         }
@@ -132,8 +137,20 @@ export async function pushWith(client: Upserter, userId: string): Promise<number
     // Reparerte rader (og det som peker på dem) er endret: send en gang til.
     if (!fixed) break;
   }
+  if (rejected.length) {
+    reportError(new Error(`${rejected.length} rad(er) avvist: ${rejected[0]}`), 'sync');
+  }
   return repaired;
 }
+
+/**
+ * Databasen avviser selve raden (ugyldig verdi, f.eks. et tall utenfor integer, eller en regel i en sjekk),
+ * ikke forbindelsen. Postgres-koder 22xxx (dataunntak) og 23502/23514 (påkrevd felt, sjekk).
+ * The database rejected the row itself (bad value or failed check), not the connection.
+ */
+export const isBadRow = (e: { message: string; code?: string }) =>
+  (!!e.code && (e.code.startsWith('22') || e.code === '23502' || e.code === '23514')) ||
+  /out of range|invalid input syntax|violates check constraint|violates not-null constraint/i.test(e.message);
 
 const push = (userId: string) => pushWith(supabase as unknown as Upserter, userId);
 

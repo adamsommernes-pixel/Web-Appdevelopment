@@ -224,7 +224,8 @@ function buildBackup(source: ImportSource, rows: FlatSet[]): Backup {
           exercise_id: ex.id,
           position: i,
           weight: Math.round(r.weightKg * 100) / 100,
-          reps: Math.round(reps),
+          // Et feillest tall (f.eks. en kolonne forskjøvet av komma i et notat) skal ikke gi absurde reps. A misread value can't give absurd reps.
+          reps: Number.isFinite(reps) ? Math.min(Math.max(Math.round(reps), 0), MAX_REPS_IMPORT) : 0,
           distance_km: ex.kind === 'cardio' && r.km ? r.km : null,
           set_type: r.type,
           completed_at: r.end ?? r.start,
@@ -270,6 +271,9 @@ function durationSec(s: string): number {
   for (const [, v, u] of s.matchAll(/(\d+)\s*([hms])/g)) sec += +v * (u === 'h' ? 3600 : u === 'm' ? 60 : 1);
   return sec;
 }
+
+/** Høyeste reps (eller sekunder/minutter) en importert rad kan få: et døgn i sekunder. Highest imported reps. */
+const MAX_REPS_IMPORT = 86400;
 
 const LB = 0.45359237;
 const MI = 1.609344;
