@@ -47,7 +47,10 @@ const sets: SetRow[] = [
   set({ workout_id: 'w3', exercise_id: 'ex-kneboy', weight: 140, reps: 5, completed_at: '2026-11-10T17:10:00.000Z' }),
 ];
 
-function fakeDb(): Db {
+/** Endringene den falske databasen har fått. Writes the fake database received. */
+type Written = { table: string; rows: Record<string, unknown>[] }[];
+
+function fakeDb(opts: { canWrite?: boolean; written?: Written } = {}): Db {
   const inRange = (iso: string, from?: string, to?: string) => (!from || iso >= from) && (!to || iso <= to);
   return {
     profile: async () => ({
@@ -98,13 +101,24 @@ function fakeDb(): Db {
       { id: 'r3', name: 'Arms', notes: '', folder: null, position: null },
     ],
     routineExercises: async () => [
-      { routine_id: 'r1', exercise_id: 'ex-benkpress', position: 0, target_sets: 3, target_reps: 5, rest_seconds: 180, notes: '8–12 reps' },
-      { routine_id: 'r1', exercise_id: 'own-dips', position: 1, target_sets: 3, target_reps: 10, rest_seconds: 90 },
+      {
+        id: 're1',
+        routine_id: 'r1',
+        exercise_id: 'ex-benkpress',
+        position: 0,
+        target_sets: 3,
+        target_reps: 5,
+        rest_seconds: 180,
+        notes: '8–12 reps',
+      },
+      { id: 're2', routine_id: 'r1', exercise_id: 'own-dips', position: 1, target_sets: 3, target_reps: 10, rest_seconds: 90 },
     ],
     bodyweights: async () => [
       { date: '2026-11-01T08:00:00.000Z', weight_kg: 81.2 },
       { date: '2026-11-08T08:00:00.000Z', weight_kg: 80.4 },
     ],
+    canWrite: async () => !!opts.canWrite,
+    write: async (table, rows) => void opts.written?.push({ table, rows }),
   };
 }
 
@@ -178,11 +192,13 @@ describe('MCP-koblingen: protokoll og innlogging', () => {
     expect(batch).toEqual([{ jsonrpc: '2.0', id: 1, result: {} }]);
   });
 
-  it('tools/list: alle verktøyene bare leser, og interne felt sendes ikke', async () => {
+  it('tools/list: lesing er merket, bare tre verktøy kan endre, ingen sletter, og interne felt sendes ikke', async () => {
     const { result } = await (await post({ jsonrpc: '2.0', id: 1, method: 'tools/list' })).json();
     expect(result.tools).toHaveLength(TOOLS.length);
+    const writers = result.tools.filter((t: { annotations: { readOnlyHint: boolean } }) => !t.annotations.readOnlyHint);
+    expect(writers.map((t: { name: string }) => t.name).sort()).toEqual(['create_routine', 'log_workout', 'update_routine']);
+    expect(result.tools.some((t: { name: string }) => /delete|remove/.test(t.name))).toBe(false);
     for (const tool of result.tools) {
-      expect(tool.annotations.readOnlyHint).toBe(true);
       expect(tool.inputSchema.type).toBe('object');
       expect(tool).not.toHaveProperty('run');
     }
@@ -297,5 +313,127 @@ describe('MCP-koblingen: verktøyene', () => {
     ]);
     const found = (await call('search_exercises', { query: 'dips' })).structuredContent.exercises as { name: string; own: boolean }[];
     expect(found.find((e) => e.name === 'Weighted dips')).toMatchObject({ own: true });
+  });
+});
+
+describe('MCP-koblingen: endringer', () => {
+  let ids = 0;
+  const writing = (canWrite: boolean) => {
+    const written: Written = [];
+    const c: Ctx = {
+      ...ctx,
+      newId: () => `new-${++ids}`,
+      authenticate: async (tk) => (tk === 'good' ? fakeDb({ canWrite, written }) : null),
+    };
+    const run = async (name: string, args: Record<string, unknown>) => {
+      const res = await handle(
+        new Request(URL_, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', authorization: 'Bearer good' },
+          body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }),
+        }),
+        c,
+      );
+      return (await res.json()).result as { isError?: boolean; structuredContent: Record<string, never>; content: { text: string }[] };
+    };
+    return { written, run };
+  };
+  const routine = {
+    name: 'Push B',
+    folder: 'PPL',
+    exercises: [
+      { exercise: 'benkpress', sets: 4, reps: 6 },
+      { exercise: 'Weighted dips', sets: 3, reps: 10, rest_seconds: 90 },
+    ],
+  };
+
+  it('er av til brukeren slår det på i appen, og skriver da ingenting', async () => {
+    const { written, run } = writing(false);
+    for (const [name, args] of [
+      ['create_routine', routine],
+      ['update_routine', { id: 'r1', name: 'X' }],
+      ['log_workout', { name: 'Push', date: '2026-11-11', exercises: [{ exercise: 'squat', sets: [{ weight_kg: 100, reps: 5 }] }] }],
+    ] as const) {
+      const r = await run(name, args as Record<string, unknown>);
+      expect(r.isError).toBe(true);
+      expect(r.content[0].text).toMatch(/Profile → Settings → Claude and ChatGPT/);
+    }
+    expect(written).toEqual([]);
+  });
+
+  it('create_routine: lager rutinen bakerst, i mappen, med øvelsene funnet på navn', async () => {
+    const { written, run } = writing(true);
+    const r = await run('create_routine', routine);
+    expect(r.isError).toBeUndefined();
+    const [routines, items] = written;
+    expect(routines.table).toBe('routines');
+    expect(routines.rows[0]).toMatchObject({ name: 'Push B', folder: 'PPL', position: 3, deleted: 0, source: null });
+    expect(items.table).toBe('routine_exercises');
+    expect(items.rows.map((x) => [x.exercise_id, x.target_sets, x.target_reps, x.rest_seconds, x.position])).toEqual([
+      ['ex-benkpress', 4, 6, 120, 0],
+      ['own-dips', 3, 10, 90, 1],
+    ]);
+    expect(items.rows.every((x) => x.routine_id === routines.rows[0].id)).toBe(true);
+  });
+
+  it('update_routine: bytter navn, og erstatter øvelsene ved å markere de gamle som slettet (ingen sletting)', async () => {
+    const { written, run } = writing(true);
+    const r = await run('update_routine', { id: 'r1', name: 'Push heavy', exercises: [{ exercise: 'squat', sets: 5, reps: 5 }] });
+    expect(r.isError).toBeUndefined();
+    expect(written[0].rows[0]).toMatchObject({ id: 'r1', name: 'Push heavy', folder: 'PPL', notes: 'Heavy' });
+    expect(written[1].rows.map((x) => [x.id, x.deleted])).toEqual([
+      ['re1', 1],
+      ['re2', 1],
+    ]);
+    expect(written[2].rows[0]).toMatchObject({ exercise_id: 'ex-kneboy', target_sets: 5, routine_id: 'r1', deleted: 0 });
+    expect((await run('update_routine', { id: 'nope' })).isError).toBe(true);
+  });
+
+  it('log_workout: økt, øvelser og fullførte sett, midt på dagen for en dato', async () => {
+    const { written, run } = writing(true);
+    const r = await run('log_workout', {
+      name: 'Legs',
+      date: '2026-11-11',
+      duration_min: 50,
+      exercises: [
+        {
+          exercise: 'Knebøy',
+          sets: [
+            { weight_kg: 60, reps: 8, type: 'warmup' },
+            { weight_kg: 120, reps: 5 },
+          ],
+        },
+      ],
+    });
+    expect(r.isError).toBeUndefined();
+    const [w, wes, sets] = written;
+    expect(w.rows[0]).toMatchObject({ name: 'Legs', started_at: '2026-11-11T12:00:00.000Z', ended_at: '2026-11-11T12:50:00.000Z' });
+    expect(wes.rows[0]).toMatchObject({ exercise_id: 'ex-kneboy', workout_id: w.rows[0].id });
+    expect(sets.rows.map((x) => [x.weight, x.reps, x.set_type, x.completed_at])).toEqual([
+      [60, 8, 'warmup', '2026-11-11T12:50:00.000Z'],
+      [120, 5, 'normal', '2026-11-11T12:50:00.000Z'],
+    ]);
+    expect(r.structuredContent.logged).toMatchObject({ exercises: [{ exercise: 'Squat', sets: ['60kg×8 (W)', '120kg×5'] }] });
+  });
+
+  it('avviser ukjente øvelser, tall utenfor grensene og økter fram i tid, uten å skrive noe', async () => {
+    const { written, run } = writing(true);
+    const unknown = await run('create_routine', { name: 'X', exercises: [{ exercise: 'zzz frobnicate', sets: 3, reps: 5 }] });
+    expect(unknown.isError).toBe(true);
+    expect(unknown.content[0].text).toMatch(/No exercise called/);
+    expect((await run('create_routine', { name: 'X', exercises: [{ exercise: 'squat', sets: 99, reps: 5 }] })).isError).toBe(true);
+    expect(
+      (
+        await run('log_workout', {
+          name: 'X',
+          date: '2026-11-11',
+          exercises: [{ exercise: 'squat', sets: [{ weight_kg: 5000, reps: 5 }] }],
+        })
+      ).isError,
+    ).toBe(true);
+    expect(
+      (await run('log_workout', { name: 'X', date: '2027-01-01', exercises: [{ exercise: 'squat', sets: [{ reps: 5 }] }] })).isError,
+    ).toBe(true);
+    expect(written).toEqual([]);
   });
 });

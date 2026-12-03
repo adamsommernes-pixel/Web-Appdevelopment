@@ -198,3 +198,10 @@ export interface Badge {
 
 /** Feil med en melding som kan vises direkte. */
 export class SocialError extends Error {}
+
+/** Utestengt fra Sosialt (027_social_bans.sql). until = null: permanent. Banned from Social; null until = permanent. */
+export interface SocialBan {
+  reason: string;
+  until: string | null;
+  created_at: string;
+}

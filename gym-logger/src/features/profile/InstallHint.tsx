@@ -26,15 +26,8 @@ export function InstallHint() {
       <p className="flex-1 text-sm">
         <span className="font-semibold">{t('Installer appen', 'Install the app')}: </span>
         {ios
-          ? t(
-              'trykk på Del-knappen i Safari og velg «Legg til på Hjem-skjerm».',
-              'tap the Share button in Safari and choose “Add to Home Screen”.',
-            )
-          : t(
-              'åpne nettlesermenyen og velg «Installer app» eller «Legg til på startskjermen».',
-              'open the browser menu and choose “Install app” or “Add to Home screen”.',
-            )}{' '}
-        {t('Da åpnes den i fullskjerm og virker uten nett.', 'It then opens full screen and works offline.')}
+          ? t('Del → «Legg til på Hjem-skjerm».', 'Share → “Add to Home Screen”.')
+          : t('nettlesermenyen → «Installer app».', 'browser menu → “Install app”.')}
         {canInstall && (
           <button
             type="button"

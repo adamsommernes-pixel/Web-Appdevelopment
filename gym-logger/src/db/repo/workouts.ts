@@ -42,6 +42,7 @@ export async function lastPerformance(exerciseId: string, excludeWorkoutId?: str
 export async function startWorkout(opts: { routineId?: string; name?: string; startedAt?: string } = {}): Promise<string> {
   const existing = await getActiveWorkout();
   if (existing) return existing.id;
+  clearEditedSets();
 
   const id = uuid();
   let name = opts.name ?? defaultWorkoutName();
@@ -174,10 +175,71 @@ export async function addSet(we: WorkoutExercise): Promise<void> {
 // Endringer på sets leser først og skriver så. De kjøres i en rw-transaksjon, slik at Dexie
 // kjører dem én om gangen: en rask «fullfør» kan da ikke overskrive en vekt som akkurat ble lagret.
 
-export async function updateSet(id: string, patch: Partial<Pick<WorkoutSet, 'weight' | 'reps' | 'set_type' | 'distance_km' | 'stats'>>) {
+// Sett brukeren selv har endret i økta som pågår. Ferdigfylte sett fra en rutine teller ikke, så «Avslutt» bare
+// spør om sett du faktisk har skrevet inn. Lagres lokalt, så det overlever at appen lastes på nytt.
+// Sets the user edited in the running workout; prefilled routine sets don't count.
+const EDITED_KEY = 'repgrade-edited-sets';
+const MAX_EDITED = 300;
+
+let editedCache: string[] | null = null;
+
+function readEdited(): string[] {
+  if (editedCache) return editedCache;
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(EDITED_KEY) ?? '[]');
+    editedCache = Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    editedCache = [];
+  }
+  return editedCache;
+}
+
+function writeEdited(ids: string[]) {
+  editedCache = ids.slice(-MAX_EDITED);
+  try {
+    if (editedCache.length) localStorage.setItem(EDITED_KEY, JSON.stringify(editedCache));
+    else localStorage.removeItem(EDITED_KEY);
+  } catch {
+    // Privat modus: huskes bare til appen lastes på nytt. Private mode: remembered until reload.
+  }
+}
+
+/** Om brukeren selv har endret settet. Whether the user edited this set. */
+export function userEditedSet(id: string): boolean {
+  return readEdited().includes(id);
+}
+
+/** Glemmer endringene når økta er lagret eller forkastet. Forgets the edits when the workout ends. */
+export function clearEditedSets() {
+  writeEdited([]);
+}
+
+export async function updateSet(
+  id: string,
+  patch: Partial<Pick<WorkoutSet, 'weight' | 'reps' | 'set_type' | 'distance_km' | 'stats'>>,
+  { byUser = true }: { byUser?: boolean } = {},
+) {
+  if (byUser) {
+    const ids = readEdited();
+    if (!ids.includes(id)) writeEdited([...ids, id]);
+  }
   await db.transaction('rw', db.sets, async () => {
     const s = await db.sets.get(id);
     if (s) await db.sets.put(touched({ ...s, ...patch }));
+  });
+}
+
+/**
+ * Huker av flere sett på én gang (f.eks. «Hak av og lagre» når du glemte å huke av). Ett millisekund mellom
+ * hvert, så rekkefølgen blir den samme som i økta. Ticks off several sets at once, in order.
+ */
+export async function completeSets(ids: string[]): Promise<void> {
+  const start = Date.now();
+  await db.transaction('rw', db.sets, async () => {
+    for (const [i, id] of ids.entries()) {
+      const s = await db.sets.get(id);
+      if (s && !s.completed_at) await db.sets.put(touched({ ...s, completed_at: new Date(start + i).toISOString() }));
+    }
   });
 }
 
@@ -426,6 +488,7 @@ export async function setWorkoutNotes(id: string, notes: string) {
 export async function finishWorkout(id: string, endedAt?: string): Promise<boolean> {
   const sets = await setsForWorkout(id);
   if (!sets.some((s) => s.completed_at)) return false;
+  clearEditedSets();
   await db.transaction('rw', db.workouts, db.workout_exercises, db.sets, async () => {
     const pending = sets.filter((s) => !s.completed_at);
     await db.sets.bulkPut(pending.map((s) => touched({ ...s, deleted: 1 as const })));

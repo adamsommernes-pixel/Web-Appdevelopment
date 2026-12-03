@@ -297,7 +297,10 @@ try {
   await page.getByRole('button', { name: 'Bruk forrige: 100 × 5' }).first().waitFor();
 
   // 5a. Progresjonsforslag (målet 5 reps ble nådd sist) og skjermlås
-  await page.getByText('Du klarte målet sist').waitFor();
+  await page
+    .getByRole('button', { name: /^Bruk forslaget 102,5 kg/ })
+    .first()
+    .waitFor();
   assert.ok((await page.evaluate(() => window.__wakeLocks)) > 0, 'skjermen holdes på under økta');
 
   // 5b. Oppvarming med ett trykk: 40/60/80 % av 100 kg
@@ -878,6 +881,43 @@ try {
       await workoutPage.getByText('W', { exact: true }).first().waitFor();
       await page.goBack();
       await z.waitFor();
+      // Utestengt fra Sosialt: advarsel med grunn og tid igjen, «Forstått», så bare trening; sosiale sider er låst.
+      // Banned from Social: warning with reason and time left, then only training; social pages are locked.
+      const meId = (await fakeStore()).profiles.find((p) => p.handle === 'ola.lofter').user_id;
+      const banned = await fakeStore();
+      banned.bans = [
+        {
+          user_id: meId,
+          reason: 'Trakassering i kommentarer',
+          until: new Date(Date.now() + (7 * 24 + 1) * 3600e3).toISOString(),
+          created_at: new Date().toISOString(),
+        },
+      ];
+      await putFake(banned);
+      await page.reload();
+      const banScreen = page.locator('[data-ban-screen="warning"]');
+      await banScreen.getByText('Trakassering i kommentarer').waitFor();
+      assert.match(await banScreen.locator('[data-ban-left]').innerText(), /^7 dager/, 'viser tiden som er igjen');
+      await shot('utestengt');
+      await btn('Forstått').click();
+      await page.getByRole('heading', { name: 'Bare trening er tilgjengelig nå' }).waitFor();
+      await page.locator('[data-ban-screen]').getByRole('button', { name: 'Til treningen' }).click();
+      await page.locator('[data-ban-screen]').waitFor({ state: 'detached' });
+      await nav().getByRole('link', { name: 'Sosialt' }).click();
+      await page.locator('[data-social-locked]').waitFor();
+      assert.equal(await page.locator('[data-activity]').count(), 0, 'ingen feed mens du er utestengt');
+      await shot('sosialt-stengt');
+      // Advarselen vises bare én gang per utestenging. The warning shows once per ban.
+      await page.reload();
+      await page.locator('[data-social-locked]').waitFor();
+      assert.equal(await page.locator('[data-ban-screen]').count(), 0, 'advarselen vises ikke på nytt');
+      // Opphevet: Sosialt virker igjen. Lifted: Social works again.
+      const lifted = await fakeStore();
+      lifted.bans = [];
+      await putFake(lifted);
+      await page.reload();
+      await page.getByRole('tab', { name: 'Feed' }).click();
+      await z.getByText('Zara push').waitFor();
       // Kudos: «Reager» åpner valgene; trykk 🔥, så igjen for å fjerne
       await z.getByRole('button', { name: 'Reager' }).click();
       await z.getByRole('button', { name: '🔥 0' }).click();
@@ -915,7 +955,9 @@ try {
       await btn(/1 øvelse/)
         .first()
         .click();
-      assert.equal(await page.getByRole('switch', { name: 'Del i feeden' }).isChecked(), false, 'viser at den ikke er delt');
+      // Vent til bryteren har lest om økta er delt. Wait for the switch to load its state.
+      for (let i = 0; i < 20 && (await shareSwitch.isChecked()); i++) await page.waitForTimeout(150);
+      assert.equal(await shareSwitch.isChecked(), false, 'viser at den ikke er delt');
       await page.getByRole('switch', { name: 'Del i feeden' }).check();
       for (let i = 0; i < 40 && (await mine()).length === 0; i++) await page.waitForTimeout(250);
       assert.equal((await mine()).length, 1, 'delt igjen');
@@ -1402,17 +1444,17 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.4.2' }).count(), 0, 'ingen nyheter på ny telefon');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.5' }).count(), 0, 'ingen nyheter på ny telefon');
   // Oppdatert fra 1.3.0: nyhetene for de siste versjonene (opptil 3) vises, gruppert per versjon, med den nyeste som overskrift
   await page.evaluate(() => localStorage.setItem('repgrade-seen-version', '1.3.0'));
   await page.reload();
-  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.4.2' }).waitFor();
+  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.5' }).waitFor();
+  await page.getByText('Versjon 2.4.2').waitFor();
   await page.getByText('Versjon 2.4.1').waitFor();
-  await page.getByText('Versjon 2.4.0').waitFor();
-  assert.equal(await page.getByText('Versjon 2.3.0').count(), 0, 'høyst tre versjoner vises');
+  assert.equal(await page.getByText('Versjon 2.4.0').count(), 0, 'høyst tre versjoner vises');
   await page
     .getByRole('dialog')
-    .getByText(/ett ugyldig tall/)
+    .getByText(/kan nå lage og endre rutiner/)
     .first()
     .waitFor();
   await shot('nytt-etter-oppdatering');
@@ -1420,7 +1462,7 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.4.2' }).count(), 0, 'nyhetene vises bare én gang');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.5' }).count(), 0, 'nyhetene vises bare én gang');
 
   // 7. Fremgang og øvelse
   await page.getByRole('navigation').getByRole('link', { name: 'Fremgang' }).click();
@@ -2070,13 +2112,13 @@ try {
   assert.match(csv, /date,workout,exercise,set,type,weight_kg,reps,distance_km,pr/);
   assert.match(csv, /Knebøy,1,normal,100,5/);
   await page.getByLabel('Velg fil å importere').setInputFiles(await jsonDl.path());
-  await page.getByText(/Backup fra .* økter og .* sets/).waitFor();
+  await page.getByText(/Backup fra .* økter? og .* sett/).waitFor();
   await shot('gjenopprett-backup');
   await btn('Importer', { exact: true }).click();
   await page.getByText(/Ferdig!/).waitFor();
   // Import fra Hevy (oppdiktet eksempelfil): to økter med sine egne navn havner i historikken
   await page.getByLabel('Velg fil å importere').setInputFiles(new globalThis.URL('./fixtures/hevy-sample.csv', import.meta.url).pathname);
-  await page.getByText(/Eksport fra Hevy: 2 økter og 6 sets/).waitFor();
+  await page.getByText(/Eksport fra Hevy: 2 økter og 6 sett/).waitFor();
   await btn('Importer', { exact: true }).click();
   await page.getByText(/Ferdig! 2 økter/).waitFor();
   await btn('Logg ut').click();
@@ -2186,9 +2228,16 @@ try {
   await btn('Angre', { exact: true }).click();
   await page.waitForTimeout(300);
 
-  // Avslutt økta
+  // Avslutt økta. Et sett med tall som ikke er huket av: «Avslutt» tilbyr å hake det av i stedet for å miste det
   await page.getByRole('navigation').getByRole('button', { name: 'Fortsett økt' }).click();
-  await finish();
+  await page.getByLabel('Sekunder set 2').first().fill('45');
+  await page.getByLabel('Sekunder set 2').first().blur();
+  await btn('Avslutt', { exact: true }).click();
+  await page.locator('[data-forgotten-sets]').getByText('1 sett har tall, men er ikke huket av.').waitFor();
+  await page.waitForTimeout(300);
+  await shot('glemte-sett');
+  await btn('Hak av 1 og lagre').click();
+  await page.getByText('Økt fullført').waitFor();
   await btn('Ferdig').click();
 
   // 10b. RepGrade Coach: slås på under Profil, lager dagens økt øverst på Hjem og starter den med vekter

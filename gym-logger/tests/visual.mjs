@@ -164,7 +164,7 @@ try {
   await nav('Profil').click();
   await btn(/^Data og backup/).click();
   await page.getByLabel('Velg fil å importere').setInputFiles(backupPath);
-  await page.getByText(/Backup fra .* økter og .* sets/).waitFor();
+  await page.getByText(/Backup fra .* økter? og .* sett/).waitFor();
   await btn('Importer', { exact: true }).click();
   await page.getByText(/Ferdig!/).waitFor();
   // Lukk eventuelle spørsmål (varsler, nyheter) som ellers kan dukke opp i bildene

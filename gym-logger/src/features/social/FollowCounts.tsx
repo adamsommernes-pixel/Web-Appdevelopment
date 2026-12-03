@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { plural } from '../../lib/format';
 import { social, type FollowCounts as Counts } from '../../social';
 import { useGraph } from '../../social/graph';
 import { t } from '../../i18n';
@@ -66,8 +67,8 @@ export function FollowCounts({
       className={`${cls} active:opacity-70`}
       data-follow-counts
       aria-label={t(
-        `${c.followers} følgere, følger ${c.following}. Vis folk`,
-        `${c.followers} followers, ${c.following} following. Show people`,
+        `${plural(c.followers, 'følger', 'følgere')}, følger ${c.following}. Vis folk`,
+        `${plural(c.followers, 'follower', 'followers')}, ${c.following} following. Show people`,
       )}
     >
       {body}

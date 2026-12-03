@@ -16,6 +16,8 @@ import {
   setsForWorkout,
   setWorkoutNotes,
   workoutExercises,
+  completeSets,
+  userEditedSet,
 } from '../../db/repo';
 import { Button, EmptyState, NumberStepper, Page, Sheet, inputClass } from '../../components/ui';
 import { ExerciseCard } from './ExerciseCard';
@@ -62,6 +64,12 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
   const routineChange = useLiveQuery(() => routineChanges(workout.id), [workout.id, sets.length, wes.length]);
 
   const doneSets = sets.filter((s) => s.completed_at);
+  // Sett du har skrevet tall i, men ikke huket av: lett å glemme det siste. Ferdigfylte rutinesett teller ikke.
+  // Sets you typed numbers into but didn't tick off; prefilled routine sets don't count.
+  const forgotten = sets.filter(
+    (s) =>
+      !s.completed_at && userEditedSet(s.id) && (s.reps > 0 || (s.distance_km ?? 0) > 0 || Object.values(s.stats ?? {}).some((v) => v > 0)),
+  );
   const vol = volume(sets);
 
   // «Du er her»: første uferdige set i øvelsesrekkefølge. Etter hvert fullførte set rulles det fram.
@@ -242,13 +250,35 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
             />
           </label>
         )}
+        {forgotten.length > 0 && (
+          <div className="mb-4 rounded-xl border border-warn/40 bg-warn/10 px-3.5 py-3" data-forgotten-sets>
+            <p className="text-ink">
+              {t(
+                `${plural(forgotten.length, 'sett', 'sett')} har tall, men er ikke huket av.`,
+                `${plural(forgotten.length, 'set has', 'sets have')} numbers but ${forgotten.length === 1 ? "isn't" : "aren't"} ticked off.`,
+              )}
+            </p>
+            <Button
+              full
+              className="mt-3"
+              onClick={async () => {
+                await completeSets(forgotten.map((s) => s.id));
+                await finish();
+              }}
+            >
+              {t(`Hak av ${forgotten.length} og lagre`, `Tick off ${forgotten.length} and save`)}
+            </Button>
+          </div>
+        )}
         {doneSets.length === 0 ? (
-          <p className="mb-4 text-muted">
-            {t(
-              'Du har ikke huket av noen sets ennå. Hak av settene du har gjort, eller forkast økta.',
-              'You have not ticked off any sets yet. Tick off the sets you did, or discard the workout.',
-            )}
-          </p>
+          forgotten.length > 0 ? null : (
+            <p className="mb-4 text-muted">
+              {t(
+                'Du har ikke huket av noen sets ennå. Hak av settene du har gjort, eller forkast økta.',
+                'You have not ticked off any sets yet. Tick off the sets you did, or discard the workout.',
+              )}
+            </p>
+          )
         ) : (
           <p className="mb-4 text-muted">
             {plural(doneSets.length, 'set', 'sets')}{' '}

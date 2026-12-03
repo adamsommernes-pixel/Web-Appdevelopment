@@ -52,6 +52,8 @@ import { resetGraph } from './social/graph';
 import { resetSuggestions } from './social/suggestions';
 import { rememberInvite, takeInvite } from './social/invite';
 import { PersonPage } from './features/social/PersonPage';
+import { BanGate, SocialRoute } from './features/social/BanScreen';
+import { resetBan, useSocialBan } from './social/ban';
 import { ActivityPage } from './features/social/ActivityPage';
 import { ChallengePage } from './features/social/ChallengePage';
 import { InboxPage } from './features/social/InboxPage';
@@ -165,6 +167,7 @@ function SignedIn({ user }: { user: AuthUser }) {
     resetGraph();
     resetInbox();
     resetSuggestions();
+    resetBan();
   }, [user]);
   const socialMode = useSocialMode();
   // Invitasjonslenke åpnet før innlogging: åpne profilen nå.
@@ -193,10 +196,9 @@ function SignedIn({ user }: { user: AuthUser }) {
       <CaloriesPrompt />
       {socialMode && socialAvailable(user) && (
         <>
-          <StrengthSync />
-          <ActivitySync />
-          <InboxPoller />
-          <SuggestionsNotice />
+          {/* Utestengt fra Sosialt: advarselen låser appen til den er lest, og alt sosialt i bakgrunnen står. */}
+          <BanGate />
+          <SocialBackground />
         </>
       )}
       <PushPrompt />
@@ -206,11 +208,46 @@ function SignedIn({ user }: { user: AuthUser }) {
           <Route path="/workout" element={<WorkoutTab />} />
           <Route path="/history" element={<HistoryList />} />
           <Route path="/history/:id" element={<WorkoutDetail />} />
-          <Route path="/social" element={<SocialPage />} />
-          <Route path="/u/:handle" element={<PersonPage />} />
-          <Route path="/activity/:owner/:id" element={<ActivityPage />} />
-          <Route path="/challenge/:id" element={<ChallengePage />} />
-          <Route path="/inbox" element={<InboxPage />} />
+          <Route
+            path="/social"
+            element={
+              <SocialRoute>
+                <SocialPage />
+              </SocialRoute>
+            }
+          />
+          <Route
+            path="/u/:handle"
+            element={
+              <SocialRoute>
+                <PersonPage />
+              </SocialRoute>
+            }
+          />
+          <Route
+            path="/activity/:owner/:id"
+            element={
+              <SocialRoute>
+                <ActivityPage />
+              </SocialRoute>
+            }
+          />
+          <Route
+            path="/challenge/:id"
+            element={
+              <SocialRoute>
+                <ChallengePage />
+              </SocialRoute>
+            }
+          />
+          <Route
+            path="/inbox"
+            element={
+              <SocialRoute>
+                <InboxPage />
+              </SocialRoute>
+            }
+          />
           <Route path="/summary/:id" element={<Summary />} />
           <Route path="/routines" element={<RoutineList />} />
           <Route path="/routines/new" element={<RoutineEditor />} />
@@ -262,6 +299,20 @@ function SignedIn({ user }: { user: AuthUser }) {
         </Dock>
       </div>
       <StartSheet />
+    </>
+  );
+}
+
+/** Det sosiale som går i bakgrunnen, bare når brukeren ikke er utestengt. Background social work, unless banned. */
+function SocialBackground() {
+  const ban = useSocialBan();
+  if (ban) return null;
+  return (
+    <>
+      <StrengthSync />
+      <ActivitySync />
+      <InboxPoller />
+      <SuggestionsNotice />
     </>
   );
 }

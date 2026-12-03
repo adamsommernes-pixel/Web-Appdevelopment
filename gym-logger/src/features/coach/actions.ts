@@ -11,7 +11,7 @@ export async function startCoachWorkout(plan: CoachPlan): Promise<string> {
     const wes = await workoutExercises(id);
     const we = wes[wes.length - 1];
     const sets = (await setsForWorkout(id)).filter((s) => s.workout_exercise_id === we.id);
-    for (const s of sets) await updateSet(s.id, { weight: e.weight });
+    for (const s of sets) await updateSet(s.id, { weight: e.weight }, { byUser: false });
   }
   await setSetting('coachUndo', []);
   return id;

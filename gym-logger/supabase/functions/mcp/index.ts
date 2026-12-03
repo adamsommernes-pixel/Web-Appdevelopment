@@ -6,7 +6,7 @@
 // Logikken ligger i handler.ts (testes i src/lib/mcp.test.ts). Her kobles den til databasen.
 // The RepGrade MCP connector. Deploy with --no-verify-jwt: the server checks the token itself on every request.
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.49.4';
-import { handle, type Db, type ProfileRow, type WorkoutRow } from './handler.ts';
+import { handle, type Db, type ProfileRow, type WorkoutRow, type WriteTable } from './handler.ts';
 
 const env = (k: string) => Deno.env.get(k) ?? '';
 const SUPABASE_URL = env('SUPABASE_URL');
@@ -85,11 +85,11 @@ function supabaseDb(c: SupabaseClient, userId: string): Db {
       return all(() => from('exercises', 'id, name, muscle_group, kind').order('id'));
     },
     routines() {
-      return all(() => from('routines', 'id, name, notes, folder, position').order('id'));
+      return all(() => from('routines', 'id, name, notes, folder, position, source').order('id'));
     },
     routineExercises() {
       return all(() =>
-        from('routine_exercises', 'routine_id, exercise_id, position, target_sets, target_reps, rest_seconds, notes').order('id'),
+        from('routine_exercises', 'id, routine_id, exercise_id, position, target_sets, target_reps, rest_seconds, notes').order('id'),
       );
     },
     bodyweights({ from: since, to }) {
@@ -99,6 +99,21 @@ function supabaseDb(c: SupabaseClient, userId: string): Db {
         if (to) b = b.lte('date', to);
         return b.order('date').order('id');
       });
+    },
+    async canWrite() {
+      // Valget gjøres i appen (026_ai_settings.sql). Mangler raden, er det av. Off unless turned on in the app.
+      const { data, error } = await c.from('ai_settings').select('can_write').eq('user_id', userId).maybeSingle();
+      if (error) throw new Error(error.message);
+      return data?.can_write === true;
+    },
+    async write(table: WriteTable, rows: Record<string, unknown>[]) {
+      if (!rows.length) return;
+      // Med brukerens egen nøkkel: databasen godtar bare egne rader (RLS). With the user's own token (RLS).
+      const { error } = await c.from(table).upsert(
+        rows.map((r) => ({ ...r, user_id: userId })),
+        { onConflict: 'user_id,id' },
+      );
+      if (error) throw new Error(error.message);
     },
   };
 }

@@ -18,7 +18,7 @@ import { showInfo } from '../../components/confirm';
 import { showToast, undoToast } from '../../components/toast';
 import { useExerciseMap } from '../workout/ExercisePicker';
 import { exerciseName } from '../../lib/exerciseName';
-import { duration } from '../../lib/format';
+import { duration, plural } from '../../lib/format';
 import { MoveSheet, NameSheet } from './RoutineList';
 import { t } from '../../i18n';
 
@@ -80,7 +80,7 @@ export function RoutinePage() {
     <Page title={routine.name} back>
       <p className="mb-4 text-sm text-muted" data-routine-meta>
         {routine.folder ? `${routine.folder} · ` : ''}
-        {t(`${items.length} øvelser`, `${items.length} exercises`)}
+        {t(plural(items.length, 'øvelse', 'øvelser'), plural(items.length, 'exercise', 'exercises'))}
       </p>
 
       <ActionList

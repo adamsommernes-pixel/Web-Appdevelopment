@@ -5,7 +5,7 @@ import { currentUserId, ownImported } from '../../db/ownIds';
 import { getSetting } from '../../lib/settings';
 import { askConfirm } from '../../components/confirm';
 import { Button } from '../../components/ui';
-import { dateShort } from '../../lib/format';
+import { dateShort, plural } from '../../lib/format';
 import { t } from '../../i18n';
 
 /** Kort forklaring på hvor eksportfila finnes i de andre appene. */
@@ -69,15 +69,20 @@ export function ImportButton({
           : '';
       const ok = await askConfirm(
         t(
-          `${from}: ${sum.workouts} økter og ${sum.sets} sets${sum.routines ? `, ${sum.routines} rutiner` : ''}${sum.bodyweights ? `, ${sum.bodyweights} kroppsvekter` : ''}. Legge det til i RepGrade? Ingenting slettes.${unitNote}`,
-          `${from}: ${sum.workouts} workouts and ${sum.sets} sets${sum.routines ? `, ${sum.routines} routines` : ''}${sum.bodyweights ? `, ${sum.bodyweights} bodyweights` : ''}. Add it to RepGrade? Nothing is deleted.${unitNote}`,
+          `${from}: ${plural(sum.workouts, 'økt', 'økter')} og ${plural(sum.sets, 'sett', 'sett')}${sum.routines ? `, ${plural(sum.routines, 'rutine', 'rutiner')}` : ''}${sum.bodyweights ? `, ${plural(sum.bodyweights, 'kroppsvekt', 'kroppsvekter')}` : ''}. Legge det til i RepGrade? Ingenting slettes.${unitNote}`,
+          `${from}: ${plural(sum.workouts, 'workout', 'workouts')} and ${plural(sum.sets, 'set', 'sets')}${sum.routines ? `, ${plural(sum.routines, 'routine', 'routines')}` : ''}${sum.bodyweights ? `, ${plural(sum.bodyweights, 'bodyweight', 'bodyweights')}` : ''}. Add it to RepGrade? Nothing is deleted.${unitNote}`,
         ),
         { confirmLabel: t('Importer', 'Import'), danger: false },
       );
       if (!ok) return;
       setBusy(true);
       const n = await importBackup(backup);
-      setMsg(t(`Ferdig! ${sum.workouts} økter er hentet inn.`, `Done! ${sum.workouts} workouts imported.`));
+      setMsg(
+        t(
+          `Ferdig! ${plural(sum.workouts, 'økt', 'økter')} er hentet inn.`,
+          `Done! ${plural(sum.workouts, 'workout', 'workouts')} imported.`,
+        ),
+      );
       onDone?.(n);
     } catch (err) {
       setMsg(err instanceof Error && !(err instanceof SyntaxError) ? err.message : t('Kunne ikke lese filen.', 'Could not read the file.'));

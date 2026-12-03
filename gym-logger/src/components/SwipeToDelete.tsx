@@ -30,9 +30,9 @@ export function SwipeToDelete({ children, onDelete }: { children: ReactNode; onD
   };
 
   return (
-    <div className="relative overflow-hidden rounded-xl" data-swipe-row>
+    <div className="relative overflow-hidden" data-swipe-row>
       <div
-        className={`absolute inset-0 flex items-center justify-end gap-2 rounded-xl pr-4 text-sm font-semibold transition-colors ${armed ? 'bg-danger text-white' : 'bg-danger/25 text-danger'}`}
+        className={`absolute inset-0 flex items-center justify-end gap-2 pr-4 text-sm font-semibold transition-colors ${armed ? 'bg-danger text-white' : 'bg-danger/25 text-danger'}`}
         aria-hidden="true"
         style={{ opacity: dx ? 1 : 0 }}
       >

@@ -18,6 +18,7 @@ import type {
   SocialProfileInput,
   Standing,
   Suggestion,
+  SocialBan,
 } from './types';
 
 /**
@@ -33,6 +34,8 @@ export interface SocialBackend {
 
   // Profil
   myProfile(): Promise<SocialProfile | null>;
+  /** Min utestenging fra Sosialt, om det finnes en (også utløpte). My social ban, if any (expired ones too). */
+  myBan(): Promise<SocialBan | null>;
   /** Lager eller oppdaterer din sosiale profil. */
   saveProfile(input: SocialProfileInput): Promise<SocialProfile>;
   handleAvailable(handle: string): Promise<boolean>;

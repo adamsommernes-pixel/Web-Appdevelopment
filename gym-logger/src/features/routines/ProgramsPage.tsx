@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { plural } from '../../lib/format';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useUser } from '../../auth/AuthProvider';
@@ -43,7 +44,12 @@ export function ProgramsPage() {
     try {
       const n = await applyProgram(selected, goal, mode);
       setAsk(null);
-      showToast(t(`${program?.name} er lagt til (${n} rutiner).`, `${program?.name} added (${n} routines).`));
+      showToast(
+        t(
+          `${program?.name} er lagt til (${plural(n, 'rutine', 'rutiner')}).`,
+          `${program?.name} added (${plural(n, 'routine', 'routines')}).`,
+        ),
+      );
       navigate('/routines', { replace: true });
     } finally {
       setBusy(false);

@@ -13,7 +13,7 @@ import { GOAL_INFO } from '../profile/choices';
 import { ProgramList } from '../routines/ProgramList';
 import { EXPERIENCE, EXPERIENCE_LABEL, GOALS, GOAL_LABEL, type Experience, type Goal, type Sex } from '../../db/types';
 import { setSetting } from '../../lib/settings';
-import { fromDisplay, parseNum } from '../../lib/format';
+import { fromDisplay, parseNum, plural } from '../../lib/format';
 import { Button, Chip, IconButton, inputClass } from '../../components/ui';
 import { Avatar, StepDots } from '../../components/widgets';
 import { LanguageToggle } from '../../components/LanguageToggle';
@@ -237,8 +237,8 @@ export function Onboarding({ user }: { user: AuthUser }) {
           <Step
             title={t('Velg program', 'Choose a program')}
             text={t(
-              `Splitter som passer ${perWeek} økter i uka. Du kan bytte når som helst under Rutiner.`,
-              `Splits that fit ${perWeek} workouts a week. You can switch any time under Routines.`,
+              `Splitter som passer ${plural(perWeek, 'økt', 'økter')} i uka. Du kan bytte når som helst under Rutiner.`,
+              `Splits that fit ${plural(perWeek, 'workout', 'workouts')} a week. You can switch any time under Routines.`,
             )}
           >
             <ProgramList days={perWeek} experience={experience} goal={goal} selected={program} onSelect={setPicked} allowNone />

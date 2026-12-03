@@ -1,17 +1,42 @@
 {
-  "version": "2.4.2",
+  "version": "2.5.0",
   "headline": {
-    "nb": "RepGrade 2.4.2",
-    "en": "RepGrade 2.4.2"
+    "nb": "RepGrade 2.5",
+    "en": "RepGrade 2.5"
   },
   "items": [
     {
+      "icon": "sparkle",
+      "nb": "Claude og ChatGPT kan nå lage og endre rutiner og logge økter for deg, hvis du slår det på under Profil → Innstillinger → Claude og ChatGPT. De kan aldri slette noe",
+      "en": "Claude and ChatGPT can now create and change routines and log workouts for you, if you turn it on under Profile → Settings → Claude and ChatGPT. They can never delete anything"
+    },
+    {
+      "icon": "sparkle",
+      "nb": "«Åpne Claude» går rett til siden der du kobler til RepGrade",
+      "en": "\"Open Claude\" goes straight to the page where you connect RepGrade"
+    },
+    {
       "icon": "check",
-      "nb": "Fikset: ett ugyldig tall (f.eks. fra en import) kunne stoppe synken av alle settene dine. Nå synkes resten, og settene som ventet, sendes av seg selv",
-      "en": "Fixed: one invalid number (for example from an import) could stop all your sets from syncing. The rest now sync, and sets that were waiting are sent by themselves"
+      "nb": "Ryddigere økt: hvile og notat er knapper under øvelsen, og et fullført sett farger hele raden",
+      "en": "A tidier workout: rest and note are buttons under the exercise, and a finished set colours the whole row"
+    },
+    {
+      "icon": "check",
+      "nb": "Avslutter du med sett som har tall men ikke er huket av, kan du hake dem av og lagre med ett trykk i stedet for å miste dem",
+      "en": "Finishing with sets that have numbers but aren't ticked now lets you tick and save them in one tap instead of losing them"
     }
   ],
   "history": [
+    {
+      "version": "2.4.2",
+      "items": [
+        {
+          "icon": "check",
+          "nb": "Fikset: ett ugyldig tall (f.eks. fra en import) kunne stoppe synken av alle settene dine. Nå synkes resten, og settene som ventet, sendes av seg selv",
+          "en": "Fixed: one invalid number (for example from an import) could stop all your sets from syncing. The rest now sync, and sets that were waiting are sent by themselves"
+        }
+      ]
+    },
     {
       "version": "2.4.1",
       "items": [

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { Exercise, ExerciseKind, WorkoutExercise, WorkoutSet } from '../../db/types';
-import { KIND_LABEL, SET_TYPES, SET_TYPE_LABEL } from '../../db/types';
+import { SET_TYPES, SET_TYPE_LABEL } from '../../db/types';
 import {
   addSet,
   addWarmupSets,
@@ -39,12 +39,15 @@ import { SET_GRID, SetRow } from './SetRow';
 import { ExercisePicker } from './ExercisePicker';
 import { ExerciseInfoSheet } from '../exercise/ExerciseInfoSheet';
 import { startRest } from './restTimer';
-import { duration, fromDisplay, num, toDisplay } from '../../lib/format';
+import { duration, fromDisplay, num, toDisplay, plural } from '../../lib/format';
 import { setSetting, useSetting } from '../../lib/settings';
 import { db } from '../../db/dexie';
 import { exerciseName } from '../../lib/exerciseName';
 import { INCLINE_MAX, INCLINE_MIN, INCLINE_STEP, supportsIncline } from '../../lib/incline';
 import { t } from '../../i18n';
+
+/** Knapp som en pille, som hos Hevy (hvile, notat). A pill button. */
+const PILL = 'inline-flex min-h-9 items-center gap-1.5 rounded-full bg-raised px-3 text-sm font-medium text-ink active:bg-line';
 
 export function ExerciseCard({
   we,
@@ -128,9 +131,7 @@ export function ExerciseCard({
   };
   const isWeight = kind === 'weight';
   const barbell = isWeight && exercise?.equipment === 'Stang';
-  const doneCount = sorted.filter((s) => s.completed_at).length;
   const pendingWork = sorted.filter((s) => !s.completed_at && s.set_type !== 'warmup');
-  const workSetCount = sorted.filter((s) => s.set_type !== 'warmup').length;
   const cols = kindColumns(kind, unit, we.exercise_id);
   // Manualer/kettlebells: vekten på én, ikke begge. Mistenkelig tunge vekter får en tydelig advarsel.
   const hand = perHand(exercise);
@@ -142,7 +143,10 @@ export function ExerciseCard({
   const hintHidden = !suspicious && finishedCount < hideUntil;
   const halve = async () => {
     const prev = await halveSetWeights(weighted.map((s) => s.id));
-    undoToast(t(`Vektene er delt på to (${prev.length} set)`, `Weights halved (${prev.length} sets)`), () => restoreSetWeights(prev));
+    undoToast(
+      t(`Vektene er delt på to (${plural(prev.length, 'sett', 'sett')})`, `Weights halved (${plural(prev.length, 'set', 'sets')})`),
+      () => restoreSetWeights(prev),
+    );
   };
 
   // Progresjon: nådde du målet på alle sett sist, foreslås ett steg tyngre (bare vekt × reps).
@@ -170,31 +174,7 @@ export function ExerciseCard({
           <h2 className="flex items-center gap-2 truncate text-[17px] font-semibold text-ink">
             <span className="truncate">{exerciseName(exercise)}</span>
           </h2>
-          <p className="tabular text-[13px] text-faint">
-            {doneCount}/{sorted.length} sets
-            {we.target_reps ? ` · ${t('mål', 'goal')} ${workSetCount} × ${we.target_reps}` : ''}
-            {!isWeight ? ` · ${KIND_LABEL[kind]}` : ''}
-            {kind !== 'sport' && ` · ${t('hvile', 'rest')} ${duration(we.rest_seconds * 1000)}`}
-          </p>
         </button>
-        {/* Benkevinkel for skrå/sittende øvelser (eller når den er satt). Incline for incline/seated exercises. */}
-        {showIncline && (
-          <button
-            type="button"
-            onClick={openIncline}
-            aria-label={
-              typeof we.incline === 'number'
-                ? t(`Benkevinkel ${we.incline} grader, endre`, `Incline ${we.incline} degrees, change`)
-                : t('Sett benkevinkel', 'Set incline')
-            }
-            className="font-num flex min-h-9 shrink-0 items-center gap-1 rounded-full px-3 text-sm font-semibold text-ink active:bg-line"
-          >
-            <span aria-hidden="true" className="text-pencil">
-              ∠
-            </span>
-            {typeof we.incline === 'number' ? `${we.incline}°` : t('Vinkel', 'Incline')}
-          </button>
-        )}
         {/* Roligere hode: 3D-demo, slik gjør du og platekalkulatoren ligger under ···. Calmer header. */}
         <IconButton icon="more" label={t('Valg for øvelse', 'Exercise options')} onClick={() => setMenu(true)} />
       </div>
@@ -207,27 +187,65 @@ export function ExerciseCard({
         </p>
       )}
 
-      {!showNotes && previousNote && (
+      {/* Knapper som hos Hevy: hvile, notat, vinkel og vektforslag. Ingen ekstra tekst. Pills like Hevy, no extra text. */}
+      <div className="mb-2 flex flex-wrap gap-1.5 pl-1" data-exercise-pills>
+        {kind !== 'sport' && (
+          <button type="button" onClick={openRest} className={PILL} aria-label={t('Hviletid', 'Rest time')}>
+            <Icon name="stopwatch" size={16} className="text-muted" />
+            {t('Hvile', 'Rest')}: {duration(we.rest_seconds * 1000)}
+          </button>
+        )}
         <button
           type="button"
+          className={PILL}
+          aria-pressed={showNotes}
           onClick={() => {
-            setNotes(previousNote);
-            setShowNotes(true);
-            void setExerciseNotes(we.id, previousNote);
+            // Tomt notat og notat fra sist: bruk det igjen. Empty note and one from last time: reuse it.
+            if (!showNotes && !notes && previousNote) {
+              setNotes(previousNote);
+              void setExerciseNotes(we.id, previousNote);
+            }
+            setShowNotes((v) => !v || !!notes);
           }}
-          className="mb-2 flex w-full items-center gap-2 rounded-xl bg-raised/70 px-3 py-2 text-left text-sm text-muted"
-          aria-label={t(
-            `Notat fra sist: ${previousNote}. Trykk for å bruke det igjen.`,
-            `Note from last time: ${previousNote}. Tap to use it again.`,
-          )}
         >
-          <Icon name="note" size={15} className="shrink-0 text-faint" />
-          <span className="min-w-0 flex-1 truncate">
-            <span className="text-faint">{t('Sist', 'Last')}: </span>
-            {previousNote}
-          </span>
+          <Icon name="note" size={16} className="text-muted" />
+          {t('Notat', 'Note')}
         </button>
-      )}
+        {/* Benkevinkel for skrå/sittende øvelser (eller når den er satt). Incline for incline/seated exercises. */}
+        {showIncline && (
+          <button
+            type="button"
+            onClick={openIncline}
+            aria-label={
+              typeof we.incline === 'number'
+                ? t(`Benkevinkel ${we.incline} grader, endre`, `Incline ${we.incline} degrees, change`)
+                : t('Sett benkevinkel', 'Set incline')
+            }
+            className={PILL}
+          >
+            <span aria-hidden="true" className="text-pencil">
+              ∠
+            </span>
+            {typeof we.incline === 'number' ? `${we.incline}°` : t('Vinkel', 'Incline')}
+          </button>
+        )}
+        {showSuggestion && (
+          <button
+            type="button"
+            className={PILL}
+            onClick={() => void applyWeightToPending(we.id, suggestion)}
+            aria-label={t(
+              `Bruk forslaget ${num(toDisplay(suggestion, unit))} ${unit}`,
+              `Use the suggestion ${num(toDisplay(suggestion, unit))} ${unit}`,
+            )}
+          >
+            <Icon name="up" size={16} className="text-mark" />
+            <span className="font-num">
+              {num(toDisplay(suggestion, unit))} {unit}
+            </span>
+          </button>
+        )}
+      </div>
 
       {showNotes && (
         <textarea
@@ -243,24 +261,6 @@ export function ExerciseCard({
           }}
           onBlur={notesSave.flush}
         />
-      )}
-
-      {showSuggestion && (
-        <button
-          type="button"
-          onClick={() => void applyWeightToPending(we.id, suggestion)}
-          // Blyantlinje, ikke boks: forslaget er en notis i margen. A pencil note, not a box.
-          className="mb-1.5 flex w-full items-center gap-2 py-1 pl-1 text-left text-sm text-pencil active:text-muted"
-        >
-          <Icon name="up" size={15} className="shrink-0" />
-          <span className="flex-1">
-            {t('Du klarte målet sist. Forslag:', 'You hit the goal last time. Suggestion:')}{' '}
-            <span className="font-num text-ink">
-              {num(toDisplay(suggestion, unit))} {unit}
-            </span>
-          </span>
-          <span className="font-semibold text-ink underline decoration-line underline-offset-4">{t('Bruk', 'Use')}</span>
-        </button>
       )}
 
       {hand && !hintHidden && (
@@ -304,7 +304,8 @@ export function ExerciseCard({
         <span className="text-center">{cols.second}</span>
         <span />
       </div>
-      <div className="flex flex-col gap-1">
+      {/* Settene går kant til kant i kortet, så en fullført rad farges helt ut (som Hevy). Rows span the card. */}
+      <div className="-mx-2.5 flex flex-col">
         {sorted.map((s) => {
           const prev = s.set_type === 'warmup' ? undefined : previous[workIndex];
           if (s.set_type !== 'warmup') workIndex++;

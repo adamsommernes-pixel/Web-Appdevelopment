@@ -9,7 +9,7 @@ import { MUSCLE_GROUPS, SET_TYPE_SHORT, type MuscleGroup } from '../../db/types'
 import { BUILTIN_EXERCISES } from '../../db/exercises';
 import { exerciseName } from '../../lib/exerciseName';
 import { formatSetShort } from '../../lib/kinds';
-import { durationShort, num, toDisplay } from '../../lib/format';
+import { durationShort, num, toDisplay, plural } from '../../lib/format';
 import { useSetting } from '../../lib/settings';
 import { EMOJIS, type Emoji } from '../../social';
 import type { FeedItem } from '../../social/feed';
@@ -292,7 +292,11 @@ function PhotoCarousel({ photoUrl, exercises, onOpen }: { photoUrl: string; exer
               </span>
             );
           })}
-          {rest > 0 && <span className="text-sm text-muted">{t(`+ ${rest} øvelser til`, `+ ${rest} more exercises`)}</span>}
+          {rest > 0 && (
+            <span className="text-sm text-muted">
+              {t(`+ ${plural(rest, 'øvelse', 'øvelser')} til`, `+ ${plural(rest, 'more exercise', 'more exercises')}`)}
+            </span>
+          )}
         </button>
       </div>
       <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center gap-1.5" aria-hidden="true">

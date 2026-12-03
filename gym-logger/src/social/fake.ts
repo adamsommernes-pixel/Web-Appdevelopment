@@ -1,4 +1,5 @@
 import type { SocialBackend } from './backend';
+import type { SocialBan } from './types';
 import {
   SocialError,
   type Activity,
@@ -34,6 +35,8 @@ interface Store {
   badges: Badge[];
   /** Forsidebilder: sti → data-adresse. Cover photos: path → data URL. */
   photos: Record<string, string>;
+  /** Utestengte brukere (for tester og demo). Banned users, for tests and the demo. */
+  bans?: ({ user_id: string } & SocialBan)[];
 }
 
 const empty = (): Store => ({
@@ -155,6 +158,10 @@ export function createFakeSocial(
 
     async myProfile() {
       return prof(read(), me()) ?? null;
+    },
+    async myBan() {
+      const b = (read().bans ?? []).find((x) => x.user_id === uid());
+      return b ? { reason: b.reason, until: b.until, created_at: b.created_at } : null;
     },
     async saveProfile(input) {
       const u = me();

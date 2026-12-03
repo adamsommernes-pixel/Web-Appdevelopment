@@ -57,12 +57,15 @@ export interface ExerciseRow {
 }
 export interface RoutineRow {
   id: string;
+  source?: string | null;
   name: string;
   notes: string;
   folder?: string | null;
   position?: number | null;
 }
 export interface RoutineExerciseRow {
+  /** Med når den trengs for å endre rutinen. Present when the routine is to be changed. */
+  id?: string;
   routine_id: string;
   exercise_id: string;
   position: number;
@@ -92,7 +95,13 @@ export interface Db {
   routines(): Promise<RoutineRow[]>;
   routineExercises(): Promise<RoutineExerciseRow[]>;
   bodyweights(q: { from?: string; to?: string }): Promise<BodyweightRow[]>;
+  /** Har brukeren slått på endringer i appen (ai_settings.can_write)? Has the user allowed changes in the app? */
+  canWrite(): Promise<boolean>;
+  /** Lagrer hele rader (ny eller endret, etter id) for brukeren. Saves whole rows for the user. */
+  write(table: WriteTable, rows: Record<string, unknown>[]): Promise<void>;
 }
+
+export type WriteTable = 'routines' | 'routine_exercises' | 'workouts' | 'workout_exercises' | 'sets';
 
 export interface Ctx {
   /** Den offentlige adressen til serveren, f.eks. https://<prosjekt>.supabase.co/functions/v1/mcp */
@@ -104,6 +113,8 @@ export interface Ctx {
   /** For tester: «nå». */
   now?: () => Date;
   log?: (msg: string, detail?: unknown) => void;
+  /** For tester: nye id-er. New ids (for tests). */
+  newId?: () => string;
 }
 
 // ---------- Protokoll ----------
@@ -116,7 +127,9 @@ const INSTRUCTIONS =
   "RepGrade is the user's strength training log. All weights are in kg. Use get_overview first for context, " +
   'list_workouts for recent sessions, get_exercise_history and get_personal_records for progress on a lift, ' +
   'and list_routines for their saved routines. Sets are written as weight×reps; (W) = warm-up, (D) = drop set, ' +
-  '(F) = to failure. e1RM is the estimated one-rep max (Epley). The data is read-only.';
+  '(F) = to failure. e1RM is the estimated one-rep max (Epley). If the user has allowed changes in the app, ' +
+  'create_routine, update_routine and log_workout can add and change routines and workouts. Nothing can be deleted. ' +
+  'Confirm with the user before making changes.';
 
 const CORS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
@@ -221,7 +234,7 @@ async function answer(m: RpcRequest, db: Db, ctx: Ctx) {
       if (!tool) return rpcError(m.id, -32602, `Unknown tool: ${name}`);
       const args = (m.params?.arguments ?? {}) as Record<string, unknown>;
       try {
-        const result = await tool.run(args, db, ctx.now?.() ?? new Date());
+        const result = await tool.run(args, db, ctx.now?.() ?? new Date(), ctx.newId ?? (() => crypto.randomUUID()));
         return ok({ content: [{ type: 'text', text: JSON.stringify(result) }], structuredContent: result });
       } catch (e) {
         const msg = e instanceof ToolError ? e.message : 'Could not read the data. Try again in a moment.';
@@ -390,7 +403,7 @@ interface Tool {
   description: string;
   inputSchema: Record<string, unknown>;
   annotations: Record<string, unknown>;
-  run(args: Record<string, unknown>, db: Db, now: Date): Promise<Record<string, unknown>>;
+  run(args: Record<string, unknown>, db: Db, now: Date, newId: () => string): Promise<Record<string, unknown>>;
 }
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
@@ -435,6 +448,31 @@ async function workoutDetails(db: Db, workouts: WorkoutRow[], cat: Catalog) {
     };
   });
 }
+
+// ---------- Endringer ----------
+
+const SYNC_NOTE = 'Saved. It shows in the RepGrade app the next time the app syncs (open the app).';
+
+/** Endringer: ikke bare lesing, men aldri sletting. Changes: not read-only, never deletes. */
+const WRITES = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
+
+const ROUTINE_ITEMS = {
+  type: 'array',
+  minItems: 1,
+  maxItems: 20,
+  items: {
+    type: 'object',
+    properties: {
+      exercise: { type: 'string', description: 'Exercise name, e.g. "bench press"' },
+      sets: { type: 'integer', minimum: 1, maximum: 10, description: 'Target sets' },
+      reps: { type: 'integer', minimum: 1, maximum: 100, description: 'Target reps (minutes for cardio)' },
+      rest_seconds: { type: 'integer', minimum: 15, maximum: 600, default: 120 },
+      notes: { type: 'string', description: 'A short note, e.g. "8–12 reps" (optional)' },
+    },
+    required: ['exercise', 'sets', 'reps'],
+    additionalProperties: false,
+  },
+};
 
 export const TOOLS: Tool[] = [
   {
@@ -727,7 +765,274 @@ export const TOOLS: Tool[] = [
       };
     },
   },
+  {
+    name: 'create_routine',
+    title: 'Create a routine',
+    description:
+      'Create a new routine (a saved workout plan) with exercises, target sets × reps and rest. Only works if the user ' +
+      'has allowed changes in the RepGrade app. Exercises are matched by name in English or Norwegian. ' +
+      'It shows in the app after the next sync.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        name: { type: 'string', description: 'Routine name, e.g. "Push A"' },
+        folder: { type: 'string', description: 'Folder to put it in, e.g. "PPL" (optional)' },
+        notes: { type: 'string', description: 'A short note (optional)' },
+        exercises: ROUTINE_ITEMS,
+      },
+      required: ['name', 'exercises'],
+      additionalProperties: false,
+    },
+    annotations: { title: 'Create a routine', ...WRITES },
+    async run(args, db, now, newId) {
+      await requireWrite(db);
+      const name = textArg(args, 'name').slice(0, 60);
+      const cat = new Catalog(await db.exercises());
+      const items = routineItems(args.exercises, cat);
+      const routines = await db.routines();
+      const id = newId();
+      const stamp = now.toISOString();
+      const position = Math.max(-1, ...routines.map((r) => r.position ?? -1)) + 1;
+      const folder = optText(args, 'folder', 40);
+      await db.write('routines', [
+        { id, name, notes: optText(args, 'notes', 200) ?? '', source: null, position, folder, updated_at: stamp, deleted: 0 },
+      ]);
+      await db.write(
+        'routine_exercises',
+        items.map((it, i) => ({ id: newId(), routine_id: id, ...it.row, position: i, updated_at: stamp, deleted: 0 })),
+      );
+      return { created: { id, name, folder, exercises: items.map((it) => it.summary) }, note: SYNC_NOTE };
+    },
+  },
+  {
+    name: 'update_routine',
+    title: 'Change a routine',
+    description:
+      "Change one of the user's routines: rename it, move it to a folder, change its note, or replace its exercises " +
+      '(the new list replaces the old one). Find the routine with list_routines. Only works if the user has allowed ' +
+      'changes in the RepGrade app.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: 'The routine id (from list_routines)' },
+        name: { type: 'string', description: 'New name (optional)' },
+        folder: { type: 'string', description: 'New folder; an empty string removes it from its folder (optional)' },
+        notes: { type: 'string', description: 'New note (optional)' },
+        exercises: { ...ROUTINE_ITEMS, description: 'The full new list of exercises (optional; replaces the old list)' },
+      },
+      required: ['id'],
+      additionalProperties: false,
+    },
+    annotations: { title: 'Change a routine', ...WRITES, destructiveHint: true },
+    async run(args, db, now, newId) {
+      await requireWrite(db);
+      const id = textArg(args, 'id');
+      const [routines, allItems, custom] = await Promise.all([db.routines(), db.routineExercises(), db.exercises()]);
+      const routine = routines.find((r) => r.id === id);
+      if (!routine) throw new ToolError(`No routine with id ${id}. Use list_routines to find it.`);
+      const cat = new Catalog(custom);
+      const items = args.exercises === undefined ? null : routineItems(args.exercises, cat);
+      const stamp = now.toISOString();
+      const folder = args.folder === undefined ? (routine.folder ?? null) : optText(args, 'folder', 40);
+      const name = args.name === undefined ? routine.name : textArg(args, 'name').slice(0, 60);
+      const notes = args.notes === undefined ? routine.notes : (optText(args, 'notes', 200) ?? '');
+      // Endret av brukeren (via assistenten): ikke lenger en ferdig mal. Changed by the user: no longer a template.
+      await db.write('routines', [{ ...routine, name, notes, folder, source: null, updated_at: stamp, deleted: 0 }]);
+      if (items) {
+        const old = allItems.filter((x) => x.routine_id === id && x.id);
+        if (old.length)
+          await db.write(
+            'routine_exercises',
+            old.map((x) => ({ ...x, updated_at: stamp, deleted: 1 })),
+          );
+        await db.write(
+          'routine_exercises',
+          items.map((it, i) => ({ id: newId(), routine_id: id, ...it.row, position: i, updated_at: stamp, deleted: 0 })),
+        );
+      }
+      const shown = items
+        ? items.map((it) => it.summary)
+        : allItems
+            .filter((x) => x.routine_id === id)
+            .sort((a, b) => a.position - b.position)
+            .map((x) => ({ exercise: cat.get(x.exercise_id).name, sets: x.target_sets, reps: x.target_reps }));
+      return { updated: { id, name, folder, exercises: shown }, note: SYNC_NOTE };
+    },
+  },
+  {
+    name: 'log_workout',
+    title: 'Log a workout',
+    description:
+      'Log a finished workout: name, date, duration and each exercise with its sets (weight in kg × reps). ' +
+      'For cardio and sports, reps is minutes. Only works if the user has allowed changes in the RepGrade app.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        name: { type: 'string', description: 'Workout name, e.g. "Push A"' },
+        date: { type: 'string', description: 'When it started (YYYY-MM-DD or an ISO date and time)' },
+        duration_min: { type: 'integer', minimum: 1, maximum: 600, default: 60, description: 'How long it lasted (minutes)' },
+        notes: { type: 'string', description: 'A short note (optional)' },
+        exercises: {
+          type: 'array',
+          minItems: 1,
+          maxItems: 20,
+          items: {
+            type: 'object',
+            properties: {
+              exercise: { type: 'string', description: 'Exercise name, e.g. "bench press"' },
+              sets: {
+                type: 'array',
+                minItems: 1,
+                maxItems: 30,
+                items: {
+                  type: 'object',
+                  properties: {
+                    weight_kg: { type: 'number', minimum: 0, maximum: 1000 },
+                    reps: { type: 'integer', minimum: 0, maximum: 1000 },
+                    type: { type: 'string', enum: ['normal', 'warmup', 'drop', 'failure'], default: 'normal' },
+                  },
+                  required: ['reps'],
+                  additionalProperties: false,
+                },
+              },
+            },
+            required: ['exercise', 'sets'],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ['name', 'date', 'exercises'],
+      additionalProperties: false,
+    },
+    annotations: { title: 'Log a workout', ...WRITES },
+    async run(args, db, now, newId) {
+      await requireWrite(db);
+      const name = textArg(args, 'name').slice(0, 60);
+      const start = dateArg(args, 'date');
+      if (!start) throw new ToolError('date is required');
+      // Dato uten klokkeslett: midt på dagen, så den havner på riktig dag. A date alone: midday.
+      const startedAt = typeof args.date === 'string' && args.date.length === 10 ? `${args.date}T12:00:00.000Z` : start;
+      if (new Date(startedAt).getTime() > now.getTime() + 86400000) throw new ToolError('The workout cannot be in the future.');
+      const minutesLong = intArg(args, 'duration_min', 60, 600);
+      const endedAt = new Date(new Date(startedAt).getTime() + minutesLong * 60000).toISOString();
+      const list = args.exercises;
+      if (!Array.isArray(list) || !list.length || list.length > 20) throw new ToolError('exercises must be a list of 1–20 exercises');
+      const cat = new Catalog(await db.exercises());
+      const stamp = now.toISOString();
+      const workoutId = newId();
+      const wes: Record<string, unknown>[] = [];
+      const setRows: Record<string, unknown>[] = [];
+      const summary: { exercise: string; sets: string[] }[] = [];
+      list.forEach((raw, i) => {
+        const e = (raw ?? {}) as Record<string, unknown>;
+        const ex = findExercise(cat, e.exercise);
+        const sets = e.sets;
+        if (!Array.isArray(sets) || !sets.length || sets.length > 30) throw new ToolError(`${ex.name}: sets must be a list of 1–30 sets`);
+        const weId = newId();
+        wes.push({
+          id: weId,
+          workout_id: workoutId,
+          exercise_id: ex.id,
+          position: i,
+          rest_seconds: 120,
+          notes: '',
+          target_reps: null,
+          updated_at: stamp,
+          deleted: 0,
+        });
+        const shown: string[] = [];
+        sets.forEach((rs, j) => {
+          const st = (rs ?? {}) as Record<string, unknown>;
+          const weight = numIn(st.weight_kg ?? 0, 0, 1000, `${ex.name}: weight_kg`);
+          const reps = Math.round(numIn(st.reps, 0, 1000, `${ex.name}: reps`));
+          const type = ['normal', 'warmup', 'drop', 'failure'].includes(String(st.type)) ? String(st.type) : 'normal';
+          setRows.push({
+            id: newId(),
+            workout_exercise_id: weId,
+            workout_id: workoutId,
+            exercise_id: ex.id,
+            position: j,
+            weight: r2(weight),
+            reps,
+            set_type: type,
+            completed_at: endedAt,
+            updated_at: stamp,
+            deleted: 0,
+          });
+          shown.push(formatSet({ weight, reps, set_type: type, completed_at: endedAt } as SetRow, ex.kind));
+        });
+        summary.push({ exercise: ex.name, sets: shown });
+      });
+      await db.write('workouts', [
+        {
+          id: workoutId,
+          name,
+          started_at: startedAt,
+          ended_at: endedAt,
+          notes: optText(args, 'notes', 500) ?? '',
+          routine_id: null,
+          updated_at: stamp,
+          deleted: 0,
+        },
+      ]);
+      await db.write('workout_exercises', wes);
+      await db.write('sets', setRows);
+      return { logged: { id: workoutId, name, date: startedAt, duration_min: minutesLong, exercises: summary }, note: SYNC_NOTE };
+    },
+  },
 ];
+
+async function requireWrite(db: Db) {
+  if (!(await db.canWrite())) {
+    throw new ToolError(
+      'Changes are turned off. The user can allow them in the RepGrade app under Profile → Settings → Claude and ChatGPT.',
+    );
+  }
+}
+
+/** Øvelsen med dette navnet. Flere treff: det første eksakte; ingen: forslag. The exercise with this name. */
+function findExercise(cat: Catalog, raw: unknown): ExInfo {
+  if (typeof raw !== 'string' || !raw.trim()) throw new ToolError('Each exercise needs a name');
+  const hits = cat.find(raw.trim());
+  if (hits.length) return hits[0];
+  const close = cat
+    .find(raw.trim().split(/\s+/)[0] ?? '', true)
+    .slice(0, 5)
+    .map((e) => e.name);
+  throw new ToolError(
+    `No exercise called "${raw.trim()}".${close.length ? ` Did you mean: ${close.join(', ')}?` : ''} Use search_exercises.`,
+  );
+}
+
+function numIn(v: unknown, min: number, max: number, what: string): number {
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < min || n > max) throw new ToolError(`${what} must be between ${min} and ${max}`);
+  return n;
+}
+
+function optText(args: Record<string, unknown>, key: string, max: number): string | null {
+  const v = args[key];
+  if (v === undefined || v === null) return null;
+  if (typeof v !== 'string') throw new ToolError(`${key} must be text`);
+  return v.trim().slice(0, max) || null;
+}
+
+/** Rutinens øvelser, sjekket. The routine's exercises, validated. */
+function routineItems(raw: unknown, cat: Catalog) {
+  if (!Array.isArray(raw) || !raw.length || raw.length > 20) throw new ToolError('exercises must be a list of 1–20 exercises');
+  return raw.map((r) => {
+    const e = (r ?? {}) as Record<string, unknown>;
+    const ex = findExercise(cat, e.exercise);
+    const sets = Math.round(numIn(e.sets, 1, 10, `${ex.name}: sets`));
+    const reps = Math.round(numIn(e.reps, 1, 100, `${ex.name}: reps`));
+    const rest = Math.round(numIn(e.rest_seconds ?? 120, 15, 600, `${ex.name}: rest_seconds`));
+    const notes = typeof e.notes === 'string' ? e.notes.trim().slice(0, 200) : '';
+    return {
+      row: { exercise_id: ex.id, target_sets: sets, target_reps: reps, rest_seconds: rest, notes },
+      summary: { exercise: ex.name, sets, reps, rest_seconds: rest, ...(notes ? { notes } : {}) },
+    };
+  });
+}
 
 /** Beste set på tre måter, med dato. Best set three ways, with dates. */
 function bests(sets: SetRow[], workouts: Map<string, WorkoutRow>) {

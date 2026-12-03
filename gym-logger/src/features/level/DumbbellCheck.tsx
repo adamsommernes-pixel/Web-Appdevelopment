@@ -5,7 +5,7 @@ import { best1RM } from '../../lib/calc';
 import { DUMBBELL_PAIRS, suspiciousDumbbells } from '../../lib/perHand';
 import { setSetting, useSetting } from '../../lib/settings';
 import { exerciseName } from '../../lib/exerciseName';
-import { num, toDisplay } from '../../lib/format';
+import { num, toDisplay, plural } from '../../lib/format';
 import { useExerciseMap } from '../workout/ExercisePicker';
 import { undoToast } from '../../components/toast';
 import { Icon } from '../../components/Icon';
@@ -55,13 +55,19 @@ export function DumbbellCheck({ only }: { only?: string }) {
               onClick={async () => {
                 const prev = await halveSetWeights(await setIdsForExercise(x.dumbbell));
                 void setSetting('dumbbellChecked', [...checked, x.dumbbell]);
-                undoToast(t(`Vektene er delt på to (${prev.length} set)`, `Weights halved (${prev.length} sets)`), async () => {
-                  await restoreSetWeights(prev);
-                  void setSetting(
-                    'dumbbellChecked',
-                    checked.filter((c) => c !== x.dumbbell),
-                  );
-                });
+                undoToast(
+                  t(
+                    `Vektene er delt på to (${plural(prev.length, 'sett', 'sett')})`,
+                    `Weights halved (${plural(prev.length, 'set', 'sets')})`,
+                  ),
+                  async () => {
+                    await restoreSetWeights(prev);
+                    void setSetting(
+                      'dumbbellChecked',
+                      checked.filter((c) => c !== x.dumbbell),
+                    );
+                  },
+                );
               }}
             >
               {t('Ja, del alle på to', 'Yes, halve them all')}

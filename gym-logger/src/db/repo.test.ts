@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { openUserDb } from './dexie';
 import {
   addExerciseToWorkout,
+  completeSets,
   deleteSet,
   deleteWorkout,
   finishWorkout,
@@ -16,6 +17,7 @@ import {
   toggleSetDone,
   updateSet,
   updateWorkoutTimes,
+  userEditedSet,
   workoutExercises,
 } from './repo';
 
@@ -141,5 +143,22 @@ describe('angre sletting', () => {
     expect(removed.sets).toHaveLength(2);
     await restore(removed);
     expect(await setsForWorkout(w)).toHaveLength(2);
+  });
+});
+
+describe('glemte sett', () => {
+  it('husker bare sett brukeren har endret, og hak av beholder rekkefølgen', async () => {
+    const w = await startWorkout();
+    await addExerciseToWorkout(w, 'ex-kneboy', { sets: 3, reps: 5 });
+    const [a, b, c] = await setsForWorkout(w);
+    await updateSet(b.id, { reps: 8 });
+    await updateSet(c.id, { weight: 60 }, { byUser: false });
+    expect([a, b, c].map((s) => userEditedSet(s.id))).toEqual([false, true, false]);
+    await completeSets([c.id, b.id]);
+    const after = await setsForWorkout(w);
+    const done = after.filter((s) => s.completed_at).sort((x, y) => x.completed_at!.localeCompare(y.completed_at!));
+    expect(done.map((s) => s.id)).toEqual([c.id, b.id]);
+    expect(await finishWorkout(w)).toBe(true);
+    expect(userEditedSet(b.id)).toBe(false);
   });
 });

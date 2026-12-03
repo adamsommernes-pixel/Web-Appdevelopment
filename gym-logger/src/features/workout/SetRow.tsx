@@ -59,9 +59,10 @@ function NumField({
       data-field={field}
       inputMode={decimal ? 'decimal' : 'numeric'}
       enterKeyHint={field === 'weight' ? 'next' : 'done'}
-      // Fylt grå boks, lett å treffe og lese. A filled grey box, easy to hit and read.
-      className={`font-num h-11 w-full min-w-0 rounded-lg border-2 bg-raised text-center text-xl font-bold outline-none transition-colors placeholder:text-sm placeholder:font-medium placeholder:text-pencil focus:border-accent ${
-        done ? 'border-transparent bg-mark-soft/60 text-mark-strong' : 'border-transparent'
+      // Grå boks før settet er gjort; når det er gjort, står tallet rett på den fargede raden (som Hevy).
+      // A grey box until the set is done; then the number sits plainly on the coloured row.
+      className={`font-num h-11 w-full min-w-0 rounded-lg border-2 border-transparent text-center text-xl font-bold outline-none transition-colors placeholder:text-sm placeholder:font-medium placeholder:text-pencil focus:border-accent ${
+        done ? 'bg-transparent text-ink' : 'bg-raised'
       }`}
       value={text}
       placeholder={placeholder}
@@ -208,7 +209,8 @@ export function SetRow({
   const extraStats = mainStat ? formatStats(set.exercise_id, cleanStats({ ...set.stats, [mainStat.key]: 0 })) : '';
   return (
     <div
-      className={`rounded-xl transition-colors ${done ? 'bg-mark-soft/25' : current ? 'ring-1 ring-accent/40' : ''}`}
+      // Fullført: hele raden i din farge, kant til kant i kortet. Done: the whole row in your colour, edge to edge.
+      className={`px-2.5 py-0.5 transition-colors ${done ? 'bg-mark-soft' : ''}`}
       data-set-row
       data-done={done ? '1' : '0'}
       aria-current={current ? 'step' : undefined}

@@ -17,7 +17,7 @@ import type { Exercise, ExerciseKind } from '../../db/types';
 import { Card, Chip, EmptyState, IconButton, Page, PRBadge, SectionTitle, SegmentThumb } from '../../components/ui';
 import { toggleFavorite, useSetting } from '../../lib/settings';
 import { usePRMap } from '../../lib/prs';
-import { dateShort, duration, num, toDisplay } from '../../lib/format';
+import { dateShort, duration, num, toDisplay, plural } from '../../lib/format';
 import { PR_LABEL, estimate1RM } from '../../lib/calc';
 import { formatSet } from '../../lib/kinds';
 import { sessionsForExercise, type SessionPoint } from '../progress/data';
@@ -270,8 +270,12 @@ export function ExerciseDetail() {
                         );
                         if (!ok) return;
                         const prev = await halveSetWeights(await setIdsForExercise(exercise.id));
-                        undoToast(t(`Vektene er delt på to (${prev.length} set)`, `Weights halved (${prev.length} sets)`), () =>
-                          restoreSetWeights(prev),
+                        undoToast(
+                          t(
+                            `Vektene er delt på to (${plural(prev.length, 'sett', 'sett')})`,
+                            `Weights halved (${plural(prev.length, 'set', 'sets')})`,
+                          ),
+                          () => restoreSetWeights(prev),
                         );
                       }}
                     >

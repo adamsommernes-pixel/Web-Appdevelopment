@@ -12,6 +12,8 @@ export function AiConnectSection() {
   const url = connectorUrl();
   const [copied, setCopied] = useState(false);
   const [grants, setGrants] = useState<OAuthGrant[] | null>(null);
+  // Om assistenten kan legge til og endre (026_ai_settings.sql). null = ikke lastet. Whether it may make changes.
+  const [canWrite, setCanWrite] = useState<boolean | null>(null);
 
   const load = useCallback(async () => {
     if (!supabase) return;
@@ -22,6 +24,25 @@ export function AiConnectSection() {
   useEffect(() => {
     void load();
   }, [load]);
+  useEffect(() => {
+    if (!supabase) return;
+    void supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user || !supabase) return;
+      const { data: row, error } = await supabase.from('ai_settings').select('can_write').eq('user_id', data.user.id).maybeSingle();
+      setCanWrite(error ? null : row?.can_write === true);
+    });
+  }, []);
+
+  const setWrite = async (on: boolean) => {
+    if (!supabase) return;
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) return;
+    setCanWrite(on);
+    const { error } = await supabase
+      .from('ai_settings')
+      .upsert({ user_id: data.user.id, can_write: on, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+    if (error) setCanWrite(!on);
+  };
 
   if (!url) return null;
 
@@ -50,10 +71,45 @@ export function AiConnectSection() {
     <>
       <p className="text-[15px] text-muted">
         {t(
-          'Spør Claude eller ChatGPT om treningen din, f.eks. «Hvordan har benkpressen min utviklet seg siden sommeren?». Assistenten kan bare lese, ikke endre noe.',
-          'Ask Claude or ChatGPT about your training, e.g. "How has my bench press developed since the summer?". The assistant can only read, not change anything.',
+          'Spør Claude eller ChatGPT om treningen din, f.eks. «Hvordan har benkpressen min utviklet seg?», eller be den lage en rutine.',
+          'Ask Claude or ChatGPT about your training, e.g. "How has my bench press developed?", or ask it to build a routine.',
         )}
       </p>
+      {canWrite !== null && (
+        <div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={canWrite}
+            onClick={() => void setWrite(!canWrite)}
+            className="flex min-h-12 w-full items-center justify-between gap-3 text-left"
+          >
+            <span>{t('La assistenten legge til økter og rutiner', 'Let the assistant add workouts and routines')}</span>
+            <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${canWrite ? 'bg-accent' : 'bg-line'}`}>
+              <span
+                className={`absolute top-0.5 size-6 rounded-full bg-white shadow transition-all ${canWrite ? 'left-[22px]' : 'left-0.5'}`}
+              />
+            </span>
+          </button>
+          <p className="text-[13px] text-faint">
+            {t(
+              'Av: den kan bare lese. På: den kan også lage og endre rutiner og logge økter når du ber om det. Den kan aldri slette noe.',
+              'Off: it can only read. On: it can also create and change routines and log workouts when you ask. It can never delete anything.',
+            )}
+          </p>
+        </div>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {/* Rett til siden der koblingen legges til, så du slipper å lete. Straight to the connectors page. */}
+        <a
+          href="https://claude.ai/settings/connectors"
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex min-h-9 items-center rounded-full bg-raised px-4 text-[15px] font-medium text-ink active:bg-line"
+        >
+          {t('Åpne Claude', 'Open Claude')}
+        </a>
+      </div>
       <div>
         <div className="mb-2">{t('Adressen til RepGrade', 'The RepGrade address')}</div>
         <div className="flex items-center gap-2">

@@ -12,7 +12,7 @@ import { openStartSheet } from '../workout/StartSheet';
 import { useNow } from '../workout/restTimer';
 import { useSetting } from '../../lib/settings';
 import { thisWeekCount, trainedDaysThisWeek, weekStreak, weeklySeries } from '../../lib/stats';
-import { dateShort, duration, isLongAgo, num, toDisplay } from '../../lib/format';
+import { dateShort, duration, isLongAgo, num, toDisplay, plural } from '../../lib/format';
 import { InstallHint } from '../profile/InstallHint';
 import { BackupReminder } from './BackupReminder';
 import { DomainBanner } from './DomainBanner';
@@ -195,7 +195,10 @@ export function Home() {
             <div
               className="pr-2"
               role="img"
-              aria-label={t(`${stats?.count ?? 0} av ${target} økter denne uka`, `${stats?.count ?? 0} of ${target} workouts this week`)}
+              aria-label={t(
+                `${stats?.count ?? 0} av ${plural(target, 'økt', 'økter')} denne uka`,
+                `${stats?.count ?? 0} of ${plural(target, 'workout', 'workouts')} this week`,
+              )}
             >
               {/* Nøkkeltallet i aksentfargen. The key number in the accent colour. */}
               <div className="font-num text-[28px] font-bold text-accent">

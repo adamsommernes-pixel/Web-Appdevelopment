@@ -110,7 +110,12 @@ export function OAuthConsent({ id, user, onDone }: { id: string; user: AuthUser;
             ))}
             <div className="flex items-center gap-3 px-4 py-3">
               <Icon name="lock" size={20} className="shrink-0 text-muted" />
-              <span className="text-muted">{t('Kan ikke endre eller slette noe', 'Cannot change or delete anything')}</span>
+              <span className="text-muted">
+                {t(
+                  'Kan bare legge til økter og rutiner hvis du slår det på i appen. Kan aldri slette noe.',
+                  'Can only add workouts and routines if you turn it on in the app. Can never delete anything.',
+                )}
+              </span>
             </div>
           </section>
 

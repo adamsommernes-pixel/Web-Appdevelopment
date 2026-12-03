@@ -1,5 +1,6 @@
 import type { PostgrestError, SupabaseClient } from '@supabase/supabase-js';
 import type { SocialBackend } from './backend';
+import type { SocialBan } from './types';
 import {
   SocialError,
   type Activity,
@@ -62,6 +63,12 @@ export function createSupabaseSocial(sb: SupabaseClient): SocialBackend {
     kind: 'supabase',
     userId: uid,
 
+    async myBan() {
+      const id = await me();
+      const { data, error } = await sb.from('social_bans').select('reason, until, created_at').eq('user_id', id).maybeSingle();
+      // Uten tabellen (før 027) eller uten nett: ingen utestenging å vise. No table or no network: nothing to show.
+      return error || !data ? null : (data as SocialBan);
+    },
     async myProfile() {
       const id = await me();
       const data = check(await sb.from('social_profiles').select('*').eq('user_id', id).maybeSingle());

@@ -188,9 +188,11 @@ const NB: Section[] = [
         </li>
         <li>
           <b>Claude og ChatGPT (hvis du kobler til):</b> du kan selv gi en KI-assistent, f.eks. Claude (Anthropic) eller ChatGPT (OpenAI),
-          lesetilgang til treningen din. Da sendes det assistenten spør om (økter, sett, rekorder, rutiner, profilen og kroppsvekten hvis du
-          har samtykket til å lagre den i skyen) til den tjenesten, som behandler det etter sine egne vilkår. Kaloridagboka sendes ikke.
-          Assistenten kan ikke endre eller slette noe, og du kan koble den fra når som helst under Profil → Innstillinger.
+          tilgang til treningen din. Da sendes det assistenten spør om (økter, sett, rekorder, rutiner, profilen og kroppsvekten hvis du har
+          samtykket til å lagre den i skyen) til den tjenesten, som behandler det etter sine egne vilkår. Kaloridagboka sendes ikke. Som
+          standard kan assistenten bare lese. Slår du på «La assistenten legge til økter og rutiner» i appen, kan den også lage og endre
+          rutiner og logge økter når du ber om det. Den kan aldri slette noe, og du kan koble den fra når som helst under Profil →
+          Innstillinger.
         </li>
       </ul>
     ),
@@ -204,8 +206,8 @@ const NB: Section[] = [
         <li>Søk i Open Food Facts: for å levere søket du ber om (art. 6 nr. 1 b).</li>
         <li>Deling i Sosialt, også forsidebilder: for å levere funksjonen du har valgt å slå på (art. 6 nr. 1 b).</li>
         <li>
-          Kobling til Claude eller ChatGPT: for å levere tilkoblingen du selv ber om (art. 6 nr. 1 b). Kroppsvekten følger samtykket ditt
-          (art. 9 nr. 2 a).
+          Kobling til Claude eller ChatGPT: for å levere tilkoblingen du selv ber om (art. 6 nr. 1 b). Endringer bare når du har slått det
+          på. Kroppsvekten følger samtykket ditt (art. 9 nr. 2 a).
         </li>
         <li>Blokkering og rapporter: berettiget interesse i å holde appen trygg (art. 6 nr. 1 f).</li>
         <li>Feilrapporter: berettiget interesse i en app som virker (art. 6 nr. 1 f).</li>
@@ -256,8 +258,8 @@ const NB: Section[] = [
     h: 'Endringer',
     body: (
       <p>
-        Ved vesentlige endringer oppdaterer vi denne siden og datoen under. Sist oppdatert: 2. desember 2026 (forsidebilder, kobling til
-        Claude og ChatGPT, og riktig datasenter: Stockholm). Se også{' '}
+        Ved vesentlige endringer oppdaterer vi denne siden og datoen under. Sist oppdatert: 3. desember 2026 (Claude og ChatGPT kan legge
+        til økter og rutiner hvis du slår det på). Se også{' '}
         <a className="font-semibold text-accent underline" href="#/terms">
           vilkårene for bruk
         </a>
@@ -435,7 +437,9 @@ const EN: Section[] = [
           <b>Claude and ChatGPT (if you connect one):</b> you can give an AI assistant, such as Claude (Anthropic) or ChatGPT (OpenAI), read
           access to your training. What the assistant asks for (workouts, sets, records, routines, your profile, and your bodyweight if you
           consented to storing it in the cloud) is then sent to that service, which processes it under its own terms. The calorie diary is
-          not sent. The assistant cannot change or delete anything, and you can disconnect it at any time under Profile → Settings.
+          not sent. By default the assistant can only read. If you turn on “Let the assistant add workouts and routines” in the app, it can
+          also create and change routines and log workouts when you ask. It can never delete anything, and you can disconnect it at any time
+          under Profile → Settings.
         </li>
       </ul>
     ),
@@ -449,8 +453,8 @@ const EN: Section[] = [
         <li>Searching Open Food Facts: to provide the search you ask for (Art. 6(1)(b)).</li>
         <li>Sharing in Social, including cover photos: to provide the feature you chose to turn on (Art. 6(1)(b)).</li>
         <li>
-          Connecting Claude or ChatGPT: to provide the connection you ask for (Art. 6(1)(b)). Your bodyweight follows your consent (Art.
-          9(2)(a)).
+          Connecting Claude or ChatGPT: to provide the connection you ask for (Art. 6(1)(b)). Changes only when you have turned them on.
+          Your bodyweight follows your consent (Art. 9(2)(a)).
         </li>
         <li>Blocking and reports: legitimate interest in keeping the app safe (Art. 6(1)(f)).</li>
         <li>Error reports: legitimate interest in an app that works (Art. 6(1)(f)).</li>
@@ -502,8 +506,8 @@ const EN: Section[] = [
     h: 'Changes',
     body: (
       <p>
-        If we make significant changes, we update this page and the date below. Last updated: 2 December 2026 (cover photos, connecting
-        Claude and ChatGPT, and the correct data centre: Stockholm). See also the{' '}
+        If we make significant changes, we update this page and the date below. Last updated: 3 December 2026 (Claude and ChatGPT can add
+        workouts and routines if you turn it on). See also the{' '}
         <a className="font-semibold text-accent underline" href="#/terms">
           terms of use
         </a>

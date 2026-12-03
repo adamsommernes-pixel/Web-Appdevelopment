@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { plural } from '../../lib/format';
 import { Link, useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
@@ -52,7 +53,7 @@ export function RoutinesSection() {
       <Link to={`/routines/${r.id}`} className="min-w-0 flex-1 py-2.5">
         <span className="block truncate text-[17px] font-semibold">{r.name}</span>
         <span className="block text-[13px] text-muted">
-          {t(`${count} øvelser`, `${count} exercises`)}
+          {t(plural(count, 'øvelse', 'øvelser'), plural(count, 'exercise', 'exercises'))}
           {r.id === data.nextId ? ` · ${t('står for tur', 'up next')}` : ''}
         </span>
       </Link>
