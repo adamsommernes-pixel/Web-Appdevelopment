@@ -136,6 +136,19 @@ try {
   assert.ok(sitemap.includes('hreflang="en"'), 'hreflang i sitemap');
   await desk.close();
 
+  // Ikon på Hjem-skjermen lagt til fra nettsiden (iOS åpner det som webapp): rett inn i appen, både norsk og engelsk.
+  // Home screen icon added from the website: opens the app, not the landing page.
+  const home = await browser.newContext({ ...devices['iPhone 13'], locale: 'nb-NO' });
+  await home.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true }));
+  const hp = await home.newPage();
+  hp.on('pageerror', (e) => errors.push(e.message));
+  for (const path of ['', 'en/']) {
+    await hp.goto(BASE + path);
+    await hp.waitForURL(BASE + 'app/');
+    await hp.getByRole('button', { name: 'Lag konto' }).waitFor();
+  }
+  await home.close();
+
   assert.deepEqual(errors, [], 'ingen JS-feil');
   console.log('✓ Nettstedet virker: landingsside på norsk og engelsk, språk, lenker, manifest, ikoner og offline.');
 } finally {

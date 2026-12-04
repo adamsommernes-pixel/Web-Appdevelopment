@@ -3,6 +3,21 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <script>
+    // Åpnet fra et ikon på Hjem-skjermen (frittstående vindu)? Da skal du rett inn i appen, ikke på nettsiden.
+    // Skjer når noen trykket «Legg til på Hjem-skjerm» på denne siden: iOS 26 åpner alle slike ikoner som en webapp.
+    // Opened from a home screen icon (standalone window)? Go straight to the app, not the website.
+    (function () {
+      try {
+        var standalone =
+          window.navigator.standalone === true ||
+          ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].some(function (m) {
+            return window.matchMedia('(display-mode: ' + m + ')').matches;
+          });
+        if (standalone) location.replace('%BASE%app/');
+      } catch (e) {}
+    })();
+  </script>
   <title>%TITLE%</title>
   <meta name="description" content="%DESCRIPTION%" />
   <meta name="theme-color" content="#f4f4f4" media="(prefers-color-scheme: light)" />
@@ -419,8 +434,8 @@
       <div class="wrap">
         <h2><span data-nb>Slik installerer du</span><span data-en>How to install</span></h2>
         <p class="body" style="margin-top:24px">
-          <span data-nb>Fra nettleseren, ikke App Store.</span>
-          <span data-en>From the browser, not the App Store.</span>
+          <span data-nb>Fra nettleseren, ikke App Store. Installer fra selve appen (adressen slutter på /app/), ikke fra denne siden.</span>
+          <span data-en>From the browser, not the App Store. Install from the app itself (the address ends in /app/), not from this page.</span>
         </p>
         <div class="steps">
           <div>
