@@ -18,6 +18,7 @@ import { PRBadge } from '../../components/ui';
 import { t } from '../../i18n';
 import { SET_TYPE_COLOR } from '../../lib/setTypes';
 import { SUSPICIOUS_KG } from '../../lib/perHand';
+import { saveSetWeight } from './weightGuard';
 
 /**
  * Felt som holder egen tekst mens du skriver. Lagrer kort etter siste tastetrykk (og straks
@@ -122,6 +123,7 @@ export function SetRow({
   onCompleted,
   onMenu,
   targetReps,
+  refKg = 0,
   kind = 'weight',
   perHand = false,
   current,
@@ -136,6 +138,8 @@ export function SetRow({
   onMenu: () => void;
   /** Mål-reps fra rutinen, vist som hint i et tomt reps-felt. */
   targetReps?: number | null;
+  /** Beste beregnede 1RM fra tidligere økter (kg), for vektvakta. 0 = ingen historikk. */
+  refKg?: number;
   kind?: ExerciseKind;
   /** Manual/kettlebell: vekten gjelder én (advarsel over 50 kg). */
   perHand?: boolean;
@@ -182,8 +186,13 @@ export function SetRow({
       await updateSet(set.id, { stats: cleanStats({ ...set.stats, [mainStat.key]: v }) });
       return;
     }
+    if (firstIsDistance) {
+      await updateSet(set.id, { distance_km: v });
+      return;
+    }
     const kg = fromDisplay(v, unit);
-    await updateSet(set.id, firstIsDistance ? { distance_km: v } : { weight: kg });
+    // Vektvakta: over taket lagres ikke; et stort hopp lagres, men gir et «skrivefeil?»-varsel.
+    if (!(await saveSetWeight(set, kg, kind === 'weight' ? refKg : 0, unit))) return;
     // Manualer: over 50 kg per stk er trolig begge lagt sammen. Si fra hver gang, med «Del på to» rett i varselet.
     if (perHand && kind === 'weight' && kg >= SUSPICIOUS_KG && kg !== set.weight) {
       showToast(

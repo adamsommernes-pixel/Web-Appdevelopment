@@ -4,7 +4,8 @@ import { inRange, rangeBounds, yearsWithData } from '../../lib/range';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/dexie';
 import { deleteBodyweight, logBodyweight, restore } from '../../db/repo';
-import { undoToast } from '../../components/toast';
+import { showToast, undoToast } from '../../components/toast';
+import { blockedBodyweightMessage, checkBodyweight, jumpBodyweightMessage } from '../../lib/weightCheck';
 import { Button, Card, EmptyState, IconButton, Page, SectionTitle, inputClass } from '../../components/ui';
 import { useSetting } from '../../lib/settings';
 import { dateLong, dateShort, fromDisplay, num, parseNum, toDisplay } from '../../lib/format';
@@ -32,10 +33,26 @@ export function BodyweightPage() {
   const oldest = period[period.length - 1];
   const change = pLatest && oldest && pLatest !== oldest ? pLatest.weight_kg - oldest.weight_kg : null;
 
+  // Vektvakta: tall utenfor 25–300 kg lagres ikke. Et hopp på over 20 % fra forrige måling må bekreftes
+  // ved å trykke Logg en gang til. Weight guard: out-of-range values are refused; a >20 % jump needs a second tap.
+  const [confirming, setConfirming] = useState<number | null>(null);
   const save = async () => {
     const v = parseNum(value);
     if (v <= 0) return;
-    await logBodyweight(fromDisplay(v, unit));
+    const kg = fromDisplay(v, unit);
+    const previous = entries.find((e) => e.date.slice(0, 10) !== new Date().toISOString().slice(0, 10)) ?? latest;
+    const check = checkBodyweight(kg, previous?.weight_kg ?? 0);
+    if (check.level === 'block') {
+      showToast(blockedBodyweightMessage(unit), undefined, 7000);
+      return;
+    }
+    if (check.level === 'jump' && confirming !== v) {
+      setConfirming(v);
+      showToast(jumpBodyweightMessage(kg, check.previousKg, unit), undefined, 9000);
+      return;
+    }
+    setConfirming(null);
+    await logBodyweight(kg);
     setValue('');
   };
 

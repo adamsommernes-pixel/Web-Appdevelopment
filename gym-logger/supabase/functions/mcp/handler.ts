@@ -887,7 +887,7 @@ export const TOOLS: Tool[] = [
                 items: {
                   type: 'object',
                   properties: {
-                    weight_kg: { type: 'number', minimum: 0, maximum: 1000 },
+                    weight_kg: { type: 'number', minimum: 0, maximum: 600 },
                     reps: { type: 'integer', minimum: 0, maximum: 1000 },
                     type: { type: 'string', enum: ['normal', 'warmup', 'drop', 'failure'], default: 'normal' },
                   },
@@ -943,7 +943,7 @@ export const TOOLS: Tool[] = [
         const shown: string[] = [];
         sets.forEach((rs, j) => {
           const st = (rs ?? {}) as Record<string, unknown>;
-          const weight = numIn(st.weight_kg ?? 0, 0, 1000, `${ex.name}: weight_kg`);
+          const weight = numIn(st.weight_kg ?? 0, 0, 600, `${ex.name}: weight_kg`);
           const reps = Math.round(numIn(st.reps, 0, 1000, `${ex.name}: reps`));
           const type = ['normal', 'warmup', 'drop', 'failure'].includes(String(st.type)) ? String(st.type) : 'normal';
           setRows.push({

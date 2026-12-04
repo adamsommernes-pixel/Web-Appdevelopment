@@ -10,6 +10,8 @@ import { SetRow } from './SetRow';
 
 vi.mock('../../auth/AuthProvider', () => ({ useUser: () => TEST_USER }));
 vi.mock('../../lib/strengthLive', () => ({ celebrateSet: vi.fn() }));
+const toast = vi.hoisted(() => vi.fn());
+vi.mock('../../components/toast', () => ({ showToast: toast }));
 
 async function firstSet() {
   const w = await startWorkout();
@@ -65,5 +67,44 @@ describe('SetRow', () => {
     await user.type(field, '100');
     await user.tab();
     await waitFor(async () => expect((await db.sets.get(s.id))?.weight).toBeCloseTo(45.36, 1));
+  });
+
+  it('vektvakta: lagrer ikke over 600 kg', async () => {
+    const [s] = await firstSet();
+    toast.mockClear();
+    renderWithRouter(<SetRow set={s} label={1} refKg={100} unit="kg" onCompleted={() => {}} onMenu={() => {}} />);
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText('Vekt set 1 (kg)'), '1000');
+    await user.tab();
+    await waitFor(() => expect(toast).toHaveBeenCalled());
+    expect(toast.mock.calls[0][0]).toMatch(/høyst 600 kg/);
+    expect((await db.sets.get(s.id))?.weight).toBe(0);
+  });
+
+  it('vektvakta: dobbel vekt lagres, men spør og kan rettes med ett trykk', async () => {
+    const [s] = await firstSet();
+    toast.mockClear();
+    renderWithRouter(<SetRow set={s} label={1} refKg={60} unit="kg" onCompleted={() => {}} onMenu={() => {}} />);
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText('Vekt set 1 (kg)'), '500');
+    await user.tab();
+    await waitFor(() => expect(toast).toHaveBeenCalled());
+    expect((await db.sets.get(s.id))?.weight).toBe(500);
+    const [message, action] = toast.mock.calls[0];
+    expect(message).toMatch(/Skrivefeil/);
+    expect(action.label).toBe('Bruk 50 kg');
+    action.onClick();
+    await waitFor(async () => expect((await db.sets.get(s.id))?.weight).toBe(50));
+  });
+
+  it('vektvakta: vanlig fremgang gir ingen varsel', async () => {
+    const [s] = await firstSet();
+    toast.mockClear();
+    renderWithRouter(<SetRow set={s} label={1} refKg={100} unit="kg" onCompleted={() => {}} onMenu={() => {}} />);
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText('Vekt set 1 (kg)'), '110');
+    await user.tab();
+    await waitFor(async () => expect((await db.sets.get(s.id))?.weight).toBe(110));
+    expect(toast).not.toHaveBeenCalled();
   });
 });

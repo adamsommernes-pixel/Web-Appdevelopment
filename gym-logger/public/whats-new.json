@@ -1,17 +1,32 @@
 {
-  "version": "2.5.1",
+  "version": "2.6.0",
   "headline": {
-    "nb": "RepGrade 2.5.1",
-    "en": "RepGrade 2.5.1"
+    "nb": "RepGrade 2.6.0",
+    "en": "RepGrade 2.6.0"
   },
   "items": [
     {
+      "icon": "sparkle",
+      "nb": "Vektvakt: skriver du en vekt som er langt over det du har løftet før, for eksempel 1000 i stedet for 100, spør appen om det er en skrivefeil og lar deg rette med ett trykk. Ekte rekorder lagres som vanlig",
+      "en": "Weight check: if you enter a weight far above anything you've lifted before, like 1000 instead of 100, the app asks if it's a typo and lets you fix it with one tap. Real PRs are saved as usual"
+    },
+    {
       "icon": "check",
-      "nb": "Fikset: la du RepGrade til på Hjem-skjermen fra nettsiden, åpnet ikonet nettsiden i stedet for appen. Nå går det rett inn i appen, uten å installere på nytt",
-      "en": "Fixed: if you added RepGrade to your Home Screen from the website, the icon opened the website instead of the app. It now goes straight into the app, no reinstall needed"
+      "nb": "Vekter over 600 kg per set lagres ikke, og kroppsvekt må være mellom 25 og 300 kg. En kroppsvekt som er over 20 % unna forrige måling må bekreftes",
+      "en": "Weights over 600 kg per set are not saved, and bodyweight must be between 25 and 300 kg. A bodyweight more than 20% away from your last entry needs a second tap to confirm"
     }
   ],
   "history": [
+    {
+      "version": "2.5.1",
+      "items": [
+        {
+          "icon": "check",
+          "nb": "Fikset: la du RepGrade til på Hjem-skjermen fra nettsiden, åpnet ikonet nettsiden i stedet for appen. Nå går det rett inn i appen, uten å installere på nytt",
+          "en": "Fixed: if you added RepGrade to your Home Screen from the website, the icon opened the website instead of the app. It now goes straight into the app, no reinstall needed"
+        }
+      ]
+    },
     {
       "version": "2.5.0",
       "items": [

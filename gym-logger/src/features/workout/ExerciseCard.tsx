@@ -13,6 +13,7 @@ import {
   restoreSetWeights,
   lastNotes,
   lastPerformance,
+  weightReference,
   moveWorkoutExercise,
   removeWorkoutExercise,
   restore,
@@ -35,6 +36,7 @@ import { SET_TYPE_COLOR, setTypeSoft } from '../../lib/setTypes';
 import { SUSPICIOUS_KG, perHand, perHandColumn, perHandHint, type PerHand } from '../../lib/perHand';
 import { showToast, undoToast } from '../../components/toast';
 import { Icon } from '../../components/Icon';
+import { saveSetWeight } from './weightGuard';
 import { SET_GRID, SetRow } from './SetRow';
 import { ExercisePicker } from './ExercisePicker';
 import { ExerciseInfoSheet } from '../exercise/ExerciseInfoSheet';
@@ -78,6 +80,8 @@ export function ExerciseCard({
     [we.exercise_id, we.workout_id],
     [],
   );
+  // Vektvakta: beste beregnede 1RM fra tidligere økter. Weight guard: best estimated 1RM from earlier workouts.
+  const refKg = useLiveQuery(() => weightReference(we.exercise_id, we.workout_id), [we.exercise_id, we.workout_id], 0);
   const previousNote = useLiveQuery(() => lastNotes(we.exercise_id, we.workout_id), [we.exercise_id, we.workout_id], '');
   const [menu, setMenu] = useState(false);
   const [restSheet, setRestSheet] = useState(false);
@@ -331,6 +335,7 @@ export function ExerciseCard({
                       : `${label + 1} (${SET_TYPE_LABEL[s.set_type].toLowerCase()})`
                 }
                 previous={prev}
+                refKg={refKg}
                 unit={unit}
                 prs={prMap.get(s.id)}
                 targetReps={s.set_type === 'warmup' ? null : we.target_reps}
@@ -554,7 +559,7 @@ export function ExerciseCard({
         </p>
       </Sheet>
 
-      <SetEditor set={editing} unit={unit} kind={kind} hand={hand} onClose={() => setEditing(null)} />
+      <SetEditor set={editing} unit={unit} kind={kind} hand={hand} refKg={refKg} onClose={() => setEditing(null)} />
       {info && exercise && <ExerciseInfoSheet exercise={exercise} onClose={() => setInfo(false)} />}
       <ExercisePicker
         open={swapping}
@@ -573,12 +578,15 @@ function SetEditor({
   unit,
   kind,
   hand,
+  refKg,
   onClose,
 }: {
   set: WorkoutSet | null;
   unit: 'kg' | 'lbs';
   kind: ExerciseKind;
   hand: PerHand | null;
+  /** Beste beregnede 1RM før, for vektvakta. */
+  refKg: number;
   onClose: () => void;
 }) {
   const [first, setFirst] = useState(0);
@@ -601,7 +609,10 @@ function SetEditor({
         ? { distance_km: first, reps: second }
         : { weight: fromDisplay(first, unit), reps: second };
   const save = async () => {
-    await updateSet(set.id, values());
+    const kg = fromDisplay(first, unit);
+    // Ny vekt går gjennom vektvakta (tak og «skrivefeil?»). A new weight goes through the weight guard.
+    if (!sport && !cardio && kg !== set.weight) await saveSetWeight(set, kg, kind === 'weight' ? refKg : 0, unit, { reps: second });
+    else await updateSet(set.id, values());
     onClose();
   };
   const cols = kindColumns(kind, unit);

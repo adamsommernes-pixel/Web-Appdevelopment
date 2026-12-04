@@ -1,6 +1,7 @@
 import { clampIncline } from '../../lib/incline';
 import { db, now, uuid } from '../dexie';
 import { kindOf } from '../../lib/kinds';
+import { referenceKg } from '../../lib/weightCheck';
 import type { RoutineExercise, Workout, WorkoutExercise, WorkoutSet } from '../types';
 import { getSetting } from '../../lib/settings';
 import { defaultWorkoutName } from '../../lib/format';
@@ -35,6 +36,15 @@ export async function lastPerformance(exerciseId: string, excludeWorkoutId?: str
   const latest = workouts.sort((a, b) => (a.started_at < b.started_at ? 1 : -1))[0];
   if (!latest) return [];
   return sets.filter((s) => s.workout_id === latest.id).sort((a, b) => a.position - b.position);
+}
+
+/**
+ * Beste beregnede 1RM for øvelsen fra andre økter (fullførte arbeidssett), til vektvakta.
+ * Best estimated 1RM for the exercise from other workouts, for the weight guard. 0 when new.
+ */
+export async function weightReference(exerciseId: string, excludeWorkoutId?: string): Promise<number> {
+  const sets = alive(await db.sets.where('exercise_id').equals(exerciseId).toArray()).filter((s) => s.workout_id !== excludeWorkoutId);
+  return referenceKg(sets);
 }
 
 // ---------- Økter ----------
