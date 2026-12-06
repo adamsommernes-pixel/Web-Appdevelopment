@@ -11,7 +11,7 @@ import { searchNames } from '../../lib/exerciseName';
 import { matchesSearch } from '../../lib/search';
 import { useSetting } from '../../lib/settings';
 import { usePRMap } from '../../lib/prs';
-import { dateLong, durationShort, monthYear, num, plural, toDisplay } from '../../lib/format';
+import { dateLong, dayTile, durationShort, monthYear, num, plural, toDisplay } from '../../lib/format';
 import { volume } from '../../lib/calc';
 import { t } from '../../i18n';
 import { ProgressTabs } from '../progress/ProgressTabs';
@@ -109,7 +109,8 @@ export function HistoryList() {
         groups.map((g) => (
           <section key={g.month}>
             <SectionTitle>{g.month}</SectionTitle>
-            <ul className="divide-y divide-rule border-t border-line">
+            {/* Hver måned som en gruppert boks; radene glir inn og gir respons ved trykk. Each month as a grouped box. */}
+            <ul className="bubble list-rise divide-y divide-rule">
               {g.items.map((w) => {
                 const sets = byWorkout.get(w.id) ?? [];
                 const exerciseIds = [
@@ -117,21 +118,40 @@ export function HistoryList() {
                 ];
                 const exercises = exerciseIds.length;
                 const prs = sets.filter((s) => prMap.has(s.id)).length;
+                const tile = dayTile(w.started_at);
                 return (
                   <li key={w.id}>
-                    <button type="button" className="w-full text-left" onClick={() => navigate(`/history/${w.id}`)}>
-                      {/* Én post i dagboka: navn, dato og én linje tall. One diary entry. */}
-                      <div className="py-3">
-                        <div className="flex items-baseline gap-2">
-                          <span className="truncate">{w.name}</span>
-                          {prs > 0 && <span className="text-sm text-mark-strong">· {prs} PR</span>}
-                        </div>
-                        <div className="tabular text-sm text-pencil first-letter:uppercase">
-                          {dateLong(w.started_at)} · {durationShort(new Date(w.ended_at!).getTime() - new Date(w.started_at).getTime())} ·{' '}
+                    <button
+                      type="button"
+                      className="press-row flex w-full items-center gap-3 px-3.5 py-3 text-left"
+                      onClick={() => navigate(`/history/${w.id}`)}
+                    >
+                      {/* Kalenderlapp med ukedag og dato. A calendar tile with weekday and day. */}
+                      <span
+                        className="grid size-11 shrink-0 place-content-center rounded-xl bg-raised text-center text-ink"
+                        aria-hidden="true"
+                      >
+                        <span className="text-[10px] leading-none font-semibold uppercase opacity-70">{tile.weekday}</span>
+                        <span className="font-num text-lg leading-tight">{tile.day}</span>
+                      </span>
+                      {/* Én post i dagboka: navn og én linje tall. One diary entry. */}
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center gap-2">
+                          <span className="truncate font-medium">{w.name}</span>
+                          {prs > 0 && (
+                            <span className="shrink-0 rounded-full bg-mark-soft px-2 py-0.5 text-xs font-semibold text-mark-strong">
+                              {prs} PR
+                            </span>
+                          )}
+                        </span>
+                        <span className="sr-only">{dateLong(w.started_at)}</span>
+                        <span className="tabular block truncate text-sm text-pencil">
+                          {durationShort(new Date(w.ended_at!).getTime() - new Date(w.started_at).getTime())} ·{' '}
                           {plural(exercises, t('øvelse', 'exercise'), t('øvelser', 'exercises'))} · {num(toDisplay(volume(sets), unit), 0)}{' '}
                           {unit}
-                        </div>
-                      </div>
+                        </span>
+                      </span>
+                      <Icon name="chevron" size={18} className="shrink-0 text-faint" />
                     </button>
                   </li>
                 );

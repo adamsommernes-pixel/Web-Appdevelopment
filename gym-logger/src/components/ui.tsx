@@ -56,7 +56,7 @@ export function IconButton({
       type="button"
       aria-label={label}
       title={label}
-      className={`grid size-11 shrink-0 place-items-center rounded-lg text-muted active:bg-raised ${className}`}
+      className={`press grid size-11 shrink-0 place-items-center rounded-lg text-muted active:bg-raised ${className}`}
       {...rest}
     >
       <Icon name={icon} filled={filled} />

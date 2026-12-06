@@ -24,15 +24,15 @@ await rm('tests/screens', { recursive: true, force: true });
 await mkdir('tests/screens', { recursive: true });
 // SwiftShader gir WebGL uten skjermkort, så 3D-demoene kan testes.
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-// 0. Intro ved oppstart: logo og navn i ca. 1,5 s, så flyr logoen til hjørnet og forsvinner
+// 0. Intro ved oppstart: logo og navn bare mens appen laster (minst 450 ms), så flyr logoen til hjørnet og forsvinner
 {
   const ic = await browser.newContext({ ...devices['iPhone 13'], locale: 'nb-NO' });
   const ip = await ic.newPage();
+  const t0 = Date.now();
   await ip.goto(URL);
   await ip.locator('[data-intro="show"]').waitFor({ timeout: 3000 });
-  await ip.waitForTimeout(1000);
-  assert.equal(await ip.locator('[data-intro="show"]').count(), 1, 'logoen vises fortsatt etter 1 s');
   await ip.locator('[data-intro]').waitFor({ state: 'detached', timeout: 3500 });
+  assert.ok(Date.now() - t0 < 2500, `introen holdt appen for lenge: ${Date.now() - t0} ms`);
   await ip.locator('[data-logo-anchor]').waitFor();
   await ic.close();
 }
@@ -1444,17 +1444,17 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.5' }).count(), 0, 'ingen nyheter på ny telefon');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.6' }).count(), 0, 'ingen nyheter på ny telefon');
   // Oppdatert fra 1.3.0: nyhetene for de siste versjonene (opptil 3) vises, gruppert per versjon, med den nyeste som overskrift
   await page.evaluate(() => localStorage.setItem('repgrade-seen-version', '1.3.0'));
   await page.reload();
-  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.5' }).waitFor();
-  await page.getByText('Versjon 2.4.2').waitFor();
-  await page.getByText('Versjon 2.4.1').waitFor();
-  assert.equal(await page.getByText('Versjon 2.4.0').count(), 0, 'høyst tre versjoner vises');
+  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.6' }).waitFor();
+  await page.getByText('Versjon 2.6.0').waitFor();
+  await page.getByText('Versjon 2.5.1').waitFor();
+  assert.equal(await page.getByText('Versjon 2.5.0').count(), 0, 'høyst tre versjoner vises');
   await page
     .getByRole('dialog')
-    .getByText(/kan nå lage og endre rutiner/)
+    .getByText(/introen vises bare mens appen laster/)
     .first()
     .waitFor();
   await shot('nytt-etter-oppdatering');
@@ -1462,7 +1462,7 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.5' }).count(), 0, 'nyhetene vises bare én gang');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.6' }).count(), 0, 'nyhetene vises bare én gang');
 
   // 7. Fremgang og øvelse
   await page.getByRole('navigation').getByRole('link', { name: 'Fremgang' }).click();

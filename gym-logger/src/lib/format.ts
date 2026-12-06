@@ -69,6 +69,15 @@ export function dateLong(iso: string): string {
   return new Date(iso).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
+/** Dato som en liten kalenderlapp: «LØR» og «6». Date as a small calendar tile: weekday and day number. */
+export function dayTile(iso: string): { weekday: string; day: string } {
+  const d = new Date(iso);
+  return {
+    weekday: d.toLocaleDateString(locale(), { weekday: 'short' }).replace('.', ''),
+    day: String(d.getDate()),
+  };
+}
+
 export function dateShort(iso: string): string {
   return new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
 }

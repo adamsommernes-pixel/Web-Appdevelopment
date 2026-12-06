@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from '../i18n';
 
-// Intro hver gang appen åpnes: logo og navn i 1,5 s, så flyr logoen opp til logoen i hjørnet
-// på Hjem mens appen kommer fram under. Appen laster i mellomtiden, så det koster ingen ekstra tid.
+// Intro når appen åpnes: logo og navn bare så lenge appen faktisk laster (minst 450 ms, så det ikke blinker),
+// så flyr logoen opp til logoen i hjørnet på Hjem mens appen kommer fram under. Før 2.6.1 ventet den alltid 1,5 s.
+// Intro on open: logo and name only while the app is loading (at least 450 ms so it doesn't flash), then the
+// logo flies to the corner on Home. Before 2.6.1 it always waited 1.5 s.
 
-const MIN_MS = 1500;
+const MIN_MS = 450;
 const MAX_MS = 4000;
-const FLY_MS = 650;
+const FLY_MS = 420;
 
 const skip = () => {
   try {
@@ -68,7 +70,7 @@ export function Intro() {
     >
       <div
         className="absolute inset-0 bg-bg"
-        style={{ opacity: flying ? 0 : 1, transition: `opacity ${FLY_MS}ms ease-in ${flying ? 120 : 0}ms` }}
+        style={{ opacity: flying ? 0 : 1, transition: `opacity ${FLY_MS}ms ease-in ${flying ? 60 : 0}ms` }}
         aria-hidden="true"
       />
       <div className="absolute inset-0 grid place-items-center" aria-hidden="true">
@@ -76,12 +78,12 @@ export function Intro() {
           <span ref={logo} className="block" style={{ ...flyStyle, transition: `transform ${FLY_MS}ms cubic-bezier(0.65, 0, 0.35, 1)` }}>
             <img src={`${import.meta.env.BASE_URL}favicon.svg`} width={88} height={88} alt="" className="intro-logo block rounded-[22%]" />
           </span>
-          <span className="mt-4" style={{ opacity: flying ? 0 : 1, transition: 'opacity 200ms' }}>
+          <span className="mt-4" style={{ opacity: flying ? 0 : 1, transition: 'opacity 150ms' }}>
             <span className="intro-name font-num block text-3xl font-bold tracking-tight">RepGrade</span>
           </span>
           <span
             className="mt-6 h-0.5 w-28 overflow-hidden rounded-full bg-line"
-            style={{ opacity: flying ? 0 : 1, transition: 'opacity 200ms' }}
+            style={{ opacity: flying ? 0 : 1, transition: 'opacity 150ms' }}
           >
             <span className="intro-bar block h-full rounded-full bg-accent" />
           </span>

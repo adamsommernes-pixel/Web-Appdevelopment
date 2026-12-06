@@ -1,5 +1,5 @@
 import { ColorPicker } from '../../components/ColorPicker';
-import { applyAccent } from '../../lib/theme';
+import { DEFAULT_ACCENT, applyAccent } from '../../lib/theme';
 import { Logo } from '../../components/Logo';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -16,7 +16,7 @@ import { AuthError } from '../../auth/types';
 import { setSetting, useSetting } from '../../lib/settings';
 import { dateShort, duration, num } from '../../lib/format';
 import { Button, Chip, NumberStepper, Page, SectionTitle, SegmentThumb, Sheet, inputClass } from '../../components/ui';
-import { PasswordField } from '../../components/widgets';
+import { Avatar, PasswordField } from '../../components/widgets';
 import { Icon, type IconName } from '../../components/Icon';
 import { askConfirm } from '../../components/confirm';
 import { InstallHint } from './InstallHint';
@@ -45,7 +45,11 @@ export function ProfilePage() {
     <Page title={t('Profil', 'Profile')}>
       {/* Bare navn og en linje om deg. Just your name and one line. */}
       <section className="bubble px-4 py-3.5">
-        <h2 className="text-2xl font-bold">{profile?.name || user.name}</h2>
+        {/* Initialene i brukerens farge ved siden av navnet. Your initials in your colour next to your name. */}
+        <div className="flex items-center gap-3">
+          <Avatar name={profile?.name || user.name} color={profile?.color || DEFAULT_ACCENT} size={52} />
+          <h2 className="min-w-0 truncate text-2xl font-bold">{profile?.name || user.name}</h2>
+        </div>
         <p className="mt-1 text-sm text-muted">
           {profile ? GOAL_LABEL[profile.goal] : ''} · {profile?.weekly_target ?? 3} {t('økter i uka', 'workouts a week')} ·{' '}
           {t('Medlem siden', 'Member since')} {since}

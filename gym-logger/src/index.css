@@ -389,10 +389,10 @@
   animation: intro-logo-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
 .intro-name {
-  animation: intro-name-in 360ms ease-out 180ms both;
+  animation: intro-name-in 300ms ease-out 100ms both;
 }
 .intro-bar {
-  animation: intro-bar 1500ms linear both;
+  animation: intro-bar 450ms ease-out both;
 }
 @media (prefers-reduced-motion: reduce) {
   .intro-logo,
@@ -472,7 +472,173 @@ select {
   animation: fade-out 180ms ease-in forwards;
 }
 
+/* Plassholder mens en side lastes (PageFallback): en rolig puls. Placeholder while a page loads. */
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+.skeleton {
+  display: block;
+  background: var(--color-surface);
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+/* Bunnmenyen: boblen bak ikonet vokser fram når fanen velges. The tab pill grows in when a tab is chosen. */
+@keyframes nav-pill-in {
+  from {
+    transform: scaleX(0.55);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes nav-icon-in {
+  0% {
+    transform: scale(0.82);
+  }
+  100% {
+    transform: none;
+  }
+}
+.nav-pill-in {
+  animation: nav-pill-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.nav-icon-in {
+  animation: nav-icon-in 260ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Egne små animasjoner per fane når den velges: Historikk spoler tilbake, Fremgang tegner grafen, Hjem hopper.
+   Each tab gets its own small animation when chosen: History rewinds, Progress draws its chart, Home hops. */
+@keyframes nav-rewind {
+  from {
+    transform: rotate(300deg) scale(0.85);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes nav-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes nav-hop {
+  0%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(-3px) scale(1.06);
+  }
+}
+.nav-icon-history {
+  animation: nav-rewind 460ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.nav-icon-chart {
+  animation: nav-draw 420ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+.nav-icon-home {
+  animation: nav-hop 320ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+/* Rad i en gruppert liste: lyser opp med en gang ved trykk og tones tilbake. A grouped-list row: instant highlight
+   on press that fades back. Innholdet krymper litt, så det kjennes som en knapp. */
+.press-row {
+  transition: background-color 220ms ease;
+}
+.press-row > * {
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.press-row:active {
+  background-color: var(--color-raised);
+  transition-duration: 0ms;
+}
+.press-row:active > * {
+  transform: scale(0.985);
+  transition-duration: 90ms;
+}
+
+/* Alle andre knapper og lenker dempes kort ved trykk (som på iPhone), så hvert trykk gir respons.
+   Every other button and link dims briefly when pressed, iOS-style, so every tap gives feedback. Lav spesifisitet. */
+@layer base {
+  :where(button, a, [role='button']):not(.press, .press-row, :disabled) {
+    transition: opacity 200ms ease;
+  }
+  :where(button, a, [role='button']):not(.press, .press-row, :disabled):active {
+    opacity: 0.7;
+    transition-duration: 0ms;
+  }
+}
+
+/* Fremdriftslinjer fylles fra venstre når de vises (nivå, kalorier). Progress bars fill from the left when shown. */
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+.bar-grow {
+  transform-origin: left center;
+  animation: bar-grow 700ms cubic-bezier(0.2, 0.9, 0.3, 1) 120ms both;
+}
+
+/* Lister glir inn rad for rad når siden åpnes (de første ti; resten kommer med en gang). Rows rise in on open. */
+.list-rise > li {
+  animation: rise 300ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.list-rise > li:nth-child(2) {
+  animation-delay: 30ms;
+}
+.list-rise > li:nth-child(3) {
+  animation-delay: 60ms;
+}
+.list-rise > li:nth-child(4) {
+  animation-delay: 90ms;
+}
+.list-rise > li:nth-child(5) {
+  animation-delay: 120ms;
+}
+.list-rise > li:nth-child(6) {
+  animation-delay: 150ms;
+}
+.list-rise > li:nth-child(7) {
+  animation-delay: 180ms;
+}
+.list-rise > li:nth-child(8) {
+  animation-delay: 210ms;
+}
+.list-rise > li:nth-child(9) {
+  animation-delay: 240ms;
+}
+.list-rise > li:nth-child(10) {
+  animation-delay: 270ms;
+}
+.list-rise > li:nth-child(n + 11) {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .bar-grow,
+  .nav-icon-history,
+  .nav-icon-chart,
+  .nav-icon-home,
+  .list-rise > li,
+  .press-row > *,
+  .nav-pill-in,
+  .nav-icon-in,
   .page-forward,
   .page-back,
   .page-fade,

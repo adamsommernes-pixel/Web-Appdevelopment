@@ -12,7 +12,7 @@ export function ProgressTabs() {
   const { pathname } = useLocation();
   if (!social) return null;
   const tab = ({ isActive }: { isActive: boolean }) =>
-    `relative z-10 flex min-h-9 items-center justify-center rounded-lg text-sm font-semibold transition-colors ${isActive ? 'text-ink' : 'text-muted'}`;
+    `press relative z-10 flex min-h-9 items-center justify-center rounded-lg text-sm font-semibold transition-colors ${isActive ? 'text-ink' : 'text-muted'}`;
   return (
     <nav
       aria-label={t('Fremgang og historikk', 'Progress and history')}

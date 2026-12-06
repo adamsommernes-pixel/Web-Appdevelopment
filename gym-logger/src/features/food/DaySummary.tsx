@@ -32,7 +32,7 @@ export function DaySummary({ sum, goal }: { sum: FoodTotals; goal: { kcal: numbe
           aria-valuemax={goal.kcal}
           aria-valuenow={sum.kcal}
         >
-          <div className="h-full bg-mark" style={{ width: `${pct}%` }} />
+          <div className="bar-grow h-full bg-mark" style={{ width: `${pct}%` }} />
         </div>
       )}
       <div className="font-num mt-2 flex gap-4 text-sm text-muted">

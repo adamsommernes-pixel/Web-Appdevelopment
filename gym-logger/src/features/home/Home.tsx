@@ -129,7 +129,7 @@ export function Home() {
         )}
 
         {active && (
-          <button type="button" onClick={() => navigate('/workout')} className="home-block flex items-center gap-3 text-left">
+          <button type="button" onClick={() => navigate('/workout')} className="press home-block flex items-center gap-3 text-left">
             <span className="grid size-11 place-items-center rounded-full border-2 border-mark text-mark">
               <Icon name="play" />
             </span>

@@ -1,3 +1,4 @@
+import { CountUp } from '../../components/CountUp';
 import { Logo } from '../../components/Logo';
 import { Stamp } from '../../components/Stamp';
 import { Suspense, lazy, useMemo, useState } from 'react';
@@ -103,8 +104,8 @@ export function Summary() {
         {(
           [
             [t('Varighet', 'Duration'), durationShort(minutes)],
-            ['Sets', String(sets.length)],
-            [`${t('Volum', 'Volume')} (${unit})`, num(toDisplay(vol, unit), 0)],
+            ['Sets', <CountUp key="sets" value={sets.length} format={(n) => String(Math.round(n))} />],
+            [`${t('Volum', 'Volume')} (${unit})`, <CountUp key="vol" value={toDisplay(vol, unit)} format={(n) => num(n, 0)} />],
           ] as const
         ).map(([label, value]) => (
           <div key={label} className="px-2 py-3 first:pl-0">

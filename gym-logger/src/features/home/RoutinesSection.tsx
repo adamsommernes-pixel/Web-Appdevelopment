@@ -81,7 +81,7 @@ export function RoutinesSection() {
 
       {data.routines.length === 0 ? (
         <div className="flex flex-col gap-2">
-          <Link to="/routines/new" className="card flex items-center gap-3 p-4">
+          <Link to="/routines/new" className="press card flex items-center gap-3 p-4">
             <span className="grid size-10 place-items-center rounded-xl bg-accent text-on-accent">
               <Icon name="plus" size={20} />
             </span>
@@ -93,7 +93,7 @@ export function RoutinesSection() {
             </span>
             <Icon name="chevron" size={18} className="text-faint" />
           </Link>
-          <Link to="/programs" className="card flex items-center gap-3 p-4">
+          <Link to="/programs" className="press card flex items-center gap-3 p-4">
             <span className="grid size-10 place-items-center rounded-xl bg-accent text-on-accent">
               <Icon name="list" size={20} />
             </span>

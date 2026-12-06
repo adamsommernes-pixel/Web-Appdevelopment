@@ -53,7 +53,7 @@ export function LevelPage() {
         {next && (
           <div className="mt-4 w-full max-w-xs">
             <div className="h-2 overflow-hidden rounded-full bg-raised">
-              <div className="h-full rounded-full" style={{ width: `${s.progress * 100}%`, background: accent }} />
+              <div className="bar-grow h-full rounded-full" style={{ width: `${s.progress * 100}%`, background: accent }} />
             </div>
             <p className="mt-1.5 text-[13px] text-muted">
               {t(`${num(next.min - s.score, 1)} poeng til ${next.name}`, `${num(next.min - s.score, 1)} points to ${next.name}`)}
@@ -77,7 +77,10 @@ export function LevelPage() {
                 {none ? t('Ikke logget', 'Not logged') : tier.name}
               </div>
               <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-raised">
-                <div className="h-full rounded-full" style={{ width: `${none ? 0 : score}%`, background: tierAccent(tier.index) }} />
+                <div
+                  className="bar-grow h-full rounded-full"
+                  style={{ width: `${none ? 0 : score}%`, background: tierAccent(tier.index) }}
+                />
               </div>
             </div>
           );

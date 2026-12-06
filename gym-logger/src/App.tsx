@@ -1,6 +1,6 @@
 import { Logo } from './components/Logo';
 import { applyAccent } from './lib/theme';
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { OAuthConsent } from './features/connect/OAuthConsent';
 import { clearPendingAuthorization, pendingAuthorization } from './features/connect/oauth';
 import { HashRouter, MemoryRouter, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
@@ -64,11 +64,8 @@ import { SuggestionsNotice } from './features/social/SuggestionsNotice';
 import { StrengthSync } from './social/StrengthSync';
 import { ActivitySync } from './social/ActivitySync';
 import { useSocialMode } from './lib/socialMode';
-
-// Grafbiblioteket er stort, så sider med grafer lastes først når de åpnes.
-const FoodPage = lazy(() => import('./features/food/FoodPage').then((m) => ({ default: m.FoodPage })));
-const ProgressList = lazy(() => import('./features/progress/ProgressList').then((m) => ({ default: m.ProgressList })));
-const ExerciseDetail = lazy(() => import('./features/exercise/ExerciseDetail').then((m) => ({ default: m.ExerciseDetail })));
+import { ExerciseDetail, FoodPage, ProgressList, preloadPagesWhenIdle } from './lib/preload';
+import { PageFallback } from './components/PageFallback';
 
 // I claude.ai-versjonen styres ikke adressefeltet av appen, så ruting skjer i minnet.
 const Router = __ARTIFACT__ ? MemoryRouter : HashRouter;
@@ -179,6 +176,8 @@ function SignedIn({ user }: { user: AuthUser }) {
   useAutoSync(user.kind === 'cloud');
   useEffect(() => {
     void requestPersist();
+    // Store sider lastes i ledig tid, så de åpnes uten tom side. Preload big pages when idle.
+    preloadPagesWhenIdle();
   }, []);
   const profile = useLiveQuery(() => getProfile(user.id), [user.id], null);
   // Brukerens appfarge; tilbake til standard ved utlogging.
@@ -256,7 +255,7 @@ function SignedIn({ user }: { user: AuthUser }) {
           <Route
             path="/progress"
             element={
-              <Suspense fallback={null}>
+              <Suspense fallback={<PageFallback />}>
                 <ProgressList />
               </Suspense>
             }
@@ -264,7 +263,7 @@ function SignedIn({ user }: { user: AuthUser }) {
           <Route
             path="/exercise/:exerciseId"
             element={
-              <Suspense fallback={null}>
+              <Suspense fallback={<PageFallback />}>
                 <ExerciseDetail />
               </Suspense>
             }
@@ -273,7 +272,7 @@ function SignedIn({ user }: { user: AuthUser }) {
           <Route
             path="/food"
             element={
-              <Suspense fallback={null}>
+              <Suspense fallback={<PageFallback />}>
                 <FoodPage />
               </Suspense>
             }

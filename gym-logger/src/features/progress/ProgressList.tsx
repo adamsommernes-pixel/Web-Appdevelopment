@@ -203,22 +203,25 @@ export function ProgressList() {
                   ))}
                 </div>
               )}
-              <ul className="divide-y divide-rule">
+              <ul className="bubble list-rise divide-y divide-rule">
                 {rows.map((r) => (
                   <li key={r.id}>
-                    <button type="button" className="w-full text-left" onClick={() => navigate(`/exercise/${r.id}`)}>
-                      <div className="flex items-center gap-3 py-3">
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate">{exerciseName(r.exercise)}</div>
-                          <div className="text-sm text-pencil">
-                            {plural(r.sessions, t('økt', 'workout'), t('økter', 'workouts'))} · {t('sist', 'last')} {dateShort(r.last)}
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <div className="font-num text-lg">{r.best.value}</div>
-                          <div className="text-[11px] text-pencil">{r.best.label}</div>
-                        </div>
-                      </div>
+                    <button
+                      type="button"
+                      className="press-row flex w-full items-center gap-3 px-3.5 py-3 text-left"
+                      onClick={() => navigate(`/exercise/${r.id}`)}
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium">{exerciseName(r.exercise)}</span>
+                        <span className="block text-sm text-pencil">
+                          {plural(r.sessions, t('økt', 'workout'), t('økter', 'workouts'))} · {t('sist', 'last')} {dateShort(r.last)}
+                        </span>
+                      </span>
+                      <span className="text-right">
+                        <span className="font-num block text-lg">{r.best.value}</span>
+                        <span className="block text-[11px] text-pencil">{r.best.label}</span>
+                      </span>
+                      <Icon name="chevron" size={18} className="shrink-0 text-faint" />
                     </button>
                   </li>
                 ))}

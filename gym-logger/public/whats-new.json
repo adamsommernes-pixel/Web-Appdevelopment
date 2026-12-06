@@ -1,22 +1,52 @@
 {
-  "version": "2.6.0",
+  "version": "2.6.1",
   "headline": {
-    "nb": "RepGrade 2.6.0",
-    "en": "RepGrade 2.6.0"
+    "nb": "RepGrade 2.6.1",
+    "en": "RepGrade 2.6.1"
   },
   "items": [
     {
       "icon": "sparkle",
-      "nb": "Vektvakt: skriver du en vekt som er langt over det du har løftet før, for eksempel 1000 i stedet for 100, spør appen om det er en skrivefeil og lar deg rette med ett trykk. Ekte rekorder lagres som vanlig",
-      "en": "Weight check: if you enter a weight far above anything you've lifted before, like 1000 instead of 100, the app asks if it's a typo and lets you fix it with one tap. Real PRs are saved as usual"
+      "nb": "Appen åpner raskere: introen vises bare mens appen laster, i stedet for å vente 1,5 sekunder hver gang",
+      "en": "The app opens faster: the intro only shows while the app is loading, instead of waiting 1.5 seconds every time"
+    },
+    {
+      "icon": "sparkle",
+      "nb": "Fremgang, øvelsessider og kaloridagboka lastes i bakgrunnen etter oppstart, så de er klare når du åpner dem",
+      "en": "Progress, exercise pages and the calorie diary load in the background after start-up, so they are ready when you open them"
     },
     {
       "icon": "check",
-      "nb": "Vekter over 600 kg per set lagres ikke, og kroppsvekt må være mellom 25 og 300 kg. En kroppsvekt som er over 20 % unna forrige måling må bekreftes",
-      "en": "Weights over 600 kg per set are not saved, and bodyweight must be between 25 and 300 kg. A bodyweight more than 20% away from your last entry needs a second tap to confirm"
+      "nb": "Mykere menyer og knapper: hver fane har sin egen lille animasjon, Historikk spoler tilbake og Fremgang tegner grafen, og alle knapper og rader gir respons når du trykker. Slås av hvis du har valgt redusert bevegelse på telefonen",
+      "en": "Smoother menus and buttons: each tab has its own small animation, History rewinds and Progress draws its chart, and every button and row responds when you tap it. Turned off if you chose reduced motion on your phone"
+    },
+    {
+      "icon": "sparkle",
+      "nb": "Ny look på Historikk og Fremgang: øktene vises med en liten kalenderlapp for dagen, og listene er samlet i ryddige bokser",
+      "en": "A fresh look for History and Progress: workouts show a small calendar tile for the day, and the lists sit in tidy grouped boxes"
+    },
+    {
+      "icon": "sparkle",
+      "nb": "Små detaljer: tallene på oppsummeringen teller opp når økta er ferdig, nivå- og kalorilinjene fylles når du åpner siden, og profilen viser initialene dine i din farge",
+      "en": "Little touches: the numbers on the workout summary count up when you finish, the level and calorie bars fill as the page opens, and your profile shows your initials in your colour"
     }
   ],
   "history": [
+    {
+      "version": "2.6.0",
+      "items": [
+        {
+          "icon": "sparkle",
+          "nb": "Vektvakt: skriver du en vekt som er langt over det du har løftet før, for eksempel 1000 i stedet for 100, spør appen om det er en skrivefeil og lar deg rette med ett trykk. Ekte rekorder lagres som vanlig",
+          "en": "Weight check: if you enter a weight far above anything you've lifted before, like 1000 instead of 100, the app asks if it's a typo and lets you fix it with one tap. Real PRs are saved as usual"
+        },
+        {
+          "icon": "check",
+          "nb": "Vekter over 600 kg per set lagres ikke, og kroppsvekt må være mellom 25 og 300 kg. En kroppsvekt som er over 20 % unna forrige måling må bekreftes",
+          "en": "Weights over 600 kg per set are not saved, and bodyweight must be between 25 and 300 kg. A bodyweight more than 20% away from your last entry needs a second tap to confirm"
+        }
+      ]
+    },
     {
       "version": "2.5.1",
       "items": [
