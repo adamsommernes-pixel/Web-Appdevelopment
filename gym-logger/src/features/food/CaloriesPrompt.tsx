@@ -71,7 +71,7 @@ export function CaloriesPrompt() {
           </button>
         </div>
         <p className="mt-3 text-center text-[13px] text-faint">
-          {t('Du kan endre dette når som helst under Profil → Kalorier.', 'You can change this any time under Profile → Calories.')}
+          {t('Du kan endre dette når som helst under Profil → Innstillinger.', 'You can change this any time under Profile → Settings.')}
         </p>
       </div>
     </div>

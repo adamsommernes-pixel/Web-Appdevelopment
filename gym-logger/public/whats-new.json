@@ -1,37 +1,67 @@
 {
-  "version": "2.6.1",
+  "version": "2.7.0",
   "headline": {
-    "nb": "RepGrade 2.6.1",
-    "en": "RepGrade 2.6.1"
+    "nb": "RepGrade 2.7: Innstillinger, ekte løft og rekorder",
+    "en": "RepGrade 2.7: Settings, real lifts and records"
   },
   "items": [
     {
       "icon": "sparkle",
-      "nb": "Appen åpner raskere: introen vises bare mens appen laster, i stedet for å vente 1,5 sekunder hver gang",
-      "en": "The app opens faster: the intro only shows while the app is loading, instead of waiting 1.5 seconds every time"
-    },
-    {
-      "icon": "sparkle",
-      "nb": "Fremgang, øvelsessider og kaloridagboka lastes i bakgrunnen etter oppstart, så de er klare når du åpner dem",
-      "en": "Progress, exercise pages and the calorie diary load in the background after start-up, so they are ready when you open them"
+      "nb": "Innstillingene har fått sin egen meny: trykk på tannhjulet øverst til høyre i Profil. Profil viser nå bare deg, treningen din og Støtt RepGrade",
+      "en": "Settings have their own menu: tap the gear in the top-right corner of Profile. Profile now just shows you, your training and Support RepGrade"
     },
     {
       "icon": "check",
-      "nb": "Mykere menyer og knapper: hver fane har sin egen lille animasjon, Historikk spoler tilbake og Fremgang tegner grafen, og alle knapper og rader gir respons når du trykker. Slås av hvis du har valgt redusert bevegelse på telefonen",
-      "en": "Smoother menus and buttons: each tab has its own small animation, History rewinds and Progress draws its chart, and every button and row responds when you tap it. Turned off if you chose reduced motion on your phone"
+      "nb": "Styrkenivået teller nå vekten du faktisk løftet, ikke en beregnet 1RM. 100 kg × 5 teller som 100 kg. Trener du mest med flere reps, kan nivået bli litt lavere enn før",
+      "en": "Your strength level now counts the weight you actually lifted, not an estimated 1RM. 100 kg × 5 counts as 100 kg. If you mostly train with higher reps, your level may be a bit lower than before"
+    },
+    {
+      "icon": "trophy",
+      "nb": "Nye rekorder animeres inn mens du trener: merket som «Tyngste» eller «Flest reps» spretter inn og pokalen vipper. I oppsummeringen kommer rekordene inn én etter én",
+      "en": "New records animate in while you train: the label such as \"Heaviest\" or \"Most reps\" pops in and the trophy tips. On the summary the records arrive one by one"
     },
     {
       "icon": "sparkle",
-      "nb": "Ny look på Historikk og Fremgang: øktene vises med en liten kalenderlapp for dagen, og listene er samlet i ryddige bokser",
-      "en": "A fresh look for History and Progress: workouts show a small calendar tile for the day, and the lists sit in tidy grouped boxes"
+      "nb": "Støtt RepGrade: under Profil ser du hva det koster å drive appen denne måneden, og hvor mye brukerne har gitt. Vil du, kan du gi et bidrag på Ko-fi",
+      "en": "Support RepGrade: under Profile you can see what running the app costs this month, and how much users have given. If you want, you can chip in on Ko-fi"
     },
     {
-      "icon": "sparkle",
-      "nb": "Små detaljer: tallene på oppsummeringen teller opp når økta er ferdig, nivå- og kalorilinjene fylles når du åpner siden, og profilen viser initialene dine i din farge",
-      "en": "Little touches: the numbers on the workout summary count up when you finish, the level and calorie bars fill as the page opens, and your profile shows your initials in your colour"
+      "icon": "check",
+      "nb": "Helt frivillig: appen er fortsatt gratis og uten reklame, og ingenting låses. Vi lagrer bare beløpet, aldri hvem som ga",
+      "en": "Completely voluntary: the app is still free with no ads, and nothing gets locked. We store only the amount, never who gave"
     }
   ],
   "history": [
+    {
+      "version": "2.6.1",
+      "items": [
+        {
+          "icon": "sparkle",
+          "nb": "Appen åpner raskere: introen vises bare mens appen laster, i stedet for å vente 1,5 sekunder hver gang",
+          "en": "The app opens faster: the intro only shows while the app is loading, instead of waiting 1.5 seconds every time"
+        },
+        {
+          "icon": "sparkle",
+          "nb": "Fremgang, øvelsessider og kaloridagboka lastes i bakgrunnen etter oppstart, så de er klare når du åpner dem",
+          "en": "Progress, exercise pages and the calorie diary load in the background after start-up, so they are ready when you open them"
+        },
+        {
+          "icon": "check",
+          "nb": "Mykere menyer og knapper: hver fane har sin egen lille animasjon, Historikk spoler tilbake og Fremgang tegner grafen, og alle knapper og rader gir respons når du trykker. Slås av hvis du har valgt redusert bevegelse på telefonen",
+          "en": "Smoother menus and buttons: each tab has its own small animation, History rewinds and Progress draws its chart, and every button and row responds when you tap it. Turned off if you chose reduced motion on your phone"
+        },
+        {
+          "icon": "sparkle",
+          "nb": "Ny look på Historikk og Fremgang: øktene vises med en liten kalenderlapp for dagen, og listene er samlet i ryddige bokser",
+          "en": "A fresh look for History and Progress: workouts show a small calendar tile for the day, and the lists sit in tidy grouped boxes"
+        },
+        {
+          "icon": "sparkle",
+          "nb": "Små detaljer: tallene på oppsummeringen teller opp når økta er ferdig, nivå- og kalorilinjene fylles når du åpner siden, og profilen viser initialene dine i din farge",
+          "en": "Little touches: the numbers on the workout summary count up when you finish, the level and calorie bars fill as the page opens, and your profile shows your initials in your colour"
+        }
+      ]
+    },
     {
       "version": "2.6.0",
       "items": [

@@ -58,8 +58,8 @@ describe('strength scoring', () => {
   });
 
   it('adds bodyweight for pull-ups and dips', () => {
-    // 10 kg ekstra × 5 reps med 80 kg kroppsvekt: (90) × (1 + 5/30) = 105
-    expect(bestLifts([set('pull-ups', 10, 5)], 80).get('ex-pull-ups')).toBeCloseTo(105);
+    // 10 kg ekstra × 5 reps med 80 kg kroppsvekt: faktisk last 90 kg (ingen 1RM-beregning)
+    expect(bestLifts([set('pull-ups', 10, 5)], 80).get('ex-pull-ups')).toBeCloseTo(90);
     expect(liftScore('ex-pull-ups', 105, 80, 'male')!.bodyweightLoad).toBe(true);
   });
 
@@ -67,6 +67,13 @@ describe('strength scoring', () => {
     const inc = liftScore('ex-skrabenk', 68, 80, 'male')!; // 68 / 0.85 = 80 kg benk
     expect(inc.score).toBeCloseTo(liftScore('ex-benkpress', 80, 80, 'male')!.score);
     expect(inc.nextTierKg).toBeCloseTo(liftScore('ex-benkpress', 80, 80, 'male')!.nextTierKg! * 0.85);
+  });
+
+  it('counts the heaviest weight actually lifted, not an estimated 1RM', () => {
+    // 100 × 8 ville gitt beregnet 1RM 127 kg; 110 × 1 er tyngst faktisk løftet.
+    const best = bestLifts([set('benkpress', 100, 8), set('benkpress', 110, 1), set('benkpress', 105, 3)], 80);
+    expect(best.get('ex-benkpress')).toBe(110);
+    expect(bestLifts([set('benkpress', 100, 8)], 80).get('ex-benkpress')).toBe(100);
   });
 
   it('ignores warm-ups, high-rep sets and unranked exercises', () => {

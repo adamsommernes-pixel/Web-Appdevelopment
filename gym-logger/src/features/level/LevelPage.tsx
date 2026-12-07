@@ -149,7 +149,10 @@ export function LevelPage() {
       <Fold title={t('Slik regnes det', 'How it works')}>
         <Card className="flex flex-col gap-2 p-3.5 text-sm text-muted">
           <p>
-            {t('Beste 1RM delt på kroppsvekt gir 0–100 poeng per løft.', 'Best 1RM divided by bodyweight gives 0–100 points per lift.')}
+            {t(
+              'Den tyngste vekten du faktisk har løftet (1–10 reps, ikke beregnet 1RM) delt på kroppsvekt gir 0–100 poeng per løft.',
+              'The heaviest weight you actually lifted (1–10 reps, not an estimated 1RM) divided by bodyweight gives 0–100 points per lift.',
+            )}
           </p>
           <p>
             {t(
@@ -350,13 +353,13 @@ function LiftRow({ l, bw, unit, name, extra }: { l: Lift; bw: number; unit: 'kg'
             {!l.active
               ? t(`Ikke trent på ${ACTIVE_DAYS} dager`, `Not trained in ${ACTIVE_DAYS} days`)
               : l.capped
-                ? t(`1RM ${shown(l.e1rm)} · maks for maskin`, `1RM ${shown(l.e1rm)} · machine max`)
+                ? t(`Tyngst ${shown(l.best)} · maks for maskin`, `Heaviest ${shown(l.best)} · machine max`)
                 : nextT && l.nextTierKg
                   ? t(
-                      `1RM ${shown(l.e1rm)} · ${shown(l.nextTierKg)} til ${nextT.name}`,
-                      `1RM ${shown(l.e1rm)} · ${shown(l.nextTierKg)} for ${nextT.name}`,
+                      `Tyngst ${shown(l.best)} · ${shown(l.nextTierKg)} til ${nextT.name}`,
+                      `Heaviest ${shown(l.best)} · ${shown(l.nextTierKg)} for ${nextT.name}`,
                     )
-                  : t(`1RM ${shown(l.e1rm)} · toppnivået`, `1RM ${shown(l.e1rm)} · top level`)}
+                  : t(`Tyngst ${shown(l.best)} · toppnivået`, `Heaviest ${shown(l.best)} · top level`)}
           </div>
         </div>
       </Link>

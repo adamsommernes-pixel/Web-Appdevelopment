@@ -126,13 +126,14 @@ export function Summary() {
         <>
           <SectionTitle>{t('Rekorder', 'Records')}</SectionTitle>
           <Card className="divide-y divide-line">
-            {prSets.map((s) => (
+            {prSets.map((s, row) => (
               <div key={s.id} className="flex items-center gap-3 p-4">
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{exerciseName(exMap.get(s.exercise_id))}</span>
                   <span className="mt-1 flex flex-wrap gap-1">
-                    {prMap.get(s.id)!.map((k) => (
-                      <PRBadge key={k} label={PR_LABEL[k]} />
+                    {/* Merkene kommer inn etter hverandre, nedover lista (maks ~1 s totalt). Badges arrive one after another. */}
+                    {prMap.get(s.id)!.map((k, i) => (
+                      <PRBadge key={k} label={PR_LABEL[k]} fresh delay={Math.min(300 + row * 120 + i * 80, 1100)} />
                     ))}
                   </span>
                 </span>

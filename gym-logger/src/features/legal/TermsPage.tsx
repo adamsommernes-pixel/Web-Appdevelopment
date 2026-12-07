@@ -52,7 +52,9 @@ const NB: Section[] = [
       <ul>
         <li>Kontoen er personlig. Hold passordet for deg selv, og si fra til oss hvis du tror noen andre har brukt den.</li>
         <li>Gi riktige opplysninger, og ikke utgi deg for å være noen andre.</li>
-        <li>Du kan slette kontoen når som helst under Profil. Da slettes dataene dine som beskrevet i personvernerklæringen.</li>
+        <li>
+          Du kan slette kontoen når som helst under Profil → Innstillinger. Da slettes dataene dine som beskrevet i personvernerklæringen.
+        </li>
       </ul>
     ),
   },
@@ -111,7 +113,8 @@ const NB: Section[] = [
       <p>
         Treningsdataene og det du skriver er ditt. Du gir oss rett til å lagre, behandle og vise det så langt det trengs for å levere appen,
         og til å vise det du deler i Sosialt til andre brukere etter synligheten du har valgt. Retten gjelder bare for å drive RepGrade og
-        slutter når du sletter innholdet eller kontoen. Du kan når som helst laste ned dataene dine under Profil → Data og backup.
+        slutter når du sletter innholdet eller kontoen. Du kan når som helst laste ned dataene dine under Profil → Innstillinger → Data og
+        backup.
       </p>
     ),
   },
@@ -127,7 +130,10 @@ const NB: Section[] = [
           Vi kan endre, legge til eller fjerne funksjoner. Skulle vi legge ned tjenesten, sier vi fra i god tid så du kan laste ned dataene
           dine.
         </li>
-        <li>Ta gjerne backup av og til (Profil → Data og backup), særlig med en lokal konto, der dataene bare ligger på telefonen.</li>
+        <li>
+          Ta gjerne backup av og til (Profil → Innstillinger → Data og backup), særlig med en lokal konto, der dataene bare ligger på
+          telefonen.
+        </li>
       </ul>
     ),
   },
@@ -191,7 +197,9 @@ const EN: Section[] = [
       <ul>
         <li>Your account is personal. Keep your password to yourself, and tell us if you think someone else has used it.</li>
         <li>Give correct information, and do not pretend to be someone else.</li>
-        <li>You can delete your account at any time under Profile. Your data is then deleted as described in the privacy policy.</li>
+        <li>
+          You can delete your account at any time under Profile → Settings. Your data is then deleted as described in the privacy policy.
+        </li>
       </ul>
     ),
   },
@@ -250,8 +258,8 @@ const EN: Section[] = [
       <p>
         Your training data and what you write are yours. You give us the right to store, process and show it as far as needed to provide the
         app, and to show what you share in Social to other users according to the visibility you chose. This right is only for running
-        RepGrade and ends when you delete the content or your account. You can download your data at any time under Profile → Data and
-        backup.
+        RepGrade and ends when you delete the content or your account. You can download your data at any time under Profile → Settings →
+        Data and backup.
       </p>
     ),
   },
@@ -268,7 +276,8 @@ const EN: Section[] = [
           data.
         </li>
         <li>
-          Take a backup now and then (Profile → Data and backup), especially with a local account, where your data is only on your phone.
+          Take a backup now and then (Profile → Settings → Data and backup), especially with a local account, where your data is only on
+          your phone.
         </li>
       </ul>
     ),

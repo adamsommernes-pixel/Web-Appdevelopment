@@ -175,6 +175,11 @@ const NB: Section[] = [
           ansvarlig for det de mottar; se personvernerklæringen deres på openfoodfacts.org.
         </li>
         <li>
+          <b>Støtt RepGrade (Ko-fi):</b> gaver er frivillige og betales hos Ko-fi, ikke i appen. Ko-fi er selv ansvarlig for det du gir dem
+          der; se personvernerklæringen deres på ko-fi.com. Fra Ko-fi lagrer vi bare beløp, valuta, tidspunkt og Ko-fi sin transaksjons-id,
+          aldri navn, e-post eller melding. Appen viser bare månedens sum, aldri hvem som har gitt.
+        </li>
+        <li>
           <b>Strekkodeskanneren</b> bruker kameraet bare mens skannevinduet er åpent. Bildet behandles på telefonen og blir verken lagret
           eller sendt noe sted; bare tallet i strekkoden brukes, til oppslaget i Open Food Facts.
         </li>
@@ -420,6 +425,11 @@ const EN: Section[] = [
           Open Food Facts, a non-profit association in France with an open food database. As with any online request, they also see your IP
           address and which browser you use. Nothing else is sent from RepGrade, and nothing is sent until you tap. Open Food Facts is
           responsible for what it receives; see their privacy policy at openfoodfacts.org.
+        </li>
+        <li>
+          <b>Support RepGrade (Ko-fi):</b> gifts are voluntary and paid on Ko-fi, not in the app. Ko-fi is responsible for what you give
+          them there; see their privacy policy at ko-fi.com. From Ko-fi we store only the amount, currency, time and Ko-fi's transaction id,
+          never names, emails or messages. The app shows only the month's total, never who gave.
         </li>
         <li>
           <b>The barcode scanner</b> only uses the camera while the scan window is open. The image is processed on your phone and is neither

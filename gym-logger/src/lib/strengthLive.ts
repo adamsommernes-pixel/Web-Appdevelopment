@@ -33,7 +33,7 @@ export function useStrength(): (StrengthContext & { profile: StrengthProfile }) 
   }, [user.id]);
 }
 
-/** Ser om et nettopp fullført set ga ny beste 1RM på en rangert øvelse. */
+/** Ser om et nettopp fullført set ga nytt tyngste løft på en rangert øvelse. */
 export async function levelEventForSet(userId: string, setId: string): Promise<{ event: LevelEvent; bw: number } | null> {
   const set = (await db.sets.get(setId)) as WorkoutSet | undefined;
   if (!set || set.deleted || !set.completed_at) return null;
@@ -42,7 +42,7 @@ export async function levelEventForSet(userId: string, setId: string): Promise<{
   return event ? { event, bw: ctx.bw } : null;
 }
 
-/** Viser rekordkortet eller «Nivå opp» hvis settet ga ny beste 1RM på et rangert løft. */
+/** Viser rekordkortet eller «Nivå opp» hvis settet ga nytt tyngste løft på et rangert løft. */
 export async function celebrateSet(
   userId: string,
   setId: string,

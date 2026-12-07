@@ -1,5 +1,5 @@
 import { lockScroll, unlockScroll } from '../lib/scrollLock';
-import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon, type IconName } from './Icon';
 import { Logo } from './Logo';
@@ -373,9 +373,19 @@ export function Chip({ active, children, onClick }: { active?: boolean; children
   );
 }
 
-export function PRBadge({ label }: { label?: string }) {
+/**
+ * Rekordmerke. `fresh`: rekorden kom nettopp, så merket animeres inn (spretter inn, pokalen vipper, teksten lyser opp).
+ * `delay` (ms) forskyver det, så flere merker kommer etter hverandre.
+ * PR badge. `fresh`: the record just happened, so the badge animates in. `delay` (ms) staggers several badges.
+ */
+export function PRBadge({ label, fresh = false, delay = 0 }: { label?: string; fresh?: boolean; delay?: number }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-mark-soft px-2 py-0.5 text-[13px] font-semibold text-mark-strong">
+    <span
+      className={`inline-flex items-center gap-1 rounded-full bg-mark-soft px-2 py-0.5 text-[13px] font-semibold text-mark-strong${
+        fresh ? ' pr-fresh' : ''
+      }`}
+      style={fresh && delay ? ({ '--pr-delay': `${delay}ms` } as CSSProperties) : undefined}
+    >
       <Icon name="trophy" size={13} />
       {label ?? 'PR'}
     </span>

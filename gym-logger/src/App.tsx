@@ -39,6 +39,7 @@ import { RoutinePage } from './features/routines/RoutinePage';
 import { Summary } from './features/summary/Summary';
 import { ProfilePage } from './features/profile/ProfilePage';
 import { EditProfile } from './features/profile/EditProfile';
+import { SettingsPage } from './features/settings/SettingsPage';
 import { BodyweightPage } from './features/bodyweight/BodyweightPage';
 import { LevelPage } from './features/level/LevelPage';
 import { ProgramsPage } from './features/routines/ProgramsPage';
@@ -284,6 +285,7 @@ function SignedIn({ user }: { user: AuthUser }) {
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/profile/edit" element={<EditProfile />} />
+          <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </PageTransition>

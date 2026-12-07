@@ -148,6 +148,9 @@ export function SetRow({
 }) {
   const user = useUser();
   const done = !!set.completed_at;
+  // Rekorden kom nettopp (settet ble fullført for under 8 s siden): merket animeres inn. Ikke når en gammel økt åpnes.
+  // The record just happened (set completed under 8 s ago): the badge animates in. Not when an old workout is opened.
+  const freshPr = done && Date.now() - new Date(set.completed_at!).getTime() < 8000;
   const [timingFrom, setTimingFrom] = useState<number | null>(null);
   const now = useNow(250, timingFrom !== null);
   const complete = async () => {
@@ -319,9 +322,9 @@ export function SetRow({
         </button>
       )}
       {prs && prs.length > 0 && (
-        <div className="flex flex-wrap gap-1 pr-1 pb-2 pl-12">
-          {prs.map((p) => (
-            <PRBadge key={p} label={PR_LABEL[p]} />
+        <div className={`flex flex-wrap gap-1 pr-1 pb-2 pl-12${freshPr ? ' pr-row-in' : ''}`}>
+          {prs.map((p, i) => (
+            <PRBadge key={p} label={PR_LABEL[p]} fresh={freshPr} delay={i * 90} />
           ))}
         </div>
       )}

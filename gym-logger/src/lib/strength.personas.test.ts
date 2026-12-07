@@ -3,7 +3,8 @@ import { isImplausible, strengthProfile } from './strength';
 import type { Sex } from '../db/types';
 
 // Realistiske løftere, slik at nivåene føles rettferdige og Olympia er vanskelig.
-// Tall er 1RM i kg (eller ekstravekt × reps for pull-ups og dips).
+// Tall er det tyngste faktiske løftet i kg, ett rep (for pull-ups og dips: ekstravekt × reps).
+// Pull-ups står som ett rep med omtrent samme 1RM som de tidligere 5-reps-settene, så nivåene er de samme.
 
 type Lift = [slug: string, weight: number, reps?: number];
 interface Persona {
@@ -38,7 +39,7 @@ const P: Persona[] = [
       ['benkpress', 65],
       ['kneboy', 90],
       ['markloft', 110],
-      ['pull-ups', 0, 5],
+      ['pull-ups', 12.5, 1],
     ],
   },
   {
@@ -50,7 +51,7 @@ const P: Persona[] = [
       ['benkpress', 90],
       ['kneboy', 120],
       ['markloft', 150],
-      ['pull-ups', 10, 5],
+      ['pull-ups', 25, 1],
     ],
   },
   {
@@ -62,7 +63,7 @@ const P: Persona[] = [
       ['benkpress', 120],
       ['kneboy', 160],
       ['markloft', 200],
-      ['pull-ups', 30, 5],
+      ['pull-ups', 47.5, 1],
     ],
   },
   {
@@ -74,7 +75,7 @@ const P: Persona[] = [
       ['benkpress', 160],
       ['kneboy', 210],
       ['markloft', 240],
-      ['pull-ups', 40, 5],
+      ['pull-ups', 60, 1],
     ],
   },
   {
@@ -86,7 +87,7 @@ const P: Persona[] = [
       ['benkpress', 195],
       ['kneboy', 260],
       ['markloft', 290],
-      ['pull-ups', 60, 5],
+      ['pull-ups', 82.5, 1],
     ],
   },
   {
@@ -148,7 +149,7 @@ const P: Persona[] = [
       ['benkpress', 50],
       ['kneboy', 85],
       ['markloft', 105],
-      ['pull-ups', 0, 3],
+      ['pull-ups', 7.5, 1],
     ],
   },
   {
@@ -160,7 +161,7 @@ const P: Persona[] = [
       ['benkpress', 62],
       ['kneboy', 100],
       ['markloft', 125],
-      ['pull-ups', 8, 5],
+      ['pull-ups', 20, 1],
     ],
   },
   {
@@ -172,7 +173,7 @@ const P: Persona[] = [
       ['benkpress', 100],
       ['kneboy', 165],
       ['markloft', 190],
-      ['pull-ups', 35, 5],
+      ['pull-ups', 50, 1],
     ],
   },
 ];

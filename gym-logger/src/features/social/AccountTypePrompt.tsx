@@ -76,7 +76,10 @@ export function AccountTypePrompt() {
             {t('Se filmen om Sosialt', 'Watch the Socials video')}
           </button>
           <p className="mt-3 text-center text-[13px] text-faint">
-            {t('Du kan bytte når som helst under Profil → Kontotype.', 'You can switch any time under Profile → Account type.')}
+            {t(
+              'Du kan bytte når som helst under Profil → Innstillinger → Kontotype.',
+              'You can switch any time under Profile → Settings → Account type.',
+            )}
           </p>
         </div>
       </div>

@@ -10,7 +10,7 @@ Treningsapp (PWA) for gymmen: velg øvelse, logg sets, reps og vekt, og følg fr
 > - Available in **Norwegian and English**. Switch on the welcome page (NO / EN) or under Profile → Settings → Language. On first visit the app follows the browser language.
 > - Built-in exercises have English names and how-to guides, and search finds them in both languages («squat» finds Knebøy).
 > - **Muscles trained**: a front and back body figure on Home shows which muscle groups you have trained in the last 7 or 30 days. Secondary muscles count half a set. Tap a muscle for sets and the date you last trained it.
-> - **Strength level**: ten levels from Newbie to Olympia, based on your best estimated 1RM in the lifts that count (bench, squat, deadlift, overhead press, rows, pull-ups and variations; marked “Level” in the app) relative to bodyweight, with separate standards for men and women. Push, pull and legs are averaged. A new best lift pops up a record card, and a new overall level shows a full-screen «Level up». The level shows on Home and on its own page.
+> - **Strength level**: ten levels from Newbie to Olympia, based on the heaviest weight you actually lifted (1–10 reps, no estimated 1RM) in the lifts that count (bench, squat, deadlift, overhead press, rows, pull-ups and variations; marked “Level” in the app) relative to bodyweight, with separate standards for men and women. Push, pull and legs are averaged. A new best lift pops up a record card, and a new overall level shows a full-screen «Level up». The level shows on Home and on its own page.
 > - **Social** (1.3, cloud accounts): choose *Training* (the app as before) or *Social* under Profile → Account type. Social adds a tab with a feed of full workouts and kudos, following (Private, Leaderboards or Open), leaderboards, challenges and an in-app inbox. Bodyweight is never shared. On a social account History moves into Progress.
 > - **RepGrade Coach** (2.0, valgfritt under Profil): lager dagens økt øverst på Hjem. Programmet velges etter mål, dager i uka og erfaring; vekt og reps følger dobbel progresjon (tyngre når alle reps er nådd, 10 % lettere etter to tunge økter), tilbehørsøvelser byttes hver 5. uke, og «Bytt for meg» i økta finner en lignende øvelse. Endringene vises med grunn og kan angres. Logikken ligger i `src/lib/coach.ts` (testet i `coach.test.ts`).
 > - **Mapper for rutiner** (2.0): rutiner kan samles i mapper (`routines.folder`, migrasjon `020_routine_folder.sql`). Programmer legges i en mappe med programnavnet. Lukkede mapper huskes per enhet.
@@ -82,21 +82,21 @@ Treningsapp (PWA) for gymmen: velg øvelse, logg sets, reps og vekt, og følg fr
 
 **Styrkenivå**
 - Ti nivåer: Nybegynner, Rookie, Stamgjest, Gymrotte, Løfter, Sterk, Beist, Titan, Elite og Olympia.
-- Regnes ut fra beste beregnede 1RM i løftene som teller (benk, knebøy, markløft, skulderpress, roing, pull-ups og varianter) delt på kroppsvekt, med egne standarder for menn og kvinner (snitt hvis kjønn ikke er valgt). Snittet av press, trekk og bein gir nivået.
+- Regnes ut fra den tyngste vekten brukeren faktisk har løftet (arbeidssett med 1–10 reps, ingen beregnet 1RM) i løftene som teller (benk, knebøy, markløft, skulderpress, roing, pull-ups og varianter) delt på kroppsvekt, med egne standarder for menn og kvinner (snitt hvis kjønn ikke er valgt). Snittet av press, trekk og bein gir nivået.
 - Disse løftene gir nivå (merket «Nivå» i appen): benkpress, skråbenk, smal benkpress, benk og skråbenk med manualer, militærpress; pull-ups (også med vekt), stangroing, nedtrekk, bicepscurl med manualer; knebøy, markløft, sumo- og trap bar-markløft, rumensk markløft, bulgarsk splittbøy, beinpress, hack squat og beinspark. Manualøvelser regnes per manual. Alt annet logges som vanlig, men teller ikke. Maskinløft (beinpress, hack squat, beinspark, nedtrekk) gir høyst Sterk og vises i egen seksjon. Et løft teller bare hvis det er trent de siste 30 dagene (ellers vises det grått); brukeren varsles en uke før, og kan markere løft de ikke trener lenger. Alle grafer og tall kan vises for 7 dager, 30 dager, 12 måneder eller et bestemt år.
 - Testet mot realistiske løftere (`src/lib/strength.personas.test.ts`), mann 80 kg / kvinne 62 kg:
 
-  | Løfter | Eksempel (1RM benk / knebøy / markløft + trekk) | Nivå |
+  | Løfter | Eksempel (tyngste løft benk / knebøy / markløft + trekk) | Nivå |
   |---|---|---|
   | Første måned | 40 / 50 / – + roing 40 | Nybegynner (9) |
-  | 6 måneder | 65 / 90 / 110 + 5 pull-ups | Gymrotte (33) |
-  | 2 år | 90 / 120 / 150 + pull-ups +10 × 5 | Sterk (52) |
-  | Avansert | 120 / 160 / 200 + pull-ups +30 × 5 | Titan (71) |
-  | Nasjonalt nivå | 160 / 210 / 240 + pull-ups +40 × 5 | Elite (84) |
-  | Verdensklasse | 195 / 260 / 290 + pull-ups +60 × 5 | Olympia (97) |
+  | 6 måneder | 65 / 90 / 110 + pull-ups +12,5 × 1 | Gymrotte (33) |
+  | 2 år | 90 / 120 / 150 + pull-ups +25 × 1 | Sterk (52) |
+  | Avansert | 120 / 160 / 200 + pull-ups +47,5 × 1 | Titan (71) |
+  | Nasjonalt nivå | 160 / 210 / 240 + pull-ups +60 × 1 | Elite (84) |
+  | Verdensklasse | 195 / 260 / 290 + pull-ups +82,5 × 1 | Olympia (97) |
   | Bare maskiner, enorme tall | beinpress 600, hip thrust 400 … | Beist (69, taket) |
-  | Kvinne, 2 år | 50 / 85 / 105 + 3 pull-ups | Sterk (51) |
-  | Kvinne, verdensklasse | 100 / 165 / 190 + pull-ups +35 × 5 | Olympia (92) |
+  | Kvinne, 2 år | 50 / 85 / 105 + pull-ups +7,5 × 1 | Sterk (52) |
+  | Kvinne, verdensklasse | 100 / 165 / 190 + pull-ups +50 × 1 | Olympia (92) |
 - Nytt beste løft viser et rekordkort med animert poengsum; nytt totalnivå gir fullskjerm «Nivå opp» med konfetti.
 - Merke med fremgang under hilsenen på Hjem, egen nivåside med stigen og hvert løft, og nivå per løft på øvelsessiden.
 

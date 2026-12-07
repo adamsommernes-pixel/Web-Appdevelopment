@@ -1,8 +1,8 @@
 import type { Exercise, Sex } from '../db/types';
-import { countsAsWork, estimate1RM, type SetLike } from './calc';
+import { countsAsWork, type SetLike } from './calc';
 import { t } from '../i18n';
 
-// Styrkenivå: beste beregnede 1RM i nøkkelløft, delt på kroppsvekt, sammenlignet med standarder.
+// Styrkenivå: tyngste faktiske løft (ikke beregnet 1RM) i nøkkelløft, delt på kroppsvekt, sammenlignet med standarder.
 // Rene funksjoner, ingen database. Live-delen ligger i strengthLive.ts.
 
 export type Category = 'push' | 'pull' | 'legs';
@@ -78,7 +78,7 @@ export const STANDARDS: Record<AnchorId, { male: Anchors; female: Anchors; categ
 
 /** Sets som er mer enn så mye over verdensklasse regnes som tastefeil og teller ikke. */
 const IMPLAUSIBLE = 1.5;
-/** Høyeste antall reps som brukes til å beregne 1RM. */
+/** Bare sets med høyst så mange reps teller (samme grense som serveren sjekker mot i 015). */
 export const MAX_REPS = 10;
 
 /**
@@ -165,11 +165,11 @@ export const fallbackBodyweight = (sex: Sex | null) => FALLBACK_BW[sex ?? 'none'
 export interface LiftScore {
   exerciseId: string;
   category: Category;
-  /** Beste beregnede 1RM med kroppsvekt inkludert for pull-ups og dips. */
-  e1rm: number;
+  /** Tyngste faktiske løft (kg), med kroppsvekt inkludert for pull-ups og dips. */
+  best: number;
   score: number;
   tier: Tier;
-  /** Beregnet 1RM (samme måling som e1rm) som trengs for neste nivå, eller null på toppen. */
+  /** Vekt (samme måling som best) som trengs for neste nivå, eller null på toppen. */
   nextTierKg: number | null;
   /** Maskinløft (beinpress, hack squat, beinspark, nedtrekk): gir høyst Sterk. */
   machine: boolean;
@@ -208,23 +208,27 @@ export function isImplausible(s: RankSet, bw: number, sex: Sex | null): boolean 
   return loadOf(s, bw) / bw / rank.factor > world * IMPLAUSIBLE;
 }
 
-/** Beste 1RM per rangert øvelse. Bare arbeidssett med 1–10 reps som ikke er tastefeil teller. */
+/**
+ * Tyngste faktiske løft per rangert øvelse: den høyeste vekten i et arbeidssett, uansett antall reps
+ * (ingen 1RM-beregning). Bare arbeidssett med 1–10 reps som ikke er tastefeil teller.
+ */
 export function bestLifts(sets: RankSet[], bw: number, sex: Sex | null = null): Map<string, number> {
   const best = new Map<string, number>();
   for (const s of sets) {
     const rank = rankOf(s.exercise_id);
     if (!rank || !countsAsWork(s) || s.reps > MAX_REPS || isImplausible(s, bw, sex)) continue;
-    const e = estimate1RM(loadOf(s, bw), s.reps);
-    if (e > (best.get(s.exercise_id) ?? 0)) best.set(s.exercise_id, e);
+    if (s.reps < 1) continue;
+    const load = loadOf(s, bw);
+    if (load > (best.get(s.exercise_id) ?? 0)) best.set(s.exercise_id, load);
   }
   return best;
 }
 
-export function liftScore(exerciseId: string, e1rm: number, bw: number, sex: Sex | null): LiftScore | null {
+export function liftScore(exerciseId: string, best: number, bw: number, sex: Sex | null): LiftScore | null {
   const rank = rankOf(exerciseId);
   if (!rank || bw <= 0) return null;
   const anchors = anchorsFor(rank.anchor, sex);
-  const raw = scoreFromRatio(e1rm / bw / rank.factor, anchors);
+  const raw = scoreFromRatio(best / bw / rank.factor, anchors);
   const machine = !!rank.machine;
   const score = machine ? Math.min(raw, MACHINE_CAP) : raw;
   const tier = tierFor(score);
@@ -235,7 +239,7 @@ export function liftScore(exerciseId: string, e1rm: number, bw: number, sex: Sex
     machine,
     capped,
     category: STANDARDS[rank.anchor].category,
-    e1rm,
+    best,
     score,
     tier,
     nextTierKg: next,
@@ -268,9 +272,9 @@ export function strengthProfile(
   const last = lastTrained(sets);
   const cutoff = now - ACTIVE_DAYS * 24 * 3600 * 1000;
   const lifts: LiftScore[] = [];
-  for (const [id, e1rm] of bestLifts(sets, bw, sex)) {
+  for (const [id, best] of bestLifts(sets, bw, sex)) {
     if (exercises && !exercises.has(id)) continue;
-    const ls = liftScore(id, e1rm, bw, sex);
+    const ls = liftScore(id, best, bw, sex);
     if (!ls) continue;
     const lastAt = last.get(id) ?? null;
     lifts.push({ ...ls, lastAt, active: !!lastAt && Date.parse(lastAt) >= cutoff });
@@ -296,7 +300,7 @@ export interface LevelEvent {
 }
 
 /**
- * Sammenligner før og etter et nytt set. Gir en hendelse bare når settet ga ny beste 1RM
+ * Sammenligner før og etter et nytt set. Gir en hendelse bare når settet ga nytt tyngste løft
  * på en rangert øvelse.
  */
 export function levelEventFor(

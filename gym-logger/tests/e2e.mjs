@@ -81,6 +81,12 @@ async function expectSlide(scope, click, name) {
 }
 const btn = (name, opts = {}) => page.getByRole('button', { name, ...opts });
 const dialog = () => page.getByRole('dialog');
+// Innstillinger ligger bak tannhjulet øverst til høyre i Profil. Settings live behind the gear on Profile.
+const openSettings = async () => {
+  await page.getByRole('navigation').getByRole('link', { name: 'Profil' }).click();
+  await page.getByRole('button', { name: 'Innstillinger', exact: true }).click();
+  await page.getByRole('heading', { name: 'Innstillinger', exact: true }).waitFor();
+};
 
 async function signUp(name, email, password) {
   await btn('Lag konto').click();
@@ -319,6 +325,8 @@ try {
   await btn('Angre set 1').first().waitFor();
   assert.equal(await focused(), 'Vekt set 2 (kg)', 'Enter i reps fullfører og går til neste set');
   await page.getByText('Tyngste').first().waitFor();
+  // Rekorden kom nettopp: merket animeres inn (ikke et banner). The record just happened: the badge animates in.
+  assert.ok((await page.locator('.pr-fresh').count()) > 0, 'ny rekord animeres inn');
   await shot('pr-i-okt');
 
   // 5d. Slett et set og angre
@@ -490,7 +498,7 @@ try {
   await page.getByText('Alle nivåene').click();
   await page.getByText('Olympia', { exact: true }).waitFor();
   await page
-    .getByText(/^1RM .* til /)
+    .getByText(/^Tyngst .* til /)
     .first()
     .waitFor();
   await shot('styrkeniva');
@@ -551,7 +559,7 @@ try {
   {
     const nav = () => page.getByRole('navigation', { name: 'Hovedmeny' });
     // Lokal konto: «Sosial» kan ikke velges i Profil.
-    await nav().getByRole('link', { name: 'Profil' }).click();
+    await openSettings();
     await page.getByRole('radiogroup', { name: 'Kontotype' }).waitFor();
     await page.getByRole('radiogroup', { name: 'Kontotype' }).scrollIntoViewIfNeeded();
     await shot('kontotype');
@@ -573,7 +581,7 @@ try {
     await nav().getByRole('link', { name: 'Hjem' }).click();
     await page.getByText('Denne uka').waitFor();
     assert.equal(await page.getByRole('heading', { name: 'Sosialt er her' }).count(), 0, 'ingen Sosialt-banner på Hjem');
-    await nav().getByRole('link', { name: 'Profil' }).click();
+    await openSettings();
     // En annen bruker (Zara, åpen konto) finnes allerede i den falske Sosialt-lagringen.
     const fakeStore = () => page.evaluate(() => JSON.parse(localStorage.getItem('repgrade-fake-social') ?? 'null'));
     const putFake = (store) => page.evaluate((s) => localStorage.setItem('repgrade-fake-social', JSON.stringify(s)), store);
@@ -1424,7 +1432,7 @@ try {
     await page.reload();
     await nav().getByRole('link', { name: 'Sosialt' }).waitFor();
     // Tilbake til treningskonto: appen er som før
-    await nav().getByRole('link', { name: 'Profil' }).click();
+    await openSettings();
     await page.getByRole('radio', { name: /Trening/ }).click();
     await page.evaluate(() => localStorage.removeItem('repgrade-social-fake'));
     await nav().getByRole('link', { name: 'Historikk' }).waitFor();
@@ -1444,17 +1452,17 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.6' }).count(), 0, 'ingen nyheter på ny telefon');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.7' }).count(), 0, 'ingen nyheter på ny telefon');
   // Oppdatert fra 1.3.0: nyhetene for de siste versjonene (opptil 3) vises, gruppert per versjon, med den nyeste som overskrift
   await page.evaluate(() => localStorage.setItem('repgrade-seen-version', '1.3.0'));
   await page.reload();
-  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.6' }).waitFor();
+  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.7' }).waitFor();
+  await page.getByText('Versjon 2.6.1').waitFor();
   await page.getByText('Versjon 2.6.0').waitFor();
-  await page.getByText('Versjon 2.5.1').waitFor();
-  assert.equal(await page.getByText('Versjon 2.5.0').count(), 0, 'høyst tre versjoner vises');
+  assert.equal(await page.getByText('Versjon 2.5.1').count(), 0, 'høyst tre versjoner vises');
   await page
     .getByRole('dialog')
-    .getByText(/introen vises bare mens appen laster/)
+    .getByText(/Nye rekorder animeres inn/)
     .first()
     .waitFor();
   await shot('nytt-etter-oppdatering');
@@ -1462,7 +1470,7 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.6' }).count(), 0, 'nyhetene vises bare én gang');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.7' }).count(), 0, 'nyhetene vises bare én gang');
 
   // 7. Fremgang og øvelse
   await page.getByRole('navigation').getByRole('link', { name: 'Fremgang' }).click();
@@ -1561,9 +1569,10 @@ try {
   await page.getByRole('navigation').getByRole('link', { name: 'Profil' }).click();
   await page.getByText('Medlem siden').waitFor();
   await shot('profil');
-  await page.getByRole('heading', { name: 'Innstillinger' }).scrollIntoViewIfNeeded();
-  await page.evaluate(() => window.scrollBy(0, -60));
+  await openSettings();
   await shot('innstillinger');
+  await page.getByRole('navigation').getByRole('link', { name: 'Profil' }).click();
+  await page.getByText('Medlem siden').waitFor();
 
   // 9-0. Treningen din: endre mål og dager direkte, og bytt program fra Profil
   await btn(/^Mål: Bli sterkere/).click();
@@ -2048,6 +2057,7 @@ try {
   await btn(/^Økter per uke: 3/).waitFor();
 
   // 9-1. Appfarge: velg blå, se at knapper og grafer følger, og at valget huskes
+  await page.getByRole('button', { name: 'Innstillinger', exact: true }).click();
   await btn(/^Design/).click(); // innstillingene er gruppert og foldet sammen
   await page.getByRole('radiogroup', { name: 'Appfarge' }).getByRole('radio', { name: 'Blå' }).click();
   // Brukerens farge er appens ene aksentfarge: hovedknapper, valgt tilstand og nøkkeltall (--color-accent og --color-mark).
@@ -2063,8 +2073,7 @@ try {
   await page.getByText('Dine rutiner').first().waitFor();
   assert.equal(await accentNow(), '#4d9bf0', 'fargen huskes etter omlasting');
   await shot('hjem-blaa');
-  await page.getByRole('navigation').getByRole('link', { name: 'Profil' }).click();
-  await page.getByText('Medlem siden').waitFor();
+  await openSettings();
   // Lys modus: Utseende → Lys bytter fargene, huskes etter omlasting, og Mørk setter dem tilbake
   await btn(/^Design/).click();
   await page.getByRole('radiogroup', { name: 'Utseende' }).getByRole('radio', { name: 'Lys' }).click();
@@ -2076,7 +2085,7 @@ try {
   assert.equal(await cssAccent(), '#1c1c1e', 'hvit vises som svart i lys modus');
   await shot('lys-profil');
   await page.reload();
-  await page.getByText('Medlem siden').waitFor();
+  await page.getByRole('heading', { name: 'Innstillinger', exact: true }).waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light', 'lys modus huskes');
   await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
   await page.getByRole('heading', { name: 'Dine rutiner' }).waitFor();
@@ -2088,8 +2097,7 @@ try {
   await dialog().getByRole('button', { name: 'Tom økt' }).waitFor();
   await shot('lys-start');
   await dialog().getByRole('button', { name: 'Lukk' }).last().click();
-  await page.getByRole('navigation').getByRole('link', { name: 'Profil' }).click();
-  await page.getByText('Medlem siden').waitFor();
+  await openSettings();
   await btn(/^Design/).click();
   await page.getByRole('radiogroup', { name: 'Utseende' }).getByRole('radio', { name: 'Mørk' }).click();
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
@@ -2241,7 +2249,7 @@ try {
   await btn('Ferdig').click();
 
   // 10b. RepGrade Coach: slås på under Profil, lager dagens økt øverst på Hjem og starter den med vekter
-  await page.getByRole('navigation').getByRole('link', { name: 'Profil' }).click();
+  await openSettings();
   await page.getByRole('switch', { name: 'Bruk RepGrade Coach' }).click();
   await page.getByRole('switch', { name: 'Bruk RepGrade Coach', checked: true }).waitFor();
   await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
@@ -2273,11 +2281,11 @@ try {
   await page.locator('[data-set-row]').nth(3).waitFor(); // Coach-økta har sett fra programmet
   await btn('Avslutt').click();
   await btn('Forkast økt').click();
-  await page.getByRole('navigation').getByRole('link', { name: 'Profil' }).click();
+  await openSettings();
   await page.getByRole('switch', { name: 'Bruk RepGrade Coach' }).click();
 
   // 11. Konto nr. 2 ser ingen data fra konto 1
-  await page.getByRole('navigation').getByRole('link', { name: 'Profil' }).click();
+  await openSettings();
   await btn('Logg ut').click();
   await dialog().getByRole('button', { name: 'Logg ut' }).click();
   await signUp('Kari', 'kari@eksempel.no', 'Kari-passord-99');
@@ -2395,6 +2403,8 @@ try {
   await ep.getByText('Your bodyweight is never shared', { exact: false }).first().waitFor();
   await ep.getByRole('button', { name: 'Back' }).click();
   await ep.getByRole('navigation').getByRole('link', { name: 'Profile' }).click();
+  await ep.getByRole('button', { name: 'Settings', exact: true }).click();
+  await ep.getByRole('heading', { name: 'Settings', exact: true }).waitFor();
   await ep.getByRole('button', { name: /^Design/ }).click();
   await ep.getByRole('radio', { name: 'Norsk' }).click();
   await ep.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();

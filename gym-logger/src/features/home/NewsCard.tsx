@@ -30,7 +30,10 @@ export function SocialsVideoSheet({ open, onClose, onTry }: { open: boolean; onC
             </Button>
           )}
           <p className="text-center text-[13px] text-faint">
-            {t('Du kan bytte når som helst under Profil → Kontotype.', 'You can switch any time under Profile → Account type.')}
+            {t(
+              'Du kan bytte når som helst under Profil → Innstillinger → Kontotype.',
+              'You can switch any time under Profile → Settings → Account type.',
+            )}
           </p>
         </div>
       )}

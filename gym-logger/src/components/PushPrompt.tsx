@@ -123,7 +123,7 @@ export function PushPromptView({
           </Button>
         </div>
         <p className="mt-2 text-center text-[13px] text-faint">
-          {t('Du kan endre dette under Profil når som helst.', 'You can change this under Profile at any time.')}
+          {t('Du kan endre dette under Profil → Innstillinger når som helst.', 'You can change this under Profile → Settings at any time.')}
         </p>
       </div>
     </div>
@@ -244,7 +244,7 @@ export function PushOnboard({ workoutActive, eligible }: { workoutActive: boolea
           </Button>
         </div>
         <p className="mt-2 text-center text-[13px] text-faint">
-          {t('Du kan endre dette under Profil når som helst.', 'You can change this under Profile at any time.')}
+          {t('Du kan endre dette under Profil → Innstillinger når som helst.', 'You can change this under Profile → Settings at any time.')}
         </p>
       </div>
     </div>
