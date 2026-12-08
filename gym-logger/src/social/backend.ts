@@ -75,6 +75,11 @@ export interface SocialBackend {
   unpublish(id: string): Promise<void>;
   /** Økter du kan se (også dine egne), nyeste først. `before`: started_at for neste side. */
   feed(opts?: { before?: string; limit?: number; userId?: string }): Promise<Activity[]>;
+  /**
+   * Starttid og varighet for en persons delte økter fra `since` (til timer-per-uke-grafen). Samme regler som feeden.
+   * Start time and duration of someone's shared workouts since `since`, for the hours-per-week chart. Same rules as the feed.
+   */
+  activityTimes(userId: string, since: string): Promise<{ started_at: string; duration_s: number }[]>;
   reactions(keys: { owner: string; id: string }[]): Promise<Reaction[]>;
   /** Laster opp forsidebildet til en økt (JPEG) og gir stien som lagres i data.photo. Upload a cover photo. */
   uploadPhoto(activityId: string, jpeg: Blob): Promise<string>;

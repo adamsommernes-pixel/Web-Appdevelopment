@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Card, IconButton, PRBadge, Sheet, ActionList } from '../../components/ui';
 import { Avatar } from '../../components/widgets';
@@ -16,6 +16,7 @@ import type { FeedItem } from '../../social/feed';
 import { errorText } from '../../social/store';
 import { setShared } from '../../social/publish';
 import { ReactionsSheet } from './ReactionsSheet';
+import { useExerciseMap } from '../workout/ExercisePicker';
 import { locale, t } from '../../i18n';
 
 const BUILTIN = new Set(BUILTIN_EXERCISES.map((e) => e.id));
@@ -104,9 +105,10 @@ export function ActivityCard({
           // Som Hevy: bildet først, sveip til venstre for øvelsene. Begge åpner økta.
           <PhotoCarousel photoUrl={item.photoUrl} exercises={d.exercises} onOpen={open} />
         ) : (
-          <button type="button" onClick={open} className="block w-full px-4 pb-1 text-left" aria-label={t('Åpne økta', 'Open the workout')}>
+          // Hver øvelse åpner din egen side for den øvelsen. Each exercise opens your own page for it.
+          <div className="px-4 pb-1">
             <ExerciseLines exercises={d.exercises.slice(0, SHOWN)} unit={unit} />
-          </button>
+          </div>
         )}
         <div className="px-4 pb-3">
           <button type="button" className="mt-1 text-sm text-muted" onClick={open}>
@@ -196,23 +198,43 @@ export function ActivityCard({
 
 type Exercises = FeedItem['activity']['data']['exercises'];
 
-/** Én linje per øvelse: navn, antall sett og beste sett. One line per exercise. */
+/**
+ * Lenke til din egen side for øvelsen, når du har den (innebygde øvelser, og egne med samme id).
+ * Andres egne øvelser finnes ikke hos deg, og blir vanlig tekst. Links to your own page for the exercise when you have it.
+ */
+function ExerciseLink({ id, mine, className, children }: { id: string; mine: boolean; className: string; children: ReactNode }) {
+  if (!mine) return <span className={className}>{children}</span>;
+  return (
+    <Link to={`/exercise/${id}`} className={`press-row -mx-2 rounded-lg px-2 active:bg-raised ${className}`} data-exercise-link={id}>
+      {children}
+    </Link>
+  );
+}
+
+/** Én linje per øvelse: navn, antall sett og beste sett. Trykk åpner øvelsen. One line per exercise; tap opens it. */
 export function ExerciseLines({ exercises, unit }: { exercises: Exercises; unit: 'kg' | 'lbs' }) {
+  const exMap = useExerciseMap();
   return (
     <ul className="mt-2 divide-y divide-rule" data-compact-workout>
       {exercises.map((e, i) => {
         const work = e.sets.filter((x) => x.set_type !== 'warmup');
         const top = work.reduce<(typeof work)[number] | null>((m, x) => (!m || x.weight > m.weight ? x : m), null);
         return (
-          <li key={`${e.exercise_id}-${i}`} className="flex items-baseline justify-between gap-3 py-1.5 text-sm">
-            <span className="min-w-0 truncate">
-              {nameOf(e.exercise_id, e.name)}
-              {e.sets.some((x) => x.pr) && <Icon name="trophy" size={13} className="ml-1.5 inline -translate-y-px text-mark" />}
-            </span>
-            <span className="font-num shrink-0 text-pencil">
-              {work.length} {t('sett', work.length === 1 ? 'set' : 'sets')}
-              {top ? ` · ${formatSetShort(top, e.kind, unit)}` : ''}
-            </span>
+          <li key={`${e.exercise_id}-${i}`}>
+            <ExerciseLink
+              id={e.exercise_id}
+              mine={exMap.has(e.exercise_id)}
+              className="flex items-baseline justify-between gap-3 py-1.5 text-sm"
+            >
+              <span className="min-w-0 truncate">
+                {nameOf(e.exercise_id, e.name)}
+                {e.sets.some((x) => x.pr) && <Icon name="trophy" size={13} className="ml-1.5 inline -translate-y-px text-mark" />}
+              </span>
+              <span className="font-num shrink-0 text-pencil">
+                {work.length} {t('sett', work.length === 1 ? 'set' : 'sets')}
+                {top ? ` · ${formatSetShort(top, e.kind, unit)}` : ''}
+              </span>
+            </ExerciseLink>
           </li>
         );
       })}
@@ -222,16 +244,19 @@ export function ExerciseLines({ exercises, unit }: { exercises: Exercises; unit:
 
 /** Alle øvelser med alle sett, oppvarming (W) og rekorder. Every exercise with every set. */
 export function WorkoutSets({ exercises, unit }: { exercises: Exercises; unit: 'kg' | 'lbs' }) {
+  const exMap = useExerciseMap();
   return (
     <ul className="flex flex-col gap-4" data-full-workout>
       {exercises.map((e, i) => {
         let n = 0;
+        const mine = exMap.has(e.exercise_id);
         return (
           <li key={`${e.exercise_id}-${i}`}>
-            <div className="flex items-center gap-2 font-medium">
+            <ExerciseLink id={e.exercise_id} mine={mine} className="flex min-h-9 items-center gap-2 font-medium">
               <MuscleDot group={group(e.muscle_group)} />
-              <span className="truncate">{nameOf(e.exercise_id, e.name)}</span>
-            </div>
+              <span className="min-w-0 flex-1 truncate">{nameOf(e.exercise_id, e.name)}</span>
+              {mine && <Icon name="chevron" size={16} className="shrink-0 text-faint" />}
+            </ExerciseLink>
             <ol className="mt-1 flex flex-col gap-0.5 pl-4">
               {e.sets.map((s, j) => {
                 const label = SET_TYPE_SHORT[s.set_type] || String(++n);

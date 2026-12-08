@@ -102,6 +102,19 @@ describe('aktivitet og følging', () => {
     expect((await as('B').notifications()).map((n) => n.kind)).toContain('follow_accepted');
   });
 
+  it('timer per uke: bare økter du kan se, bare tid', async () => {
+    const since = ago(24 * 90);
+    expect(await as('D').activityTimes('A', since)).toEqual([]); // privat, følger ikke
+    expect((await as('D').activityTimes('C', since)).map((x) => x.duration_s)).toEqual([data(1000).duration_s]); // åpen
+    await as('B').follow('A');
+    expect(await as('B').activityTimes('A', since)).toEqual([]);
+    await as('A').acceptFollower('B');
+    const rows = await as('B').activityTimes('A', since);
+    expect(rows).toHaveLength(1);
+    expect(Object.keys(rows[0]).sort()).toEqual(['duration_s', 'started_at']);
+    expect(await as('B').activityTimes('A', ago(1))).toEqual([]); // eldre enn since
+  });
+
   it('åpen konto: følging godtas med en gang, og bytte til åpen godtar ventende', async () => {
     expect(await as('B').follow('C')).toBe('accepted');
     await as('D').follow('A');

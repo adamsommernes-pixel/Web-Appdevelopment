@@ -451,6 +451,13 @@ export function createFakeSocial(
         .sort((a, b) => b.started_at.localeCompare(a.started_at))
         .slice(0, limit);
     },
+    async activityTimes(userId, since) {
+      const s = read();
+      const u = me();
+      return s.activities
+        .filter((a) => a.user_id === userId && canSee(s, u, a.user_id) && a.started_at >= since)
+        .map((a) => ({ started_at: a.started_at, duration_s: a.data.duration_s }));
+    },
     async reactions(keys) {
       const s = read();
       const u = me();

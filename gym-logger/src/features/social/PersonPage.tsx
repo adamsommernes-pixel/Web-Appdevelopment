@@ -15,6 +15,7 @@ import { setSocialMode, useSocialMode } from '../../lib/socialMode';
 import { FollowButton } from './FollowButton';
 import { ReportSheet } from './ReportSheet';
 import { FeedList } from './FeedList';
+import { PersonHours } from './PersonHours';
 import { FollowCounts } from './FollowCounts';
 import { BadgeRow } from './BadgeRow';
 import { openSocialTab } from './SocialPage';
@@ -161,15 +162,22 @@ export function PersonPage() {
         </div>
       </div>
 
-      <div className="border-t border-line pt-4">
+      <div>
         {self || rel === 'following' || person.visibility === 3 ? (
-          <FeedList userId={person.user_id} />
+          <>
+            <PersonHours userId={person.user_id} name={person.display_name} />
+            <div className="border-t border-line pt-4">
+              <FeedList userId={person.user_id} />
+            </div>
+          </>
         ) : (
-          <EmptyState
-            icon="lock"
-            title={t('Privat profil', 'Private profile')}
-            text={t('Følg for å se øktene og nivået.', 'Follow to see their workouts and level.')}
-          />
+          <div className="border-t border-line pt-4">
+            <EmptyState
+              icon="lock"
+              title={t('Privat profil', 'Private profile')}
+              text={t('Følg for å se øktene og nivået.', 'Follow to see their workouts and level.')}
+            />
+          </div>
         )}
       </div>
 
