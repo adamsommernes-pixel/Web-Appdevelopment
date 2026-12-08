@@ -47,6 +47,9 @@ writeFileSync(
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`,
 );
 writeFileSync(`${out}/robots.txt`, `User-agent: *\nAllow: /\nSitemap: ${siteUrl}sitemap.xml\n`);
+// Skjult mappe med reklamevideoer til sosiale medier (Buffer henter dem herfra). Ikke lenket, ikke i sitemap; siden har noindex.
+// Hidden folder with promo videos for social media (Buffer fetches them from here). Not linked, not in the sitemap.
+cpSync('landing/promo', `${out}/promo`, { recursive: true });
 // Fontene ligger hos oss (ingen Google Fonts), så besøkende ikke sendes til tredjeparter.
 const fonts = {
   'space-grotesk-700.woff2': '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2',
