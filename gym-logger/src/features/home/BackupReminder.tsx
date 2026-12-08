@@ -39,6 +39,7 @@ export function BackupReminder() {
       </div>
       <div className="mt-3 flex gap-2">
         <Button
+          variant="secondary"
           icon="download"
           className="flex-1"
           onClick={async () => {

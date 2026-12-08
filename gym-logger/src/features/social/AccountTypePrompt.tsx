@@ -69,7 +69,7 @@ export function AccountTypePrompt() {
           </div>
           <button
             type="button"
-            className="mt-4 flex w-full items-center justify-center gap-2 text-sm font-semibold text-accent"
+            className="mt-4 flex w-full items-center justify-center gap-2 text-sm font-semibold text-accent-ink"
             onClick={() => setVideo(true)}
           >
             <Icon name="play" size={16} />

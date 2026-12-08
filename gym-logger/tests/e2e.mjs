@@ -482,6 +482,7 @@ try {
 
   // 5b1. Gjenta en tidligere økt (ikke bare forrige)
   await btn('Start økt').click();
+  await dialog().getByRole('button', { name: 'Flere valg' }).click(); // sjeldne valg ligger bak «Flere valg»
   await dialog()
     .getByRole('button', { name: /Gjenta en tidligere økt/ })
     .click();
@@ -517,10 +518,10 @@ try {
   const bodyMap = page.getByRole('img', { name: /^Trent: .*bein/ });
   await bodyMap.waitFor();
   assert.match(await bodyMap.getAttribute('aria-label'), /Ikke trent: .*bryst/);
-  await btn('Bein', { exact: true }).click();
+  await btn(/^Bein/).click();
   await page
     .getByRole('status')
-    .filter({ hasText: /Bein · .*sets siste 3 måneder/ })
+    .filter({ hasText: /Bein · .*sett siste 3 måneder/ })
     .waitFor();
   await page.waitForTimeout(350);
   await page
@@ -1459,17 +1460,17 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.9' }).count(), 0, 'ingen nyheter på ny telefon');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.10' }).count(), 0, 'ingen nyheter på ny telefon');
   // Oppdatert fra 1.3.0: nyhetene for de siste versjonene (opptil 3) vises, gruppert per versjon, med den nyeste som overskrift
   await page.evaluate(() => localStorage.setItem('repgrade-seen-version', '1.3.0'));
   await page.reload();
-  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.9' }).waitFor();
+  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.10' }).waitFor();
+  await page.getByText('Versjon 2.9.1').waitFor();
   await page.getByText('Versjon 2.9.0').waitFor();
-  await page.getByText('Versjon 2.8.0').waitFor();
-  assert.equal(await page.getByText('Versjon 2.7.0').count(), 0, 'høyst tre versjoner vises');
+  assert.equal(await page.getByText('Versjon 2.8.0').count(), 0, 'høyst tre versjoner vises');
   await page
     .getByRole('dialog')
-    .getByText(/Neste økt står nå rett under/)
+    .getByText(/Lettere å lese i lys modus/)
     .first()
     .waitFor();
   await shot('nytt-etter-oppdatering');
@@ -1477,7 +1478,7 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.9' }).count(), 0, 'nyhetene vises bare én gang');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.10' }).count(), 0, 'nyhetene vises bare én gang');
 
   // 7. Fremgang og øvelse
   await page.getByRole('navigation').getByRole('link', { name: 'Fremgang' }).click();
@@ -1551,6 +1552,7 @@ try {
 
   // 8b. Etterregistrert økt fra forrige uke (påvirker ikke ukemålet), så endre den i historikken
   await btn('Start økt').click();
+  await btn('Flere valg').click();
   await btn(/Logg tidligere økt/).click();
   await page.locator('#past-date').fill(isoDay(8));
   await btn('Start registrering').click();
@@ -1620,7 +1622,8 @@ try {
       .getByRole('heading', { level: 2 })
       .innerText();
   assert.equal(await firstRoutine(), 'Push');
-  await btn('Flytt opp: Pull', { exact: true }).click();
+  await btn('Valg for rutine: Pull', { exact: true }).click(); // rekkefølge, mappe og slett ligger i menyen
+  await dialog().getByRole('button', { name: 'Flytt opp' }).click();
   await page.waitForTimeout(300);
   assert.equal(await firstRoutine(), 'Pull');
   await page.getByRole('listitem').first().getByText('Står for tur').waitFor();
@@ -1628,7 +1631,8 @@ try {
   // 8b. Mapper: programmet havner i en mappe; flytt en rutine til en ny mappe, fold sammen, gi nytt navn og fjern
   const ppl = page.locator('section[data-folder="Push / Pull / Bein ×2"]');
   await ppl.getByRole('heading', { name: 'Push B', exact: true }).waitFor();
-  await btn('Flytt til mappe: Bein B', { exact: true }).click();
+  await btn('Valg for rutine: Bein B', { exact: true }).click();
+  await dialog().getByRole('button', { name: 'Flytt til mappe' }).click();
   await btn('Ny mappe …').click();
   await page.getByLabel('Navn på mappen').fill('Beindager');
   await btn('Lagre').click();
@@ -1660,7 +1664,8 @@ try {
   await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
   assert.equal(await page.locator('section[data-folder="Bein"]').count(), 0, 'mappen er fjernet, rutinen beholdt');
   // Slett mappen med rutinene: rutinen forsvinner, og «Angre» henter alt tilbake
-  await btn('Flytt til mappe: Bein B', { exact: true }).click();
+  await btn('Valg for rutine: Bein B', { exact: true }).click();
+  await dialog().getByRole('button', { name: 'Flytt til mappe' }).click();
   await btn('Ny mappe …').click();
   await page.getByLabel('Navn på mappen').fill('Slett meg');
   await btn('Lagre').click();
@@ -1677,7 +1682,8 @@ try {
   await dialog().getByRole('button', { name: 'Fjern mappen, behold rutinene' }).click();
   await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
   // Slett én rutine fra lista, og angre
-  await btn('Slett rutine: Bein B', { exact: true }).click();
+  await btn('Valg for rutine: Bein B', { exact: true }).click();
+  await dialog().getByRole('button', { name: 'Slett rutine' }).click();
   await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor({ state: 'detached' });
   await btn('Angre').click();
   await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
@@ -2130,7 +2136,7 @@ try {
   assert.equal(backup.version, 2);
   assert.ok(backup.tables.sets.length >= 2, `backupen har sets (${backup.tables.sets.length})`);
   await page.getByText(/Siste backup:/).waitFor();
-  const [csvDl] = await Promise.all([page.waitForEvent('download'), btn('Eksporter sets til regneark (CSV)').click()]);
+  const [csvDl] = await Promise.all([page.waitForEvent('download'), btn('Eksporter sett til regneark (CSV)').click()]);
   const csv = await readFile(await csvDl.path(), 'utf8');
   assert.match(csv, /date,workout,exercise,set,type,weight_kg,reps,distance_km,pr/);
   assert.match(csv, /Knebøy,1,normal,100,5/);

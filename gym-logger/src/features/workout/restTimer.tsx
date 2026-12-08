@@ -81,7 +81,7 @@ async function nextSetText(): Promise<string> {
     const s = nextPendingSet(wes, await setsForWorkout(w.id));
     if (!s) return t('Økta er ferdig. Bra jobba!', 'Workout done. Nice work!');
     const ex = await db.exercises.get(s.exercise_id);
-    return `${exerciseName(ex)} – ${t('neste set', 'next set')}`;
+    return `${exerciseName(ex)} – ${t('neste sett', 'next set')}`;
   } catch {
     return '';
   }
@@ -140,7 +140,8 @@ export function RestTimerBar() {
     const ex = await db.exercises.get(s.exercise_id);
     const kind = ex?.kind ?? 'weight';
     const empty = s.reps === 0 && s.weight === 0 && !s.distance_km;
-    return empty ? exerciseName(ex) : `${exerciseName(ex)} ${formatSet(s, kind, unit)}`;
+    // Vekt og reps først: det er det du trenger når du laster stanga. Load first: what you need at the bar.
+    return { load: empty ? null : formatSet(s, kind, unit), name: exerciseName(ex) };
   }, [!!timer, unit]);
 
   useEffect(() => {
@@ -162,42 +163,49 @@ export function RestTimerBar() {
       <div className="h-0.5 bg-line" aria-hidden="true">
         <div className="h-full bg-accent" style={{ width: `${frac * 100}%`, transition: 'width 250ms linear' }} />
       </div>
-      <div className="mx-auto flex w-full max-w-xl items-center gap-2 px-3.5 py-2">
-        <div className="min-w-0 flex-1">
-          <div className={`font-num text-[28px] leading-tight font-bold ${done ? 'text-accent' : ''}`}>
-            {done ? t('Klar for neste set', 'Ready for the next set') : duration(remaining)}
+      <div className="mx-auto w-full max-w-xl px-3.5 py-2">
+        <div className="flex items-center gap-2">
+          <div className={`font-num min-w-0 flex-1 text-[28px] leading-tight font-bold ${done ? 'text-accent-ink' : ''}`}>
+            {done ? t('Klar for neste sett', 'Ready for the next set') : duration(remaining)}
           </div>
-          {next && (
-            <div className="truncate text-[15px] text-muted">
-              {t('Neste', 'Next')}: <span className="text-ink">{next}</span>
-            </div>
+          {!done && (
+            <>
+              <button
+                type="button"
+                className="font-num press min-h-11 rounded-full bg-raised px-3 text-[15px]"
+                onClick={() => void adjustRest(-15)}
+              >
+                −15
+              </button>
+              <button
+                type="button"
+                className="font-num press min-h-11 rounded-full bg-raised px-3 text-[15px]"
+                onClick={() => void adjustRest(15)}
+              >
+                +15
+              </button>
+            </>
           )}
+          <button
+            type="button"
+            className="press min-h-11 rounded-full px-3 text-[15px] font-semibold text-accent-ink"
+            onClick={() => void stopRest()}
+          >
+            {done ? 'OK' : t('Hopp over', 'Skip')}
+          </button>
         </div>
-        {!done && (
-          <>
-            <button
-              type="button"
-              className="font-num press min-h-11 rounded-full bg-raised px-3.5 text-[15px]"
-              onClick={() => void adjustRest(-15)}
-            >
-              −15
-            </button>
-            <button
-              type="button"
-              className="font-num press min-h-11 rounded-full bg-raised px-3.5 text-[15px]"
-              onClick={() => void adjustRest(15)}
-            >
-              +15
-            </button>
-          </>
+        {/* Egen linje i full bredde, så vekten aldri kuttes av knappene. Own full-width line, never cut off. */}
+        {next && (
+          <div className="truncate text-[15px] text-muted" data-rest-next>
+            {t('Neste', 'Next')}: {next.load && <span className="font-num font-semibold text-ink">{next.load}</span>}
+            {next.load ? ' · ' : ''}
+            {next.name}
+          </div>
         )}
-        <button
-          type="button"
-          className="press min-h-11 rounded-full px-3 text-[15px] font-semibold text-accent"
-          onClick={() => void stopRest()}
-        >
-          {done ? 'OK' : t('Hopp over', 'Skip')}
-        </button>
+        {/* Skjermlesere får beskjed når hvilen er over. Screen readers hear when rest is over. */}
+        <span className="sr-only" aria-live="polite">
+          {done ? t('Hvilen er over', 'Rest is over') : ''}
+        </span>
       </div>
     </div>
   );

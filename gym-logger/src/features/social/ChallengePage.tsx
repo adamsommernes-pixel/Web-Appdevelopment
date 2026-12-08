@@ -88,7 +88,7 @@ export function ChallengePage() {
   return (
     <Page title={c.title} back>
       <Card className="p-3.5">
-        <div className="text-sm font-semibold text-accent">{kindName(c.kind)}</div>
+        <div className="text-sm font-semibold text-accent-ink">{kindName(c.kind)}</div>
         <p className="mt-1 text-sm text-muted">{kindText(c.kind, c.target, c.exercise_id)}</p>
         <p className="mt-2 text-[13px] text-faint">
           {dateShort(c.starts_at)} – {dateShort(c.ends_at)} · {phase === 'ended' ? t('Ferdig', 'Finished') : timeLeft(c)}

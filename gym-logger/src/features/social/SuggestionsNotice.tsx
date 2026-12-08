@@ -42,7 +42,7 @@ export function SuggestionsNotice() {
       className="pt-safe pb-safe fixed inset-0 z-[80] flex animate-fade items-end justify-center bg-black/75 sm:items-center"
     >
       <div className="w-full max-w-xl animate-sheet rounded-t-2xl border-t border-line bg-surface px-5 pt-6 pb-6 sm:rounded-2xl">
-        <span className="grid size-12 place-items-center rounded-xl bg-accent-soft text-accent">
+        <span className="grid size-12 place-items-center rounded-xl bg-accent-soft text-accent-ink">
           <Icon name="users" size={24} />
         </span>
         <h2 id="sugg-notice-title" className="mt-3 text-2xl font-bold">
@@ -56,18 +56,18 @@ export function SuggestionsNotice() {
         </p>
         <ul className="mt-3 flex flex-col gap-2 text-sm">
           <li className="flex gap-2">
-            <Icon name="check" size={18} className="mt-0.5 shrink-0 text-accent" />
+            <Icon name="check" size={18} className="mt-0.5 shrink-0 text-accent-ink" />
             {t('Andre ser bare navnet, @brukernavnet og fargen din.', 'Others only see your name, @username and colour.')}
           </li>
           <li className="flex gap-2">
-            <Icon name="check" size={18} className="mt-0.5 shrink-0 text-accent" />
+            <Icon name="check" size={18} className="mt-0.5 shrink-0 text-accent-ink" />
             {t(
               'Øktene og nivået ditt er fortsatt skjult til du godtar en forespørsel.',
               'Your workouts and level stay hidden until you accept a request.',
             )}
           </li>
           <li className="flex gap-2">
-            <Icon name="check" size={18} className="mt-0.5 shrink-0 text-accent" />
+            <Icon name="check" size={18} className="mt-0.5 shrink-0 text-accent-ink" />
             {t(
               'Du kan slå det av når som helst under Profil → Vis meg i forslag.',
               'You can turn it off any time under Profile → Show me in suggestions.',

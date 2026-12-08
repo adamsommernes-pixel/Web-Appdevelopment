@@ -138,7 +138,7 @@ export function HistoryList() {
                         className="grid size-11 shrink-0 place-content-center rounded-xl bg-raised text-center text-ink"
                         aria-hidden="true"
                       >
-                        <span className="text-[10px] leading-none font-semibold uppercase opacity-70">{tile.weekday}</span>
+                        <span className="text-[11px] leading-none font-semibold uppercase opacity-70">{tile.weekday}</span>
                         <span className="font-num text-lg leading-tight">{tile.day}</span>
                       </span>
                       {/* Én post i dagboka: navn og én linje tall. One diary entry. */}

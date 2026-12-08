@@ -31,7 +31,7 @@ function LocalNote() {
   if (backend.kind !== 'local') return null;
   return (
     <p className="mt-6 flex gap-2 rounded-xl bg-surface p-3 text-sm text-muted">
-      <Icon name="lock" size={18} className="mt-0.5 shrink-0 text-accent" />
+      <Icon name="lock" size={18} className="mt-0.5 shrink-0 text-accent-ink" />
       {t(
         'Kontoen og øktene lagres på denne enheten, med kryptert passord. Sky-synk mellom enheter kan slås på senere.',
         'Your account and workouts are stored on this device, with an encrypted password. Cloud sync between devices can be turned on later.',
@@ -109,7 +109,7 @@ export function SignUp() {
         <div className="rounded-xl bg-surface p-4" data-sent-to>
           <div className="text-sm text-muted">{t('Sendt til', 'Sent to')}</div>
           <div className="mt-0.5 flex items-center gap-2 text-lg font-semibold break-all">
-            <Icon name="check" size={18} className="shrink-0 text-accent" />
+            <Icon name="check" size={18} className="shrink-0 text-accent-ink" />
             {email.trim()}
           </div>
           <p className="mt-2 text-[13px] text-faint">
@@ -231,7 +231,7 @@ export function SignUp() {
       </form>
       <p className="mt-6 text-center text-muted">
         {t('Har du konto?', 'Already have an account?')}{' '}
-        <Link to="/login" className="font-semibold text-accent">
+        <Link to="/login" className="font-semibold text-accent-ink">
           {t('Logg inn', 'Log in')}
         </Link>
       </p>
@@ -367,7 +367,7 @@ export function Login() {
       </form>
       <p className="mt-6 text-center text-muted">
         {t('Ny her?', 'New here?')}{' '}
-        <Link to="/signup" className="font-semibold text-accent">
+        <Link to="/signup" className="font-semibold text-accent-ink">
           {t('Lag konto', 'Create account')}
         </Link>
       </p>

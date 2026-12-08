@@ -91,7 +91,7 @@ export function FoodPage() {
       <section className="home-block mb-4">
         <DaySummary sum={sum} goal={goal} />
         {!goal && (
-          <button type="button" className="mt-2 text-sm text-accent underline" onClick={() => setGoalOpen(true)}>
+          <button type="button" className="mt-2 text-sm text-accent-ink underline" onClick={() => setGoalOpen(true)}>
             {t('Sett et mål for dagen', 'Set a daily goal')}
           </button>
         )}

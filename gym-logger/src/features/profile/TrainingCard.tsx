@@ -87,7 +87,7 @@ export function TrainingCard() {
               className={`flex items-start gap-3 rounded-xl border p-3 text-left ${p.goal === g ? 'border-accent bg-accent-soft/30' : 'border-transparent bg-raised'}`}
               aria-pressed={p.goal === g}
             >
-              <Icon name={GOAL_INFO[g].icon} className="mt-0.5 text-accent" />
+              <Icon name={GOAL_INFO[g].icon} className="mt-0.5 text-accent-ink" />
               <span>
                 <span className="block font-semibold">{GOAL_LABEL[g]}</span>
                 <span className="block text-sm text-muted">{GOAL_INFO[g].text}</span>
@@ -122,7 +122,7 @@ export function TrainingCard() {
         </div>
         <Link
           to={`/programs?days=${Math.min(6, Math.max(2, p.weekly_target))}`}
-          className="mt-4 block text-center text-sm font-semibold text-accent"
+          className="mt-4 block text-center text-sm font-semibold text-accent-ink"
           onClick={() => setEditing(null)}
         >
           {t('Finn et program for dette antallet dager →', 'Find a program for this many days →')}
@@ -181,7 +181,7 @@ function Row({
         {label}
       </span>
       <span className="min-w-0 flex-1 truncate text-right">{value}</span>
-      {action && <span className="text-sm font-medium text-accent">{action}</span>}
+      {action && <span className="text-sm font-medium text-accent-ink">{action}</span>}
     </>
   );
   const cls = 'flex min-h-12 w-full items-center gap-3 px-3.5 py-3 text-left active:bg-line';

@@ -1,27 +1,57 @@
 {
-  "version": "2.9.1",
+  "version": "2.10.0",
   "headline": {
-    "nb": "RepGrade 2.9.1: Tydeligere personvern",
-    "en": "RepGrade 2.9.1: Clearer privacy"
+    "nb": "RepGrade 2.10.0",
+    "en": "RepGrade 2.10.0"
   },
   "items": [
     {
       "icon": "check",
-      "nb": "Når du lager konto, bekrefter du at du er 13 år eller eldre",
-      "en": "When you create an account, you confirm that you are 13 or older"
+      "nb": "Lettere å lese i lys modus: fargen din og grå tekst er mørkere der det trengs, så alt er lesbart mot hvit bakgrunn",
+      "en": "Easier to read in light mode: your colour and grey text are darker where needed, so everything is readable on white"
     },
     {
       "icon": "check",
-      "nb": "Kroppsdata i skyen krever nå at du er 16 år eller eldre, ellers blir de på telefonen",
-      "en": "Body data in the cloud now needs you to be 16 or older; otherwise it stays on your phone"
+      "nb": "Når du avslutter, sier appen fra om sett du trolig har gjort men glemt å huke av, øvelse for øvelse",
+      "en": "When you finish, the app points out sets you probably did but forgot to tick, exercise by exercise"
     },
     {
-      "icon": "check",
-      "nb": "Personvernerklæringen forklarer pausevarsler og når data kan behandles utenfor EU, og viser riktige menyveier etter at Innstillinger fikk egen side",
-      "en": "The privacy policy explains rest notifications and when data may be processed outside the EU, and shows the right menu paths now that Settings has its own page"
+      "icon": "play",
+      "nb": "Start: neste rutine er den store knappen, og sjeldne valg ligger under «Flere valg». Hvilelinja viser vekt og reps for neste sett",
+      "en": "Start: your next routine is the big button, and rare options sit under “More options”. The rest bar shows weight and reps for the next set"
+    },
+    {
+      "icon": "list",
+      "nb": "Rutiner: flytt, mappe og slett ligger i en meny på hver rutine, så bare «Start økt» står igjen på kortet",
+      "en": "Routines: move, folder and delete sit in a menu on each routine, so only “Start workout” stays on the card"
+    },
+    {
+      "icon": "info",
+      "nb": "Trykk på (i) for å se hva 1RM, rekord og volum betyr",
+      "en": "Tap (i) to see what 1RM, PR and volume mean"
     }
   ],
   "history": [
+    {
+      "version": "2.9.1",
+      "items": [
+        {
+          "icon": "check",
+          "nb": "Når du lager konto, bekrefter du at du er 13 år eller eldre",
+          "en": "When you create an account, you confirm that you are 13 or older"
+        },
+        {
+          "icon": "check",
+          "nb": "Kroppsdata i skyen krever nå at du er 16 år eller eldre, ellers blir de på telefonen",
+          "en": "Body data in the cloud now needs you to be 16 or older; otherwise it stays on your phone"
+        },
+        {
+          "icon": "check",
+          "nb": "Personvernerklæringen forklarer pausevarsler og når data kan behandles utenfor EU, og viser riktige menyveier etter at Innstillinger fikk egen side",
+          "en": "The privacy policy explains rest notifications and when data may be processed outside the EU, and shows the right menu paths now that Settings has its own page"
+        }
+      ]
+    },
     {
       "version": "2.9.0",
       "headline": {

@@ -106,7 +106,7 @@ export function SocialSetup({
   const hint: Record<Check, { text: string; tone: string } | null> = {
     idle: null,
     checking: { text: t('Sjekker …', 'Checking …'), tone: 'text-faint' },
-    free: { text: t('Ledig', 'Available'), tone: 'text-accent' },
+    free: { text: t('Ledig', 'Available'), tone: 'text-accent-ink' },
     taken: { text: t('Opptatt. Prøv et annet.', 'Taken. Try another.'), tone: 'text-danger' },
     invalid: {
       text: t('3–20 tegn: små bokstaver, tall, _ og punktum.', '3–20 characters: lowercase letters, numbers, _ and dots.'),

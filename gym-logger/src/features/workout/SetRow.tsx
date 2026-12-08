@@ -239,7 +239,8 @@ export function SetRow({
         </button>
         <button
           type="button"
-          className="font-num truncate text-left text-sm text-pencil active:text-muted"
+          // Prikket strek under: trykk for å bruke forrige gang. Dotted underline: tap to reuse last time.
+          className={`font-num truncate text-left text-sm text-pencil active:text-muted ${previous ? 'underline decoration-dotted decoration-1 underline-offset-4' : ''}`}
           aria-label={previous ? `${t('Bruk forrige', 'Use previous')}: ${prevLabel}` : t('Ingen forrige', 'No previous')}
           onClick={() =>
             previous && void updateSet(set.id, { weight: previous.weight, reps: previous.reps, distance_km: previous.distance_km ?? null })

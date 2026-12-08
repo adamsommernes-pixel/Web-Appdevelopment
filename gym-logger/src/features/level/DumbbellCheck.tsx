@@ -51,7 +51,7 @@ export function DumbbellCheck({ only }: { only?: string }) {
           <div className="mt-2 flex gap-4 pl-6">
             <button
               type="button"
-              className="font-semibold text-accent"
+              className="font-semibold text-accent-ink"
               onClick={async () => {
                 const prev = await halveSetWeights(await setIdsForExercise(x.dumbbell));
                 void setSetting('dumbbellChecked', [...checked, x.dumbbell]);

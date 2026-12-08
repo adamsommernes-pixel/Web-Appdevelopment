@@ -104,7 +104,7 @@ export function OAuthConsent({ id, user, onDone }: { id: string; user: AuthUser;
           <section className="bubble mt-5 divide-y divide-line">
             {CONNECTOR_SEES.map((row) => (
               <div key={row.icon} className="flex items-center gap-3 px-4 py-3">
-                <Icon name={row.icon} size={20} className="shrink-0 text-accent" />
+                <Icon name={row.icon} size={20} className="shrink-0 text-accent-ink" />
                 <span>{t(row.nb, row.en)}</span>
               </div>
             ))}

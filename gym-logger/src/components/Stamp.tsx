@@ -11,7 +11,7 @@ export function Stamp({ date, prs, label }: { date: string; prs: number; label?:
   return (
     <div className="shrink-0 -rotate-[10deg]" data-stamp>
       <div
-        className="grid size-[6.5rem] animate-stamp place-items-center rounded-full border-[3px] border-mark text-mark"
+        className="grid size-[6.5rem] animate-stamp place-items-center rounded-full border-[3px] border-mark text-mark-ink"
         role="img"
         aria-label={`${text} ${dd}${prs ? `, ${prs} ${t('rekorder', 'records')}` : ''}`}
       >

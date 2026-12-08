@@ -104,7 +104,7 @@ export function Summary() {
         {(
           [
             [t('Varighet', 'Duration'), durationShort(minutes)],
-            ['Sets', <CountUp key="sets" value={sets.length} format={(n) => String(Math.round(n))} />],
+            [t('Sett', 'Sets'), <CountUp key="sets" value={sets.length} format={(n) => String(Math.round(n))} />],
             [`${t('Volum', 'Volume')} (${unit})`, <CountUp key="vol" value={toDisplay(vol, unit)} format={(n) => num(n, 0)} />],
           ] as const
         ).map(([label, value]) => (

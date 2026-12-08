@@ -45,7 +45,7 @@ export function LiftLevel({ exerciseId }: { exerciseId: string }) {
                       `Heaviest ${kg(lift.best)} · ${kg(lift.nextTierKg)} for ${next.name}`,
                     )
                   : t(`Tyngst ${kg(lift.best)} · toppnivået`, `Heaviest ${kg(lift.best)} · top level`)
-                : t('Logg et set for å få nivå på dette løftet.', 'Log a set to get a level on this lift.')}
+                : t('Logg et sett for å få nivå på dette løftet.', 'Log a set to get a level on this lift.')}
         </div>
       </div>
     </Link>

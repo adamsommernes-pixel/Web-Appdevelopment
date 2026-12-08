@@ -49,6 +49,9 @@ export function RoutineList() {
   const [folderMenu, setFolderMenu] = useState<string | null>(null);
   const [removingFolder, setRemovingFolder] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
+  // Rutinen menyen er åpen for, med plassen i sin gruppe (mappe eller uten mappe). The routine whose menu is open.
+  const [menu, setMenu] = useState<Entry | null>(null);
+  const groupOf = (e: Entry) => (routines ?? []).filter((r) => (r.routine.folder ?? '') === (e.routine.folder ?? ''));
 
   const start = async (routineId: string) => {
     if (await getActiveWorkout()) {
@@ -68,7 +71,7 @@ export function RoutineList() {
   const folders = routines ? folderNames(routines.map((r) => r.routine)) : [];
   const loose = routines?.filter((r) => !r.routine.folder) ?? [];
 
-  const card = (entry: Entry, i: number, group: Entry[]) => {
+  const card = (entry: Entry) => {
     const { routine, items, next } = entry;
     return (
       <li key={routine.id}>
@@ -81,45 +84,17 @@ export function RoutineList() {
                 {items.length ? items.map((i) => exerciseName(exMap.get(i.exercise_id))).join(', ') : t('Ingen øvelser', 'No exercises')}
               </p>
             </button>
-            <div className="-mr-2 flex flex-col">
-              <IconButton
-                icon="up"
-                label={`${t('Flytt opp', 'Move up')}: ${routine.name}`}
-                disabled={i === 0}
-                onClick={() => void moveRoutine(routine.id, -1)}
-                className="disabled:opacity-25"
-              />
-              <IconButton
-                icon="down"
-                label={`${t('Flytt ned', 'Move down')}: ${routine.name}`}
-                disabled={i === group.length - 1}
-                onClick={() => void moveRoutine(routine.id, 1)}
-                className="disabled:opacity-25"
-              />
-            </div>
-          </div>
-          <div className="mt-3 flex gap-2">
-            <Button full icon="play" onClick={() => void start(routine.id)}>
-              {t('Start økt', 'Start workout')}
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={() => setMoving(routine)}
-              aria-label={`${t('Flytt til mappe', 'Move to folder')}: ${routine.name}`}
-            >
-              {t('Mappe', 'Folder')}
-            </Button>
-            {/* Slett én rutine rett fra lista; kan angres. Delete one routine from the list; can be undone. */}
+            {/* Sjeldne valg (rekkefølge, mappe, slett) i en meny, langt fra «Start økt». Rare actions in a menu. */}
             <IconButton
-              icon="trash"
-              label={`${t('Slett rutine', 'Delete routine')}: ${routine.name}`}
-              className="min-h-11 rounded-xl bg-raised text-danger"
-              onClick={async () => {
-                const removed = await deleteRoutine(routine.id);
-                undoToast(t(`«${routine.name}» er slettet`, `“${routine.name}” deleted`), () => restore(removed));
-              }}
+              icon="more"
+              label={`${t('Valg for rutine', 'Routine options')}: ${routine.name}`}
+              onClick={() => setMenu(entry)}
+              className="-mr-2"
             />
           </div>
+          <Button full icon="play" className="mt-3" onClick={() => void start(routine.id)}>
+            {t('Start økt', 'Start workout')}
+          </Button>
         </Card>
       </li>
     );
@@ -129,7 +104,12 @@ export function RoutineList() {
     <Page
       title={t('Rutiner', 'Routines')}
       actions={
-        <IconButton icon="plus" label={t('Ny rutine', 'New routine')} className="text-accent" onClick={() => navigate('/routines/new')} />
+        <IconButton
+          icon="plus"
+          label={t('Ny rutine', 'New routine')}
+          className="text-accent-ink"
+          onClick={() => navigate('/routines/new')}
+        />
       }
     >
       <button
@@ -192,7 +172,7 @@ export function RoutineList() {
               </button>
               <IconButton icon="more" label={`${t('Mappevalg', 'Folder options')}: ${name}`} onClick={() => setFolderMenu(name)} />
             </div>
-            {open && <ul className="mt-1 flex flex-col gap-3">{group.map((e, i) => card(e, i, group))}</ul>}
+            {open && <ul className="mt-1 flex flex-col gap-3">{group.map((e) => card(e))}</ul>}
           </section>
         );
       })}
@@ -203,12 +183,62 @@ export function RoutineList() {
               <span className="flex min-h-11 items-center font-semibold text-muted">{t('Uten mappe', 'No folder')}</span>
             </div>
           )}
-          <ul className="flex flex-col gap-3">{loose.map((e, i) => card(e, i, loose))}</ul>
+          <ul className="flex flex-col gap-3">{loose.map((e) => card(e))}</ul>
         </section>
       )}
 
       <MoveSheet routine={moving} folders={folders} onClose={() => setMoving(null)} />
 
+      <Sheet open={!!menu} onClose={() => setMenu(null)} title={menu?.routine.name ?? ''}>
+        {menu &&
+          (() => {
+            const group = groupOf(menu);
+            const i = group.findIndex((e) => e.routine.id === menu.routine.id);
+            const r = menu.routine;
+            return (
+              <ActionList
+                actions={[
+                  ...(i > 0
+                    ? [
+                        {
+                          label: t('Flytt opp', 'Move up'),
+                          icon: 'up' as const,
+                          onClick: () => void moveRoutine(r.id, -1).then(() => setMenu(null)),
+                        },
+                      ]
+                    : []),
+                  ...(i < group.length - 1
+                    ? [
+                        {
+                          label: t('Flytt ned', 'Move down'),
+                          icon: 'down' as const,
+                          onClick: () => void moveRoutine(r.id, 1).then(() => setMenu(null)),
+                        },
+                      ]
+                    : []),
+                  {
+                    label: t('Flytt til mappe', 'Move to folder'),
+                    icon: 'list' as const,
+                    onClick: () => {
+                      setMenu(null);
+                      setMoving(r);
+                    },
+                  },
+                  {
+                    label: t('Slett rutine', 'Delete routine'),
+                    icon: 'trash' as const,
+                    danger: true,
+                    onClick: async () => {
+                      setMenu(null);
+                      const removed = await deleteRoutine(r.id);
+                      undoToast(t(`«${r.name}» er slettet`, `“${r.name}” deleted`), () => restore(removed));
+                    },
+                  },
+                ]}
+              />
+            );
+          })()}
+      </Sheet>
       <Sheet open={!!folderMenu} onClose={() => setFolderMenu(null)} title={folderMenu ?? ''}>
         <ActionList
           actions={[

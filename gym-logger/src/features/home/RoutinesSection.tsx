@@ -74,7 +74,7 @@ export function RoutinesSection() {
         <h2 id="routines-title" className="text-[15px] font-semibold text-muted">
           {t('Dine rutiner', 'Your routines')}
         </h2>
-        <div className="flex gap-4 text-[15px] font-medium text-accent">
+        <div className="flex gap-4 text-[15px] font-medium text-accent-ink">
           <Link to="/programs">{t('Finn et program', 'Find a program')}</Link>
         </div>
       </div>

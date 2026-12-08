@@ -23,6 +23,7 @@ import {
   swapWorkoutExercise,
   updateSet,
   workoutExercises,
+  restoreWeights,
 } from '../../db/repo';
 import { alternativesFor } from '../../lib/coach';
 import type { PRKind } from '../../lib/calc';
@@ -237,15 +238,26 @@ export function ExerciseCard({
           <button
             type="button"
             className={PILL}
-            onClick={() => void applyWeightToPending(we.id, suggestion)}
+            onClick={async () => {
+              const before = await applyWeightToPending(we.id, suggestion);
+              const w = `${num(toDisplay(suggestion, unit))} ${unit}`;
+              undoToast(
+                t(`${plural(before.length, 'sett', 'sett')} satt til ${w}`, `${plural(before.length, 'set', 'sets')} set to ${w}`),
+                () => restoreWeights(before),
+              );
+            }}
             aria-label={t(
               `Bruk forslaget ${num(toDisplay(suggestion, unit))} ${unit}`,
               `Use the suggestion ${num(toDisplay(suggestion, unit))} ${unit}`,
             )}
           >
-            <Icon name="up" size={16} className="text-mark" />
-            <span className="font-num">
-              {num(toDisplay(suggestion, unit))} {unit}
+            <Icon name="up" size={16} className="text-mark-ink" />
+            {/* Sier hva den gjør: et forslag, ikke en innstilling. Says what it is: a suggestion, not a setting. */}
+            <span>
+              {t('Prøv', 'Try')}{' '}
+              <span className="font-num">
+                {num(toDisplay(suggestion, unit))} {unit}
+              </span>
             </span>
           </button>
         )}
@@ -284,7 +296,7 @@ export function ExerciseCard({
             {perHandHint(hand)}
           </span>
           {weighted.length > 0 && (
-            <button type="button" onClick={() => void halve()} className="ml-auto shrink-0 font-semibold text-accent">
+            <button type="button" onClick={() => void halve()} className="ml-auto shrink-0 font-semibold text-accent-ink">
               {t('Logget feil? Del på to', 'Logged wrong? Halve it')}
             </button>
           )}
@@ -348,7 +360,7 @@ export function ExerciseCard({
         })}
       </div>
       <Button variant="secondary" icon="plus" full className="mt-2" onClick={() => void addSet(we)}>
-        {t('Legg til set', 'Add set')}
+        {t('Legg til sett', 'Add set')}
       </Button>
 
       <Sheet open={menu} onClose={() => setMenu(false)} title={exerciseName(exercise)}>
@@ -408,8 +420,9 @@ export function ExerciseCard({
                   },
                 ]
               : []),
-            // Vinkel for øvelser som ikke er skrå/sittende fra navnet. Incline for other exercises, from the menu.
-            ...(!showIncline
+            // Vinkel for andre benkøvelser (bryst, skuldre, armer), ikke for knebøy og markløft. Incline for other
+            // bench work only, not for squats or deadlifts.
+            ...(!showIncline && exercise && ['Bryst', 'Skuldre', 'Biceps', 'Triceps'].includes(exercise.muscle_group)
               ? [
                   {
                     label: t('Sett benkevinkel', 'Set incline'),
@@ -429,26 +442,7 @@ export function ExerciseCard({
                 setSwapping(true);
               },
             },
-            {
-              label: showNotes ? t('Skjul notat', 'Hide note') : t('Legg til notat', 'Add note'),
-              short: t('Notat', 'Note'),
-              tile: true,
-              icon: 'note',
-              onClick: () => {
-                setShowNotes(!showNotes);
-                setMenu(false);
-              },
-            },
-            {
-              label: t('Endre hviletid', 'Change rest time'),
-              short: `${t('Hvile', 'Rest')} ${duration(we.rest_seconds * 1000)}`,
-              tile: true,
-              icon: 'timer',
-              onClick: () => {
-                setMenu(false);
-                openRest();
-              },
-            },
+            // Notat og hviletid ligger som knapper på kortet, så de gjentas ikke her. Note and rest are pills on the card.
             ...(isWeight && !barbell
               ? [
                   {
@@ -626,7 +620,7 @@ function SetEditor({
       : `${t('Ekstra vekt', 'Extra weight')} (${unit})`;
   const secondLabel = kind === 'time' ? t('Sekunder', 'Seconds') : cardio || sport ? t('Minutter', 'Minutes') : 'Reps';
   return (
-    <Sheet open onClose={() => void save()} title={t('Rediger set', 'Edit set')}>
+    <Sheet open onClose={() => void save()} title={t('Rediger sett', 'Edit set')}>
       <div
         className="mb-4 flex items-center gap-2.5 rounded-xl border-l-4 px-3 py-2"
         style={{ borderColor: SET_TYPE_COLOR[set.set_type], background: setTypeSoft(set.set_type, 12) }}
@@ -678,7 +672,7 @@ function SetEditor({
           />
         </div>
       </div>
-      <div className="mt-5 mb-2 text-sm text-muted">{t('Type set', 'Set type')}</div>
+      <div className="mt-5 mb-2 text-sm text-muted">{t('Type sett', 'Set type')}</div>
       <div className="flex flex-wrap gap-2">
         {SET_TYPES.map((type) => {
           const active = set.set_type === type;

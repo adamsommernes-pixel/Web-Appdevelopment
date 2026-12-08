@@ -183,7 +183,7 @@ export function FoodSearch({ onPick }: { onPick: (p: Picked | null) => void }) {
               type="button"
               onClick={() => void searchOnline()}
               disabled={state === 'loading'}
-              className="mt-1 flex min-h-11 w-full items-center gap-2 text-left text-sm text-accent disabled:opacity-60"
+              className="mt-1 flex min-h-11 w-full items-center gap-2 text-left text-sm text-accent-ink disabled:opacity-60"
             >
               <Icon name="search" size={16} />
               <span className="flex-1">

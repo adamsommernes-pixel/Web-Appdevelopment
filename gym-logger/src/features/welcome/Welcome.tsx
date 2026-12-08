@@ -11,14 +11,14 @@ const features = (): { icon: IconName; title: string; text: string }[] => [
     icon: 'dumbbell',
     title: t('Logg på sekunder', 'Log in seconds'),
     text: t(
-      'Forrige økt står ved siden av hvert set. Ett trykk, så er det logget.',
+      'Forrige økt står ved siden av hvert sett. Ett trykk, så er det logget.',
       'Your last session sits next to every set. One tap and it is logged.',
     ),
   },
   {
     icon: 'timer',
     title: t('Hviletimer', 'Rest timer'),
-    text: t('Starter av seg selv når du huker av et set.', 'Starts by itself when you tick off a set.'),
+    text: t('Starter av seg selv når du huker av et sett.', 'Starts by itself when you tick off a set.'),
   },
   {
     icon: 'trophy',
@@ -45,7 +45,7 @@ export function Welcome() {
         <h1 className="text-[38px] leading-[1.05] font-bold tracking-tight">
           {t('Logg hvert løft.', 'Log every lift.')}
           <br />
-          <span className="text-accent">{t('Se hver fremgang.', 'See every gain.')}</span>
+          <span className="text-accent-ink">{t('Se hver fremgang.', 'See every gain.')}</span>
         </h1>
         <p className="mt-4 max-w-sm text-lg text-muted">
           {t(
@@ -60,7 +60,7 @@ export function Welcome() {
       <ul className="mt-6 flex flex-col gap-4">
         {features().map((f, i) => (
           <li key={f.title} className="flex animate-rise gap-3" style={{ animationDelay: `${200 + i * 90}ms` }}>
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-raised text-accent">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-raised text-accent-ink">
               <Icon name={f.icon} size={20} />
             </span>
             <span>

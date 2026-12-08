@@ -28,6 +28,8 @@ import {
   inputClass,
 } from '../../components/ui';
 import { undoToast } from '../../components/toast';
+import { TERMS } from '../../components/TermInfo';
+import { showInfo } from '../../components/confirm';
 import { WorkoutCover } from '../photo/WorkoutCover';
 import { MuscleDot } from '../../components/MuscleTag';
 import { formatSet, kindOf } from '../../lib/kinds';
@@ -98,6 +100,20 @@ export function WorkoutDetail() {
         <Stat label={`${t('Volum', 'Volume')} (${unit})`} value={num(toDisplay(volume(sets), unit), 0)} />
         <Stat label={t('Rekorder', 'Records')} value={String(prCount)} />
       </div>
+      {/* Ordene på denne siden forklart, for nye brukere. The words on this page explained. */}
+      <div className="mt-1 flex justify-end gap-0.5 text-[13px] text-muted">
+        <span className="self-center">{t('Hva betyr', 'What is')}</span>
+        {(['volume', 'e1rm', 'pr'] as const).map((term) => (
+          <button
+            key={term}
+            type="button"
+            className="min-h-9 px-1.5 underline decoration-dotted underline-offset-4"
+            onClick={() => void showInfo(TERMS[term].text())}
+          >
+            {TERMS[term].name()}
+          </button>
+        ))}
+      </div>
       {workout.ended_at && <WorkoutCover workoutId={workout.id} className="mt-3" />}
       {workout.ended_at && <ShareToFollowers workoutId={workout.id} />}
       {workout.notes && <Card className="mt-3 p-3 whitespace-pre-wrap text-muted">{workout.notes}</Card>}
@@ -136,7 +152,7 @@ export function WorkoutDetail() {
                           <button
                             type="button"
                             className="font-num font-bold underline decoration-line decoration-dotted underline-offset-4"
-                            aria-label={`${t('Rediger set', 'Edit set')}: ${text}`}
+                            aria-label={`${t('Rediger sett', 'Edit set')}: ${text}`}
                             onClick={() => setEditing(s)}
                           >
                             {text}
@@ -292,7 +308,7 @@ function EditSetSheet({ set, unit, onClose }: { set: WorkoutSet | null; unit: 'k
     }
   }, [set, unit]);
   return (
-    <Sheet open={!!set} onClose={onClose} title={t('Rediger set', 'Edit set')}>
+    <Sheet open={!!set} onClose={onClose} title={t('Rediger sett', 'Edit set')}>
       <div className="flex flex-col gap-3">
         <div>
           <div className="mb-1.5 text-sm text-muted">

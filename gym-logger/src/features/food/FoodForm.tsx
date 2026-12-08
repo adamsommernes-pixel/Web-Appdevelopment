@@ -104,7 +104,7 @@ export function FoodForm({
       {custom && !entry && (
         <button
           type="button"
-          className="flex items-center gap-1 self-start text-sm text-accent"
+          className="flex items-center gap-1 self-start text-sm text-accent-ink"
           onClick={() => {
             setCustom(false);
             fromSearch(null);

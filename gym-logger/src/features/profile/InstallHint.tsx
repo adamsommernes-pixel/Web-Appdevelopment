@@ -22,7 +22,7 @@ export function InstallHint() {
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   return (
     <div className="flex items-start gap-3 rounded-xl border border-accent/40 bg-accent-soft/30 p-3">
-      <Icon name="share" className="mt-0.5 shrink-0 text-accent" />
+      <Icon name="share" className="mt-0.5 shrink-0 text-accent-ink" />
       <p className="flex-1 text-sm">
         <span className="font-semibold">{t('Installer appen', 'Install the app')}: </span>
         {ios

@@ -15,7 +15,7 @@ export function LineTrend({ data, label, unit }: { data: { x: string; y: number 
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 8, right: 12, left: -8, bottom: 0 }}>
           <CartesianGrid stroke="var(--color-line)" vertical={false} />
-          <XAxis dataKey="x" {...AXIS} minTickGap={16} />
+          <XAxis dataKey="x" {...AXIS} minTickGap={36} />
           <YAxis {...AXIS} width={44} domain={['auto', 'auto']} />
           <Tooltip {...TOOLTIP} formatter={(v) => [`${Number(v).toLocaleString(locale(), { maximumFractionDigits: 1 })} ${unit}`, label]} />
           <Line
@@ -51,7 +51,8 @@ export function BarTrend({
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 4, left: -8, bottom: 0 }}>
           <CartesianGrid stroke="var(--color-line)" vertical={false} />
-          <XAxis dataKey="x" {...AXIS} interval="preserveStartEnd" minTickGap={8} />
+          {/* Færre datoer på aksen (4–5), så de ikke står tett i tett. Fewer axis dates. */}
+          <XAxis dataKey="x" {...AXIS} interval="preserveStartEnd" minTickGap={36} />
           <YAxis
             {...AXIS}
             width={44}

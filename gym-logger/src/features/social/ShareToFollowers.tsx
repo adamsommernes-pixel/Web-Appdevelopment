@@ -25,7 +25,7 @@ export function ShareToFollowers({ workoutId }: { workoutId: string }) {
       : t('Bare følgerne dine ser den.', 'Only your followers see it.');
   return (
     <label className="mt-3 flex cursor-pointer items-center gap-3 rounded-xl bg-surface px-4 py-3">
-      <Icon name="users" size={20} className={shared ? 'text-accent' : 'text-faint'} />
+      <Icon name="users" size={20} className={shared ? 'text-accent-ink' : 'text-faint'} />
       <span className="min-w-0 flex-1">
         <span className="block font-medium">{t('Del i feeden', 'Share to the feed')}</span>
         <span className="block text-[13px] text-faint">

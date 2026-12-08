@@ -32,6 +32,7 @@ import { volume } from '../../lib/calc';
 import { undoToast } from '../../components/toast';
 import { askConfirm } from '../../components/confirm';
 import { Icon } from '../../components/Icon';
+import { exerciseName } from '../../lib/exerciseName';
 import { locale, t } from '../../i18n';
 
 export function ActiveWorkout({ workout }: { workout: Workout }) {
@@ -64,12 +65,22 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
   const routineChange = useLiveQuery(() => routineChanges(workout.id), [workout.id, sets.length, wes.length]);
 
   const doneSets = sets.filter((s) => s.completed_at);
-  // Sett du har skrevet tall i, men ikke huket av: lett å glemme det siste. Ferdigfylte rutinesett teller ikke.
-  // Sets you typed numbers into but didn't tick off; prefilled routine sets don't count.
+  // Sett som trolig er gjort, men ikke huket av: sett du har skrevet tall i, og ferdigfylte rutinesett i en øvelse
+  // der du har huket av minst ett sett (det er lett å glemme haken). Øvelser uten ett eneste avhuket sett regnes
+  // som hoppet over. Sets that were probably done but not ticked: typed-in sets, and prefilled sets in an
+  // exercise where at least one set is ticked. Exercises with no ticked set count as skipped.
+  const startedExercises = new Set(doneSets.map((s) => s.workout_exercise_id));
   const forgotten = sets.filter(
     (s) =>
-      !s.completed_at && userEditedSet(s.id) && (s.reps > 0 || (s.distance_km ?? 0) > 0 || Object.values(s.stats ?? {}).some((v) => v > 0)),
+      !s.completed_at &&
+      (userEditedSet(s.id) || startedExercises.has(s.workout_exercise_id)) &&
+      (s.reps > 0 || (s.distance_km ?? 0) > 0 || Object.values(s.stats ?? {}).some((v) => v > 0)),
   );
+  // Per øvelse, i øktas rekkefølge: «Knebøy · 2». Per exercise, in workout order.
+  const forgottenByExercise = wes
+    .map((we) => ({ we, n: forgotten.filter((s) => s.workout_exercise_id === we.id).length }))
+    .filter((x) => x.n > 0);
+  const notSaved = sets.length - doneSets.length;
   const vol = volume(sets);
 
   // «Du er her»: første uferdige set i øvelsesrekkefølge. Etter hvert fullførte set rulles det fram.
@@ -130,7 +141,7 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
           <input
             aria-label={t('Navn på økt', 'Workout name')}
             title={t('Trykk for å gi økta et navn', 'Tap to name the workout')}
-            className="min-w-0 flex-1 truncate bg-transparent outline-none focus:text-accent"
+            className="min-w-0 flex-1 truncate bg-transparent outline-none focus:text-accent-ink"
             value={name}
             onChange={(e) => setName(e.target.value)}
             onBlur={() => name.trim() && name !== workout.name && void renameWorkout(workout.id, name.trim())}
@@ -139,14 +150,19 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
         </label>
       }
       actions={
-        <Button size="sm" onClick={() => setFinishing(true)}>
+        // Stille til det meste er gjort, så den ikke konkurrerer med «Ferdig»-knappen nederst. Quiet until most is done.
+        <Button
+          size="sm"
+          variant={doneSets.length > 0 && doneSets.length >= sets.length / 2 ? 'primary' : 'secondary'}
+          onClick={() => setFinishing(true)}
+        >
           {t('Avslutt', 'Finish')}
         </Button>
       }
     >
       {/* Én stille linje: tid, sett og volum, med en hårfin fremdriftsstrek. One quiet line plus a hairline progress. */}
       <p className="tabular text-sm text-pencil">
-        {longAgo ? dateShort(workout.started_at) : duration(now - startMs)} · {doneSets.length}/{sets.length} sets ·{' '}
+        {longAgo ? dateShort(workout.started_at) : duration(now - startMs)} · {doneSets.length}/{sets.length} {t('sett', 'sets')} ·{' '}
         {num(toDisplay(vol, unit), 0)} {unit}
       </p>
       <div
@@ -167,7 +183,11 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
           icon="dumbbell"
           title={t('Tom økt', 'Empty workout')}
           text={t('Legg til den første øvelsen for å begynne å logge.', 'Add your first exercise to start logging.')}
-        />
+        >
+          <Button full icon="plus" onClick={() => setPicker(true)}>
+            {t('Legg til øvelse', 'Add exercise')}
+          </Button>
+        </EmptyState>
       ) : (
         <div className="flex flex-col gap-3">
           {wes.map((we, i) => (
@@ -186,18 +206,20 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
         </div>
       )}
 
-      {/* Legg til og endre rekkefølge som to stille tekstknapper nederst. Two quiet text buttons at the bottom. */}
-      <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
-        <button type="button" className="flex min-h-11 items-center gap-1.5 font-medium" onClick={() => setPicker(true)}>
-          <Icon name="plus" size={18} />
-          {t('Legg til øvelse', 'Add exercise')}
-        </button>
-        {wes.length > 1 && (
-          <button type="button" onClick={() => setReordering(true)} className="min-h-11 text-[15px] font-medium text-accent">
-            {t('Endre rekkefølge', 'Reorder')}
+      {/* Legg til og endre rekkefølge som to stille tekstknapper nederst (tom økt har sin egen store knapp). */}
+      {wes.length > 0 && (
+        <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
+          <button type="button" className="flex min-h-11 items-center gap-1.5 font-medium" onClick={() => setPicker(true)}>
+            <Icon name="plus" size={18} />
+            {t('Legg til øvelse', 'Add exercise')}
           </button>
-        )}
-      </div>
+          {wes.length > 1 && (
+            <button type="button" onClick={() => setReordering(true)} className="min-h-11 text-[15px] font-medium text-accent-ink">
+              {t('Endre rekkefølge', 'Reorder')}
+            </button>
+          )}
+        </div>
+      )}
       {/* Avbryt økta rett fra skjermen (før lå det bare i Avslutt-arket). Kan angres. Cancel the workout; can be undone. */}
       <div className="mt-6 flex justify-center">
         <button
@@ -208,7 +230,7 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
               doneSets.length > 0 &&
               !(await askConfirm(
                 t(
-                  `Du har fullført ${plural(doneSets.length, 'set', 'sets')}. Økta forkastes, men du kan angre rett etterpå.`,
+                  `Du har fullført ${plural(doneSets.length, 'sett', 'sett')}. Økta forkastes, men du kan angre rett etterpå.`,
                   `You have completed ${plural(doneSets.length, 'set', 'sets')}. The workout is discarded, but you can undo right after.`,
                 ),
                 {
@@ -258,6 +280,19 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
                 `${plural(forgotten.length, 'set has', 'sets have')} numbers but ${forgotten.length === 1 ? "isn't" : "aren't"} ticked off.`,
               )}
             </p>
+            <ul className="mt-1.5 text-sm text-muted">
+              {forgottenByExercise.map(({ we, n }) => (
+                <li key={we.id} className="flex justify-between gap-3">
+                  <span className="truncate">{exerciseName(exMap.get(we.exercise_id))}</span>
+                  <span className="font-num shrink-0">{plural(n, 'sett', 'sett')}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1.5 text-sm text-muted">
+              {forgotten.length === 1
+                ? t('Gjorde du det? Hak det av, ellers lagres det ikke.', 'Did you do it? Tick it off, otherwise it is not saved.')
+                : t('Gjorde du dem? Hak dem av, ellers lagres de ikke.', 'Did you do them? Tick them off, otherwise they are not saved.')}
+            </p>
             <Button
               full
               className="mt-3"
@@ -274,15 +309,20 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
           forgotten.length > 0 ? null : (
             <p className="mb-4 text-muted">
               {t(
-                'Du har ikke huket av noen sets ennå. Hak av settene du har gjort, eller forkast økta.',
+                'Du har ikke huket av noen sett ennå. Hak av settene du har gjort, eller forkast økta.',
                 'You have not ticked off any sets yet. Tick off the sets you did, or discard the workout.',
               )}
             </p>
           )
         ) : (
-          <p className="mb-4 text-muted">
-            {plural(doneSets.length, 'set', 'sets')}{' '}
-            {t('fullført. Sets som ikke er huket av blir fjernet.', 'done. Sets that are not ticked off will be removed.')}
+          // Tydelig, ikke grått: hva som lagres og hva som forsvinner. Clear, not grey: what is saved and what is not.
+          <p className="mb-4 text-ink">
+            {t(`${plural(doneSets.length, 'sett', 'sett')} lagres.`, `${plural(doneSets.length, 'set', 'sets')} will be saved.`)}
+            {notSaved > 0 &&
+              ` ${t(
+                `${plural(notSaved, 'sett', 'sett')} uten hake lagres ikke.`,
+                `${plural(notSaved, 'set', 'sets')} without a tick ${notSaved === 1 ? 'is' : 'are'} not saved.`,
+              )}`}
           </p>
         )}
         {longAgo && (
@@ -319,7 +359,13 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
           />
         </label>
         <div className="flex flex-col gap-2">
-          <Button full disabled={doneSets.length === 0} onClick={() => void finish()}>
+          {/* Med glemte sett er «Hak av og lagre» hovedvalget; dette lagrer bare de avhukede. */}
+          <Button
+            full
+            variant={forgotten.length > 0 ? 'secondary' : 'primary'}
+            disabled={doneSets.length === 0}
+            onClick={() => void finish()}
+          >
             {t('Lagre økt', 'Save workout')}
           </Button>
           <Button full variant="danger" icon="trash" onClick={() => void discard()}>

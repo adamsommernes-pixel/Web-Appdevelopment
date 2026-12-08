@@ -83,7 +83,7 @@ function ProgramOption({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-1 px-4 pb-3 text-[13px] font-semibold text-accent"
+        className="flex items-center gap-1 px-4 pb-3 text-[13px] font-semibold text-accent-ink"
       >
         {open ? t('Skjul øvelser', 'Hide exercises') : t('Se øvelser', 'See exercises')}
         <Icon name={open ? 'up' : 'down'} size={14} />

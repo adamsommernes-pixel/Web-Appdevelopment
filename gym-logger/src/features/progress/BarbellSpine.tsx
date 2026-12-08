@@ -71,7 +71,7 @@ export function BarbellSpine() {
                     <span className="block rounded-full bg-bg" style={{ width: d * 0.24, height: d * 0.24 }} />
                   </span>
                 </button>
-                <span className="font-num mt-0.5 text-[10px] whitespace-nowrap text-pencil">{dateShort(p.date)}</span>
+                <span className="font-num mt-0.5 text-[11px] whitespace-nowrap text-pencil">{dateShort(p.date)}</span>
               </li>
             );
           })}
@@ -85,7 +85,7 @@ export function BarbellSpine() {
                   role="img"
                 />
               </span>
-              <span className="mt-0.5 text-[10px] whitespace-nowrap text-pencil">{t('Neste', 'Next')}</span>
+              <span className="mt-0.5 text-[11px] whitespace-nowrap text-pencil">{t('Neste', 'Next')}</span>
             </li>
           )}
         </ul>

@@ -36,7 +36,7 @@ describe('ExerciseCard', () => {
     await addExerciseToWorkout(w, 'ex-benkpress', { sets: 2 });
     renderWithRouter(<Live workoutId={w} />);
     await waitFor(() => expect(rows()).toHaveLength(2));
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Legg til set' }));
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Legg til sett' }));
     await waitFor(() => expect(rows()).toHaveLength(3));
   });
 

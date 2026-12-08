@@ -7,7 +7,7 @@ export function RankedBadge({ exerciseId, className = '' }: { exerciseId: string
   if (!isRanked(exerciseId)) return null;
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-0.5 rounded-md bg-raised px-1.5 text-[10px] leading-4 font-semibold text-muted ${className}`}
+      className={`inline-flex shrink-0 items-center gap-0.5 rounded-md bg-raised px-1.5 text-[11px] leading-4 font-semibold text-muted ${className}`}
       title={t('Teller i styrkenivået', 'Counts towards your strength level')}
       aria-hidden="true"
     >

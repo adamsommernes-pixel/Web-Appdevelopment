@@ -34,12 +34,12 @@ describe('hvilenedtelling', () => {
     await waitFor(async () => expect((await getSetting('restTimer'))!.endAt).toBe(before + 15_000));
     await waitFor(() => expect(push.scheduleRestAlarm).toHaveBeenCalled());
     // Varselet sier hva som er neste
-    expect(push.scheduleRestAlarm.mock.calls.at(-1)![1]).toMatch(/neste set/);
+    expect(push.scheduleRestAlarm.mock.calls.at(-1)![1]).toMatch(/neste sett/);
   });
 
   it('sier fra når pausen er over', async () => {
     await setSetting('restTimer', { endAt: Date.now() - 100, total: 60 });
     renderWithRouter(<RestTimerBar />);
-    expect(await screen.findByText('Klar for neste set')).toBeTruthy();
+    expect(await screen.findByText('Klar for neste sett')).toBeTruthy();
   });
 });

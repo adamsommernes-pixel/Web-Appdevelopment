@@ -35,7 +35,7 @@ export function EditExerciseSheet({ exercise, onClose, onDeleted }: { exercise: 
         {kind !== (exercise.kind ?? 'weight') && (
           <p className="rounded-xl bg-warn/10 px-3 py-2 text-sm text-warn">
             {t(
-              'Tidligere sets beholder tallene sine, men vises med den nye typen.',
+              'Tidligere sett beholder tallene sine, men vises med den nye typen.',
               'Earlier sets keep their numbers but are shown with the new type.',
             )}
           </p>

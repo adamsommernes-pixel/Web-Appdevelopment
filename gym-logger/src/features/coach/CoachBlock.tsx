@@ -81,7 +81,7 @@ export function CoachBlock({ plan }: { plan: CoachPlan }) {
                   <button
                     type="button"
                     onClick={() => void undo(e)}
-                    className="min-h-8 shrink-0 text-sm font-medium text-accent"
+                    className="min-h-8 shrink-0 text-sm font-medium text-accent-ink"
                     aria-label={`${t('Angre', 'Undo')}: ${nameOf(e.exerciseId)}`}
                   >
                     {t('Angre', 'Undo')}
@@ -103,7 +103,11 @@ export function CoachBlock({ plan }: { plan: CoachPlan }) {
       >
         {t('Start med Coach', 'Start with Coach')}
       </Button>
-      <button type="button" className="mt-3 block w-full text-center text-sm font-medium text-accent" onClick={() => navigate('/coach')}>
+      <button
+        type="button"
+        className="mt-3 block w-full text-center text-sm font-medium text-accent-ink"
+        onClick={() => navigate('/coach')}
+      >
         {t('Se hele planen', 'See the whole plan')}
       </button>
     </section>

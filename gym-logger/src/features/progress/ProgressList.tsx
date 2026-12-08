@@ -36,7 +36,8 @@ function bestFor(kind: ExerciseKind, list: WorkoutSet[], unit: 'kg' | 'lbs') {
     case 'cardio':
       return { value: num(Math.max(...list.map((s) => s.distance_km ?? 0)), 1), label: t('lengst km', 'longest km') };
     default:
-      return { value: num(toDisplay(best1RM(list), unit), 0), label: `1RM ${unit}` };
+      // Én desimal, som i historikken og på nivåsiden. One decimal, like History and Level.
+      return { value: num(toDisplay(best1RM(list), unit), 1), label: `1RM ${unit}` };
   }
 }
 

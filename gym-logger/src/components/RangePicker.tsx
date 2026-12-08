@@ -19,7 +19,7 @@ const decode = (v: string): Range =>
  */
 export function RangePicker({ value, onChange, years }: { value: Range; onChange: (r: Range) => void; years: number[] }) {
   return (
-    <label className="press relative inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1 text-[15px] font-semibold text-accent">
+    <label className="press relative inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1 text-[15px] font-semibold text-accent-ink">
       <span>{rangeLabel(value)}</span>
       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6">
         <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />

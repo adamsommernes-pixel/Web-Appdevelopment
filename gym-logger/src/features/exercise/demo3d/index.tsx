@@ -12,7 +12,7 @@ const ExerciseDemo3D = lazy(() => import('./ExerciseDemo3D'));
 export function Demo3DBadge({ className = '' }: { className?: string }) {
   return (
     <span
-      className={`inline-flex items-center rounded-md border border-accent/40 bg-accent-soft px-1.5 text-[10px] leading-4 font-bold text-accent-strong ${className}`}
+      className={`inline-flex items-center rounded-md border border-accent/40 bg-accent-soft px-1.5 text-[11px] leading-4 font-bold text-accent-strong ${className}`}
       aria-hidden="true"
     >
       3D

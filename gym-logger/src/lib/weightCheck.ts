@@ -77,7 +77,7 @@ const w = (kg: number, unit: 'kg' | 'lbs') => `${num(toDisplay(kg, unit), 1)} ${
 /** Tekst når et set er over taket. */
 export function blockedSetMessage(kg: number, unit: 'kg' | 'lbs') {
   return t(
-    `${w(kg, unit)} er mer enn RepGrade tar imot (høyst ${w(MAX_SET_KG, unit)} per set). Sjekk vekten.`,
+    `${w(kg, unit)} er mer enn RepGrade tar imot (høyst ${w(MAX_SET_KG, unit)} per sett). Sjekk vekten.`,
     `${w(kg, unit)} is more than RepGrade accepts (at most ${w(MAX_SET_KG, unit)} per set). Check the weight.`,
   );
 }

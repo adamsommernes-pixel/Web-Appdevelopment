@@ -25,7 +25,7 @@ export function SupportBar({ status }: { status: SupportStatus }) {
           <div className="text-[13px] text-muted">{t('utgifter', 'expenses')}</div>
         </div>
         <div className="pl-3">
-          <div className={`font-num text-[22px] font-bold ${s.income > 0 ? 'text-accent' : ''}`}>{kr(s.income)}</div>
+          <div className={`font-num text-[22px] font-bold ${s.income > 0 ? 'text-accent-ink' : ''}`}>{kr(s.income)}</div>
           <div className="text-[13px] text-muted">{t('støtte fra brukere', 'support from users')}</div>
         </div>
       </div>

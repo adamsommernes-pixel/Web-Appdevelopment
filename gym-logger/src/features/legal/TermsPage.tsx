@@ -16,12 +16,12 @@ interface Section {
 }
 
 const mail = (
-  <a className="font-semibold text-accent underline" href={`mailto:${CONTACT}`}>
+  <a className="font-semibold text-accent-ink underline" href={`mailto:${CONTACT}`}>
     {CONTACT}
   </a>
 );
 const privacy = (label: string) => (
-  <a className="font-semibold text-accent underline" href="#/privacy">
+  <a className="font-semibold text-accent-ink underline" href="#/privacy">
     {label}
   </a>
 );

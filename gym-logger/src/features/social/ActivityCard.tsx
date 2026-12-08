@@ -207,7 +207,7 @@ export function ExerciseLines({ exercises, unit }: { exercises: Exercises; unit:
           <li key={`${e.exercise_id}-${i}`} className="flex items-baseline justify-between gap-3 py-1.5 text-sm">
             <span className="min-w-0 truncate">
               {nameOf(e.exercise_id, e.name)}
-              {e.sets.some((x) => x.pr) && <Icon name="trophy" size={13} className="ml-1.5 inline -translate-y-px text-mark" />}
+              {e.sets.some((x) => x.pr) && <Icon name="trophy" size={13} className="ml-1.5 inline -translate-y-px text-mark-ink" />}
             </span>
             <span className="font-num shrink-0 text-pencil">
               {work.length} {t('sett', work.length === 1 ? 'set' : 'sets')}

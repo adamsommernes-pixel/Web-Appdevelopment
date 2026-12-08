@@ -42,7 +42,7 @@ export function ChallengesTab() {
   const row = (c: Challenge, right: React.ReactNode, stacked = false) => (
     <li key={c.id} className={`flex gap-3 px-3 py-2 ${stacked ? 'flex-col py-3' : 'min-h-16 items-center'}`} data-challenge={c.title}>
       <Link to={`/challenge/${c.id}`} className="flex min-w-0 flex-1 items-center gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-raised text-accent">
+        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-raised text-accent-ink">
           <Icon name="trophy" size={20} />
         </span>
         <span className="min-w-0 flex-1">

@@ -216,7 +216,7 @@ function SuggestedPeople() {
             </ul>
           </Card>
           {s.list.length > DISCOVER_SHOWN && (
-            <button type="button" className="mt-2 min-h-9 text-sm font-medium text-accent" onClick={() => setAll((v) => !v)}>
+            <button type="button" className="mt-2 min-h-9 text-sm font-medium text-accent-ink" onClick={() => setAll((v) => !v)}>
               {all
                 ? t('Vis færre', 'Show fewer')
                 : t(`Vis ${s.list.length - DISCOVER_SHOWN} til`, `Show ${s.list.length - DISCOVER_SHOWN} more`)}
@@ -296,7 +296,7 @@ function PeopleResults({ query }: { query: string }) {
             </ul>
           </Card>
           {discover && results.length > DISCOVER_SHOWN && (
-            <button type="button" className="mt-2 text-sm font-medium text-accent" onClick={() => setAll((v) => !v)}>
+            <button type="button" className="mt-2 text-sm font-medium text-accent-ink" onClick={() => setAll((v) => !v)}>
               {all
                 ? t('Vis færre', 'Show fewer')
                 : t(`Vis ${results.length - DISCOVER_SHOWN} til`, `Show ${results.length - DISCOVER_SHOWN} more`)}

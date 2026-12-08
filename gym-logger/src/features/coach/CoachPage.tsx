@@ -137,7 +137,7 @@ export function CoachPage() {
         })}
       </ol>
       {custom && (
-        <button type="button" className="mt-4 text-sm font-medium text-accent" onClick={() => void resetOrder()}>
+        <button type="button" className="mt-4 text-sm font-medium text-accent-ink" onClick={() => void resetOrder()}>
           {t('Tilbakestill rekkefølgen', 'Reset the order')}
         </button>
       )}

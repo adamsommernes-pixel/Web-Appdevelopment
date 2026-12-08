@@ -1,4 +1,4 @@
-// Brukerens egen farge. Den settes som «mark»-variabler på <html> (bg-mark, text-mark, …) og brukes bare
+// Brukerens egen farge. Den settes som «mark»-variabler på <html> (bg-mark, text-mark-ink, …) og brukes bare
 // for rekorder og fullførte sett; resten av appen er svart/hvit («accent» = blekk, se index.css).
 // Fargen ligger i profilen og synkes (uendret format). The user's colour, used only for PRs and done sets.
 
@@ -81,6 +81,21 @@ export interface AccentPalette {
   strong: string;
   /** Tekst på aksentbakgrunn: svart eller hvit, det som gir best kontrast. */
   on: string;
+  /**
+   * Aksentfargen som tekst (lenker, tall, valgt fane, fokusring). I mørk modus lik `accent`; i lys modus mørkere,
+   * så den er lesbar (minst 4,5:1) mot den mørkeste lyse flaten. Accent as text, readable in light mode too.
+   */
+  ink: string;
+}
+
+/** Lys modus: den mørkeste flaten aksenttekst står på (--color-raised). The darkest light surface. */
+const LIGHT_RAISED = '#e9e9ee';
+
+/** Gjør en farge mørkere til den har minst `ratio` kontrast mot `bg`. Darken until readable on `bg`. */
+export function readableOn(hex: string, bg: string, ratio = 4.5): string {
+  let rgb = hexToRgb(hex);
+  for (let i = 0; i < 40 && contrast(toHex(rgb), bg) < ratio; i++) rgb = mix(rgb, [0, 0, 0], 0.06);
+  return toHex(rgb);
 }
 
 const isLight = () => typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light';
@@ -98,12 +113,15 @@ export function shownSwatch(s: Swatch, light = isLight()): Swatch {
 export function accentPalette(hex: string, light = isLight()): AccentPalette {
   const accent = light && normalizeAccent(hex) === WHITE ? BLACK : normalizeAccent(hex);
   const rgb = hexToRgb(accent);
+  // Lys modus: lys tone bak valgt tilstand og mørkere tekstfarge. Light mode: pale tint and darker text.
+  const soft = light ? toHex(mix([255, 255, 255], rgb, 0.16)) : toHex(mix(hexToRgb(BG), rgb, 0.22));
   return {
     accent,
-    // Lys modus: lys tone bak valgt tilstand og mørkere tekstfarge. Light mode: pale tint and darker text.
-    soft: light ? toHex(mix([255, 255, 255], rgb, 0.16)) : toHex(mix(hexToRgb(BG), rgb, 0.22)),
-    strong: light ? toHex(mix(rgb, [0, 0, 0], 0.3)) : toHex(mix(rgb, [255, 255, 255], 0.35)),
+    soft,
+    // Tekst på den myke tonen (piller, valgte chips) skal også være lesbar. Readable on the soft tint too.
+    strong: light ? readableOn(toHex(mix(rgb, [0, 0, 0], 0.3)), soft) : toHex(mix(rgb, [255, 255, 255], 0.35)),
     on: contrast(accent, '#000000') >= contrast(accent, '#ffffff') ? '#0b0b0c' : '#ffffff',
+    ink: light ? readableOn(accent, LIGHT_RAISED) : accent,
   };
 }
 
@@ -123,11 +141,13 @@ export function applyAccent(hex: string | null | undefined) {
   root.setProperty('--color-mark-soft', p.soft);
   root.setProperty('--color-mark-strong', p.strong);
   root.setProperty('--color-on-mark', p.on);
+  root.setProperty('--color-mark-ink', p.ink);
   // Én aksentfarge i hele appen: knapper, valgt tilstand og nøkkeltall. One accent everywhere.
   root.setProperty('--color-accent', p.accent);
   root.setProperty('--color-accent-soft', p.soft);
   root.setProperty('--color-accent-strong', p.strong);
   root.setProperty('--color-on-accent', p.on);
+  root.setProperty('--color-accent-ink', p.ink);
 }
 
 /** Aksentfargen akkurat nå (for canvas og SVG som tegnes utenfor CSS). */

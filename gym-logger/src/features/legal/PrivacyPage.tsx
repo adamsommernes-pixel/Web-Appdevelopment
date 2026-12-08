@@ -15,12 +15,12 @@ interface Section {
 }
 
 const mail = (
-  <a className="font-semibold text-accent underline" href={`mailto:${CONTACT}`}>
+  <a className="font-semibold text-accent-ink underline" href={`mailto:${CONTACT}`}>
     {CONTACT}
   </a>
 );
 const dt = (
-  <a className="font-semibold text-accent underline" href="https://www.datatilsynet.no" target="_blank" rel="noreferrer">
+  <a className="font-semibold text-accent-ink underline" href="https://www.datatilsynet.no" target="_blank" rel="noreferrer">
     Datatilsynet
   </a>
 );
@@ -284,7 +284,7 @@ const NB: Section[] = [
       <p>
         Ved vesentlige endringer oppdaterer vi denne siden og datoen under. Sist oppdatert: 7. desember 2026 (pausevarsler, overføring
         utenfor EØS, aldersbekreftelse og nye menyveier). Se også{' '}
-        <a className="font-semibold text-accent underline" href="#/terms">
+        <a className="font-semibold text-accent-ink underline" href="#/terms">
           vilkårene for bruk
         </a>
         .
@@ -557,7 +557,7 @@ const EN: Section[] = [
       <p>
         If we make significant changes, we update this page and the date below. Last updated: 7 December 2026 (rest notifications, transfers
         outside the EEA, age confirmation and new menu paths). See also the{' '}
-        <a className="font-semibold text-accent underline" href="#/terms">
+        <a className="font-semibold text-accent-ink underline" href="#/terms">
           terms of use
         </a>
         .

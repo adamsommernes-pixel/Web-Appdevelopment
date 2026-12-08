@@ -81,7 +81,7 @@ export function ExerciseGuide({ exercise, autoStartDemo = false }: { exercise: E
     <div className="flex flex-col gap-5">
       <ExerciseDemo exercise={exercise} autoStart={autoStartDemo} />
       <PerHandNote exercise={exercise} />
-      <Block icon="book" title={t('Slik gjør du', 'How to')} tone="text-accent" items={guide.steps} ordered />
+      <Block icon="book" title={t('Slik gjør du', 'How to')} tone="text-accent-ink" items={guide.steps} ordered />
       <Block icon="sparkle" title={t('Tips', 'Tips')} tone="text-muted" items={guide.tips} />
       <Block icon="x" title={t('Vanlige feil', 'Common mistakes')} tone="text-warn" items={guide.mistakes} />
     </div>
@@ -94,7 +94,7 @@ export function PerHandNote({ exercise }: { exercise: Exercise }) {
   if (!hand) return null;
   return (
     <div className="flex gap-3 rounded-xl border border-accent/30 bg-accent-soft/40 px-3.5 py-3 text-sm" data-per-hand-note>
-      <Icon name="info" size={18} className="mt-0.5 shrink-0 text-accent" />
+      <Icon name="info" size={18} className="mt-0.5 shrink-0 text-accent-ink" />
       <div>
         <div className="font-semibold">{t('Slik logger du vekten', 'How to log the weight')}</div>
         <p className="mt-0.5 text-muted">

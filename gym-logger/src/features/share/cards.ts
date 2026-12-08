@@ -21,7 +21,7 @@ export const CARD_LEVELS: { level: CardLevel; readonly name: string; readonly te
       return t('Enkel', 'Basic');
     },
     get text() {
-      return t('Tid, sets, reps og volum', 'Time, sets, reps and volume');
+      return t('Tid, sett, reps og volum', 'Time, sets, reps and volume');
     },
   },
   {
@@ -48,7 +48,7 @@ export const CARD_LEVELS: { level: CardLevel; readonly name: string; readonly te
       return t('Hele økta', 'Full workout');
     },
     get text() {
-      return t('Hver øvelse med alle sets', 'Every exercise with all sets');
+      return t('Hver øvelse med alle sett', 'Every exercise with all sets');
     },
   },
   {

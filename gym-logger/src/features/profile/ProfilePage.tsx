@@ -47,7 +47,7 @@ export function ProfilePage() {
         <p className="mt-1 text-sm text-muted">
           {t('Medlem siden', 'Member since')} {since}
         </p>
-        <button type="button" className="mt-2 text-sm font-medium text-accent" onClick={() => navigate('/profile/edit')}>
+        <button type="button" className="mt-2 text-sm font-medium text-accent-ink" onClick={() => navigate('/profile/edit')}>
           {t('Rediger profil', 'Edit profile')}
         </button>
       </section>
@@ -110,7 +110,7 @@ function ShareRow() {
         onClick={() => void shareApp()}
         className="press-row flex min-h-14 w-full items-center gap-3 px-3.5 py-2 text-left active:bg-line"
       >
-        <Icon name="share" size={20} className="shrink-0 text-accent" />
+        <Icon name="share" size={20} className="shrink-0 text-accent-ink" />
         <span className="min-w-0 flex-1">
           <span className="block font-medium">{t('Del RepGrade', 'Share RepGrade')}</span>
           <span className="block truncate text-[13px] text-faint">

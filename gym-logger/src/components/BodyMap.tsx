@@ -182,6 +182,8 @@ export function BodyMap({
                 style={{ background: selected === g ? 'var(--color-on-accent)' : level ? FILL[level] : APP_SKIN.muscle }}
               />
               {MUSCLE_LABEL[g]}
+              {/* Antall sett som tall, så belastningen ikke bare vises med farge. The set count as a number too. */}
+              {(load.get(g)?.sets ?? 0) > 0 && <span className="font-num opacity-80">· {Math.round(load.get(g)!.sets)}</span>}
             </button>
           );
         })}
@@ -193,7 +195,7 @@ export function BodyMap({
           {' · '}
           {sel && sel.sets > 0 ? (
             <>
-              <span className="font-num">{num(sel.sets, 1)}</span> {t('sets', 'sets')} {when}
+              <span className="font-num">{num(sel.sets, 1)}</span> {t('sett', 'sets')} {when}
               {sel.last ? ` · ${t('sist trent', 'last trained')} ${dateLong(sel.last)}` : ''}
             </>
           ) : (
@@ -210,11 +212,11 @@ export function BodyMap({
           [4, '16+'],
         ].map(([lvl, label]) => (
           <span key={lvl} className="inline-flex items-center gap-1">
-            <span className="size-3 rounded-full" style={{ background: FILL[lvl as number] }} />
+            <span className="size-4 rounded-full" style={{ background: FILL[lvl as number] }} />
             {label}
           </span>
         ))}
-        <span>{t('sets/uke', 'sets/week')}</span>
+        <span>{t('sett/uke', 'sets/week')}</span>
       </div>
 
       {cardioSessions > 0 && (

@@ -39,7 +39,7 @@ function Tab({ to, label, icon, alsoActive, badge }: { to: string; label: string
         // Fremgang har grafer i en egen fil: start lastingen allerede ved berøring. Start loading on touch.
         onPointerDown={to === '/progress' ? () => preloadPage('progress') : undefined}
         className={({ isActive }) =>
-          `press flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${isActive || alsoActive ? 'text-accent' : 'text-faint'}`
+          `press flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${isActive || alsoActive ? 'text-accent-ink' : 'text-faint'}`
         }
       >
         {({ isActive }) => (
@@ -93,7 +93,7 @@ export function BottomNav() {
               aria-label={active ? t('Fortsett økt', 'Continue workout') : t('Start økt', 'Start workout')}
               className="press flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-ink"
             >
-              <span className={`grid size-7 place-items-center rounded-lg border-2 ${active ? 'border-mark text-mark' : 'border-ink'}`}>
+              <span className={`grid size-7 place-items-center rounded-lg border-2 ${active ? 'border-mark text-mark-ink' : 'border-ink'}`}>
                 <Icon name={active ? 'play' : 'plus'} size={16} strokeWidth={2.6} />
               </span>
               <span className="tabular">

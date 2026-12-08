@@ -198,7 +198,7 @@ export function RoutineEditor() {
         ))}
       </div>
 
-      <Button full variant="secondary" icon="plus" className="mt-4 border-accent/50 text-accent" onClick={() => setPicker(true)}>
+      <Button full variant="secondary" icon="plus" className="mt-4 border-accent/50 text-accent-ink" onClick={() => setPicker(true)}>
         {t('Legg til øvelse', 'Add exercise')}
       </Button>
 

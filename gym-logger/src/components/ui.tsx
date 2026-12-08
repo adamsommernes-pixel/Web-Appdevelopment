@@ -11,7 +11,7 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-accent text-on-accent font-semibold active:brightness-110',
   secondary: 'bg-raised text-ink font-medium active:bg-line',
-  ghost: 'text-accent font-semibold active:bg-raised',
+  ghost: 'text-accent-ink font-semibold active:bg-raised',
   danger: 'bg-raised text-danger font-medium active:bg-line',
 };
 
@@ -342,7 +342,7 @@ export function NumberStepper({
   };
   const minus = useRepeat(() => change(-step));
   const plus = useRepeat(() => change(step));
-  const btn = `grid place-items-center text-accent active:bg-line select-none touch-none ${size === 'lg' ? 'size-14 text-2xl' : 'size-11 text-xl'}`;
+  const btn = `grid place-items-center text-accent-ink active:bg-line select-none touch-none ${size === 'lg' ? 'size-14 text-2xl' : 'size-11 text-xl'}`;
   return (
     <div className="flex items-center rounded-xl bg-raised" role="group" aria-label={label}>
       <button type="button" aria-label={`${label} minus`} className={`${btn} rounded-l-2xl`} {...minus}>
@@ -364,8 +364,10 @@ export function Chip({ active, children, onClick }: { active?: boolean; children
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`press min-h-9 shrink-0 rounded-full px-3.5 text-[15px] font-medium ${
-        active ? 'bg-accent text-on-accent' : 'bg-raised text-ink'
+      // Samme «valgt»-stil som tidsrom-knappene: kant og myk tone, ikke fylt. Fylt aksent er for hovedknapper.
+      // Same "selected" style as the range chips: outline and soft tint. Solid accent is for main actions.
+      className={`press min-h-9 shrink-0 rounded-full border px-3.5 text-[15px] font-medium ${
+        active ? 'border-accent bg-accent-soft text-accent-strong' : 'border-transparent bg-raised text-ink'
       }`}
     >
       {children}

@@ -95,30 +95,45 @@ function WorkoutTab({
   close: () => void;
 }) {
   const navigate = useNavigate();
+  // Ett hovedvalg: neste rutine (eller tom økt uten rutiner). Sjeldne valg ligger under «Flere valg».
+  // One main choice: the next routine (or an empty workout). Rare options sit under "More options".
+  const [more, setMore] = useState(false);
+  const next = data?.routines.find(({ r }) => r.id === data.next?.id);
+  const others = data?.routines.filter((x) => x !== next) ?? [];
+  const list = (items: RoutineExercise[]) => items.map((i) => exerciseName(exMap.get(i.exercise_id))).join(', ');
   return (
     <>
-      {data && data.routines.length > 0 && (
+      {next && (
+        <button
+          type="button"
+          onClick={() => void go(() => startWorkout({ routineId: next.r.id }))}
+          className="flex min-h-18 w-full items-center gap-3 rounded-xl bg-accent px-4 py-3 text-left text-on-accent active:scale-[0.99]"
+          data-start-next
+        >
+          <Icon name="play" size={24} strokeWidth={2.4} />
+          <span className="min-w-0 flex-1">
+            <span className="block text-lg font-semibold">{t(`Start ${next.r.name}`, `Start ${next.r.name}`)}</span>
+            <span className="line-clamp-1 block text-sm opacity-80">
+              {t('Neste', 'Next')} · {list(next.items)}
+            </span>
+          </span>
+        </button>
+      )}
+      {others.length > 0 && (
         <>
-          <h3 className="mb-2 text-sm font-semibold text-muted">{t('Dine rutiner', 'Your routines')}</h3>
-          <ul className="mb-5 flex flex-col gap-2">
-            {data.routines.map(({ r, items }) => (
+          <h3 className="mt-5 mb-2 text-sm font-semibold text-muted">
+            {next ? t('Andre rutiner', 'Other routines') : t('Dine rutiner', 'Your routines')}
+          </h3>
+          <ul className="flex flex-col gap-2">
+            {others.map(({ r, items }) => (
               <li key={r.id}>
                 <button type="button" className="w-full text-left" onClick={() => void go(() => startWorkout({ routineId: r.id }))}>
-                  <Card className={`flex items-center gap-3 p-4 ${data.next?.id === r.id ? 'border-accent/60' : ''}`}>
+                  <Card className="flex items-center gap-3 p-4">
                     <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-2">
-                        <span className="font-semibold">{r.name}</span>
-                        {data.next?.id === r.id && (
-                          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-strong">
-                            {t('Neste', 'Next')}
-                          </span>
-                        )}
-                      </span>
-                      <span className="mt-0.5 line-clamp-1 block text-sm text-muted">
-                        {items.map((i) => exerciseName(exMap.get(i.exercise_id))).join(', ')}
-                      </span>
+                      <span className="block font-semibold">{r.name}</span>
+                      <span className="mt-0.5 line-clamp-1 block text-sm text-muted">{list(items)}</span>
                     </span>
-                    <Icon name="play" className="text-accent" />
+                    <Icon name="play" className="text-accent-ink" />
                   </Card>
                 </button>
               </li>
@@ -126,22 +141,33 @@ function WorkoutTab({
           </ul>
         </>
       )}
-      <div className="flex flex-col gap-2">
-        <button
-          type="button"
-          onClick={() => void go(() => startWorkout())}
-          className="flex min-h-16 items-center gap-3 rounded-xl bg-accent px-4 text-left font-semibold text-on-accent active:scale-[0.99]"
-        >
-          <Icon name="plus" size={24} strokeWidth={2.6} />
-          <span className="flex-1 text-lg">{t('Tom økt', 'Empty workout')}</span>
-        </button>
+      <div className={`flex flex-col gap-2 ${next || others.length ? 'mt-5' : ''}`}>
+        {next ? (
+          <button
+            type="button"
+            onClick={() => void go(() => startWorkout())}
+            className="card flex min-h-14 items-center gap-3 px-4 text-left active:bg-raised"
+          >
+            <Icon name="plus" className="text-accent-ink" />
+            <span className="flex-1 font-semibold">{t('Tom økt', 'Empty workout')}</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => void go(() => startWorkout())}
+            className="flex min-h-16 items-center gap-3 rounded-xl bg-accent px-4 text-left font-semibold text-on-accent active:scale-[0.99]"
+          >
+            <Icon name="plus" size={24} strokeWidth={2.6} />
+            <span className="flex-1 text-lg">{t('Tom økt', 'Empty workout')}</span>
+          </button>
+        )}
         {data?.last && (
           <button
             type="button"
             onClick={() => void go(() => repeatWorkout(data.last!.id))}
             className="card flex min-h-14 items-center gap-3 px-4 text-left active:bg-raised"
           >
-            <Icon name="repeat" className="text-accent" />
+            <Icon name="repeat" className="text-accent-ink" />
             <span className="flex-1">
               <span className="block font-semibold">{t('Gjenta forrige', 'Repeat last')}</span>
               <span className="block text-sm text-muted">
@@ -151,30 +177,43 @@ function WorkoutTab({
           </button>
         )}
       </div>
-      <RepeatEarlier skip={data?.last?.id} onPick={(id) => void go(() => repeatWorkout(id))} />
-      <PastWorkout onStart={(startedAt) => void go(() => startWorkout({ startedAt }))} />
-      <div className="mt-2 grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          className="py-3 text-center font-medium text-accent"
-          onClick={() => {
-            close();
-            navigate('/routines');
-          }}
-        >
-          {t('Administrer rutiner', 'Manage routines')}
-        </button>
-        <button
-          type="button"
-          className="py-3 text-center font-medium text-accent"
-          onClick={() => {
-            close();
-            navigate('/programs');
-          }}
-        >
-          {t('Finn et program', 'Find a program')}
-        </button>
-      </div>
+      <button
+        type="button"
+        aria-expanded={more}
+        onClick={() => setMore((v) => !v)}
+        className="mt-3 flex min-h-11 w-full items-center justify-center gap-1.5 text-[15px] font-medium text-muted"
+      >
+        {t('Flere valg', 'More options')}
+        <Icon name="chevron" size={16} className={`transition-transform ${more ? '-rotate-90' : 'rotate-90'}`} />
+      </button>
+      {more && (
+        <div className="animate-fade">
+          <RepeatEarlier skip={data?.last?.id} onPick={(id) => void go(() => repeatWorkout(id))} />
+          <PastWorkout onStart={(startedAt) => void go(() => startWorkout({ startedAt }))} />
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              className="py-3 text-center font-medium text-accent-ink"
+              onClick={() => {
+                close();
+                navigate('/routines');
+              }}
+            >
+              {t('Administrer rutiner', 'Manage routines')}
+            </button>
+            <button
+              type="button"
+              className="py-3 text-center font-medium text-accent-ink"
+              onClick={() => {
+                close();
+                navigate('/programs');
+              }}
+            >
+              {t('Finn et program', 'Find a program')}
+            </button>
+          </div>
+        </div>
+      )}
     </>
   );
 }
@@ -195,7 +234,7 @@ function PastWorkout({ onStart }: { onStart: (startedAt: string) => void }) {
         onClick={() => setOpen(true)}
         className="card mt-4 flex min-h-14 w-full items-center gap-3 px-4 text-left active:bg-raised"
       >
-        <Icon name="calendar" className="text-accent" />
+        <Icon name="calendar" className="text-accent-ink" />
         <span className="flex-1">
           <span className="block font-semibold">{t('Logg tidligere økt', 'Log a past workout')}</span>
           <span className="block text-sm text-muted">
@@ -231,7 +270,7 @@ function PastWorkout({ onStart }: { onStart: (startedAt: string) => void }) {
       </Button>
       <p className="text-[13px] text-faint">
         {t(
-          'Du logger øvelser og sets som vanlig, og setter varigheten når du lagrer.',
+          'Du logger øvelser og sett som vanlig, og setter varigheten når du lagrer.',
           'Log exercises and sets as usual, and set the duration when you save.',
         )}
       </p>
@@ -268,7 +307,7 @@ function RepeatEarlier({ skip, onPick }: { skip?: string; onPick: (id: string) =
         onClick={() => setOpen(!open)}
         className="card flex min-h-14 w-full items-center gap-3 px-4 text-left active:bg-raised"
       >
-        <Icon name="history" className="text-accent" />
+        <Icon name="history" className="text-accent-ink" />
         <span className="flex-1">
           <span className="block font-semibold">{t('Gjenta en tidligere økt', 'Repeat an earlier workout')}</span>
           <span className="block text-sm text-muted">{t('Velg blant øktene dine', 'Pick from your workouts')}</span>

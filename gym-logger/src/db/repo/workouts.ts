@@ -277,6 +277,18 @@ export async function applyWeightToPending(weId: string, weightKg: number) {
     (s) => !s.completed_at && s.set_type !== 'warmup',
   );
   await db.sets.bulkPut(pending.map((s) => touched({ ...s, weight: weightKg })));
+  // Vektene før endringen, så den kan angres. The weights before, so the change can be undone.
+  return pending.map((s) => ({ id: s.id, weight: s.weight }));
+}
+
+/** Setter vektene tilbake (angre «Prøv X kg»). Puts the weights back (undo). */
+export async function restoreWeights(before: { id: string; weight: number }[]) {
+  await db.transaction('rw', db.sets, async () => {
+    for (const b of before) {
+      const s = await db.sets.get(b.id);
+      if (s && !s.completed_at) await db.sets.put(touched({ ...s, weight: b.weight }));
+    }
+  });
 }
 
 /** Legger oppvarmingssett først i øvelsen. Eksisterende sets flyttes ned. */

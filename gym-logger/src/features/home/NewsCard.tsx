@@ -69,7 +69,7 @@ export function NewsCard() {
             {t('Sosialt er her', 'Socials is here')}
           </h2>
         </div>
-        <button type="button" onClick={watch} className="min-h-11 px-1 text-sm font-semibold text-accent">
+        <button type="button" onClick={watch} className="min-h-11 px-1 text-sm font-semibold text-accent-ink">
           {t('Se filmen', 'Watch video')}
         </button>
         {/* «Skjul» først etter at filmen er åpnet. */}

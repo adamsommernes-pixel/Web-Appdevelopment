@@ -57,8 +57,9 @@ export function Home() {
   const stats = useMemo(() => {
     if (!data) return null;
     const today = (new Date().getDay() + 6) % 7;
-    const week = weeklySeries(data.workouts, data.sets, 1)[0];
+    const [last, week] = weeklySeries(data.workouts, data.sets, 2);
     return {
+      lastWeek: last.workouts,
       count: thisWeekCount(data.workouts),
       days: trainedDaysThisWeek(data.workouts),
       today,
@@ -121,7 +122,7 @@ export function Home() {
 
         {active && (
           <button type="button" onClick={() => navigate('/workout')} className="press home-block flex items-center gap-3 text-left">
-            <span className="grid size-11 place-items-center rounded-full border-2 border-mark text-mark">
+            <span className="grid size-11 place-items-center rounded-full border-2 border-mark text-mark-ink">
               <Icon name="play" />
             </span>
             <span className="flex-1">
@@ -203,7 +204,7 @@ export function Home() {
               )}
             >
               {/* Nøkkeltallet i aksentfargen. The key number in the accent colour. */}
-              <div className="font-num text-[28px] font-bold text-accent">
+              <div className="font-num text-[28px] font-bold text-accent-ink">
                 {stats?.count ?? 0}
                 <span className="text-base font-semibold text-pencil">/{target}</span>
               </div>
@@ -215,12 +216,23 @@ export function Home() {
                 {stats?.streak === 1 ? t('uke på rad', 'week in a row') : t('uker på rad', 'weeks in a row')}
               </div>
             </div>
-            <div className="pl-3">
-              <div className="font-num text-[28px] font-bold">{num(toDisplay(stats?.volume ?? 0, unit), 0)}</div>
-              <div className="text-[13px] text-muted">
-                {unit} {t('løftet', 'lifted')}
+            {/* Tom uke så langt: vis forrige uke i stedet for «0 kg løftet». Empty week so far: show last week. */}
+            {stats && stats.count === 0 && stats.volume === 0 ? (
+              <div className="pl-3">
+                <div className="font-num text-[28px] font-bold">
+                  {stats.lastWeek}
+                  <span className="text-base font-semibold text-pencil">/{target}</span>
+                </div>
+                <div className="text-[13px] text-muted">{t('forrige uke', 'last week')}</div>
               </div>
-            </div>
+            ) : (
+              <div className="pl-3">
+                <div className="font-num text-[28px] font-bold">{num(toDisplay(stats?.volume ?? 0, unit), 0)}</div>
+                <div className="text-[13px] text-muted">
+                  {unit} {t('løftet', 'lifted')}
+                </div>
+              </div>
+            )}
           </div>
           <div className="mt-3">
             <WeekStrip trained={stats?.days ?? Array(7).fill(false)} today={stats?.today ?? 0} />

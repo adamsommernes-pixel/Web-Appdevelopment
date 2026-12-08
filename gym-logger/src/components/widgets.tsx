@@ -79,7 +79,7 @@ export function WeekStrip({ trained, today }: { trained: boolean[]; today: numbe
       {days().map((d, i) => (
         <li key={i} className="flex flex-col items-center gap-1.5">
           {/* Bokstav og en prikk i brukerens farge for treningsdager. Letter, and a dot for trained days. */}
-          <span className={`text-[13px] ${i === today ? 'font-bold text-accent' : 'text-faint'}`}>{d}</span>
+          <span className={`text-[13px] ${i === today ? 'font-bold text-accent-ink' : 'text-faint'}`}>{d}</span>
           <span
             className={`size-1.5 rounded-full ${trained[i] ? 'bg-mark' : 'bg-transparent'}`}
             role="img"
@@ -127,7 +127,7 @@ export function PasswordField({
         />
         <button
           type="button"
-          className="absolute top-1/2 right-2 -translate-y-1/2 rounded-lg px-2 py-1.5 text-sm font-medium text-accent"
+          className="absolute top-1/2 right-2 -translate-y-1/2 rounded-lg px-2 py-1.5 text-sm font-medium text-accent-ink"
           onClick={() => setShow((s) => !s)}
         >
           {show ? t('Skjul', 'Hide') : t('Vis', 'Show')}
