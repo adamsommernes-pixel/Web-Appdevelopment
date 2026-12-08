@@ -526,12 +526,13 @@ try {
   await page
     .getByRole('region', { name: 'Trent kropp' })
     .screenshot({ path: `tests/screens/${String(++n).padStart(2, '0')}-kroppskart.png` });
-  // Tidsrom: 7 d, 12 mnd og år virker på kroppskartet (én nedtrekksliste)
+  // Tidsrom: 4 uker, 12 mnd og år virker på kroppskartet (én nedtrekksliste); dagvalgene er borte
   const range = () => page.getByLabel('Tidsrom');
-  await range().selectOption('7d');
+  assert.equal(await range().locator('option[value="7d"]').count(), 0, 'ingen «Siste 7 dager»');
+  await range().selectOption('4w');
   await page
     .getByRole('status')
-    .filter({ hasText: /siste 7 dager/ })
+    .filter({ hasText: /siste 4 uker/ })
     .waitFor();
   await range().selectOption('12m');
   await page

@@ -185,6 +185,19 @@ export function createSupabaseSocial(sb: SupabaseClient): SocialBackend {
       if (userId) q = q.eq('user_id', userId);
       return (check(await q) as Activity[] | null) ?? [];
     },
+    async activityTimes(userId, since) {
+      // Bare to felt, ikke hele økta. Radene styres av de samme RLS-reglene som feeden. Only two fields; same RLS as the feed.
+      const rows = (check(
+        await sb
+          .from('activities')
+          .select('started_at, duration_s:data->duration_s')
+          .eq('user_id', userId)
+          .gte('started_at', since)
+          .order('started_at', { ascending: false })
+          .limit(500),
+      ) ?? []) as { started_at: string; duration_s: number | null }[];
+      return rows.map((r) => ({ started_at: r.started_at, duration_s: Number(r.duration_s) || 0 }));
+    },
     async reactions(keys) {
       if (!keys.length) return [];
       const owners = [...new Set(keys.map((k) => k.owner))];
