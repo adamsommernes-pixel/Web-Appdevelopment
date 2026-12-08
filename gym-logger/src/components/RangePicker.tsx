@@ -4,11 +4,13 @@ import { t } from '../i18n';
 
 /** Valgt tidsrom (felles for alle sider). The chosen time range, shared by every page. */
 export function useRange(): [Range, (r: Range) => void] {
-  const r = useSetting('statsRange');
+  const stored = useSetting('statsRange');
+  // Dagvisningene (7 og 30 dager) er byttet ut med uker. The day ranges are replaced by weeks.
+  const r: Range = stored.kind === '7d' || stored.kind === '30d' ? { kind: '4w' } : stored;
   return [r, (next) => void setSetting('statsRange', next)];
 }
 
-const QUICK = ['7d', '30d', '3m', '12m'] as const;
+const QUICK = ['4w', '3m', '12m'] as const;
 const encode = (r: Range) => (r.kind === 'year' ? `y${r.year}` : r.kind);
 const decode = (v: string): Range =>
   v.startsWith('y') ? { kind: 'year', year: Number(v.slice(1)) } : { kind: v as (typeof QUICK)[number] };

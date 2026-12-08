@@ -9,7 +9,7 @@ import { useExerciseMap } from '../workout/ExercisePicker';
 import { useSetting } from '../../lib/settings';
 import { best1RM, countsAsWork } from '../../lib/calc';
 import { RangePicker, useRange } from '../../components/RangePicker';
-import { inRange, periodSeries, rangeBounds, startOfWeek, yearsWithData } from '../../lib/range';
+import { inRange, periodSeries, rangeBounds, startOfWeek, weeklyAverage, yearsWithData } from '../../lib/range';
 import { StatCard } from '../../components/StatCard';
 import { dateShort, duration, num, plural, toDisplay } from '../../lib/format';
 import { kindOf } from '../../lib/kinds';
@@ -68,6 +68,16 @@ export function ProgressList() {
   const inPeriod = useMemo(() => sets.filter((s) => inRange(s.completed_at, bounds)), [sets, bounds]);
   const perBucket =
     bounds.bucket === 'day' ? t('per dag', 'per day') : bounds.bucket === 'week' ? t('per uke', 'per week') : t('per måned', 'per month');
+  // Snitt per hel uke i perioden, til forklaringen under grafen. Average per whole week, for the line under the chart.
+  const average = useMemo(
+    () =>
+      weeklyAverage(
+        series,
+        (w) => (view === 'duration' ? w.minutes / 60 : view === 'volume' ? toDisplay(w.volume, unit) : w.workouts),
+        bounds.from,
+      ),
+    [series, view, unit, bounds.from],
+  );
   // Nøkkeltallet øverst: denne uka, som i grafen. The headline: this week.
   const thisWeek = useMemo(() => {
     const now = Date.now();
@@ -197,6 +207,36 @@ export function ProgressList() {
                   decimals={view === 'duration' ? 1 : 0}
                   tick={view === 'duration' ? (v) => `${v} ${t('t', v === 1 ? 'hr' : 'hrs')}` : undefined}
                 />
+                {/* Hva søylene viser, og snittet per uke. What the bars show, and the weekly average. */}
+                <p className="mt-2 text-[13px] leading-snug text-pencil" data-chart-help>
+                  {view === 'duration'
+                    ? t(
+                        'Hver søyle er én uke (mandag–søndag): hvor mange timer du trente.',
+                        'Each bar is one week (Monday–Sunday): how many hours you trained.',
+                      )
+                    : view === 'volume'
+                      ? t(
+                          'Hver søyle er én uke (mandag–søndag): samlet vekt løftet (kg × reps).',
+                          'Each bar is one week (Monday–Sunday): total weight lifted (kg × reps).',
+                        )
+                      : t(
+                          'Hver søyle er én uke (mandag–søndag): hvor mange økter du fullførte.',
+                          'Each bar is one week (Monday–Sunday): how many workouts you finished.',
+                        )}{' '}
+                  {average > 0 && (
+                    <span className="text-muted">
+                      {t('Snitt', 'Average')}:{' '}
+                      <span className="font-num font-semibold text-ink">
+                        {view === 'duration'
+                          ? `${num(average, 1)} ${t('t', 'hrs')}`
+                          : view === 'volume'
+                            ? `${num(average, 0)} ${unit}`
+                            : `${num(average, 1)} ${average === 1 ? t('økt', 'workout') : t('økter', 'workouts')}`}
+                      </span>{' '}
+                      {t('per uke', 'per week')}.
+                    </span>
+                  )}
+                </p>
               </StatCard>
               <BarbellSpine />
               <BodyAndRecords range={range} />

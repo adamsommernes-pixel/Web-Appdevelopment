@@ -1,27 +1,56 @@
 {
-  "version": "2.9.1",
+  "version": "2.10.0",
   "headline": {
-    "nb": "RepGrade 2.9.1: Tydeligere personvern",
-    "en": "RepGrade 2.9.1: Clearer privacy"
+    "nb": "RepGrade 2.10: Uke for uke",
+    "en": "RepGrade 2.10: Week by week"
   },
   "items": [
     {
-      "icon": "check",
-      "nb": "Når du lager konto, bekrefter du at du er 13 år eller eldre",
-      "en": "When you create an account, you confirm that you are 13 or older"
+      "icon": "chart",
+      "nb": "Fremgang viser nå alt i uker: hver søyle er én uke, med en kort forklaring og snittet ditt per uke under grafen. «Siste 7 dager» og «Siste 30 dager» er byttet ut med «Siste 4 uker»",
+      "en": "Progress now shows everything in weeks: each bar is one week, with a short explanation and your weekly average under the chart. \"Last 7 days\" and \"Last 30 days\" are replaced by \"Last 4 weeks\""
     },
     {
-      "icon": "check",
-      "nb": "Kroppsdata i skyen krever nå at du er 16 år eller eldre, ellers blir de på telefonen",
-      "en": "Body data in the cloud now needs you to be 16 or older; otherwise it stays on your phone"
+      "icon": "chart",
+      "nb": "Stanga viser nå én skive per uke: jo større skive, jo flere timer trente du, og en ring betyr rekord. Trykk på en skive for å se tallene den uka",
+      "en": "The bar now shows one plate per week: the bigger the plate, the more hours you trained, and a ring means a record. Tap a plate to see that week's numbers"
     },
     {
-      "icon": "check",
-      "nb": "Personvernerklæringen forklarer pausevarsler og når data kan behandles utenfor EU, og viser riktige menyveier etter at Innstillinger fikk egen side",
-      "en": "The privacy policy explains rest notifications and when data may be processed outside the EU, and shows the right menu paths now that Settings has its own page"
+      "icon": "users",
+      "nb": "Sosialt: profiler viser timer trent per uke de siste 3 månedene, regnet fra øktene personen har delt",
+      "en": "Social: profiles show hours trained per week over the last 3 months, from the workouts the person has shared"
+    },
+    {
+      "icon": "dumbbell",
+      "nb": "Sosialt: trykk på en øvelse i noens økt for å åpne din egen side for den øvelsen",
+      "en": "Social: tap an exercise in someone's workout to open your own page for that exercise"
     }
   ],
   "history": [
+    {
+      "version": "2.9.1",
+      "headline": {
+        "nb": "RepGrade 2.9.1: Tydeligere personvern",
+        "en": "RepGrade 2.9.1: Clearer privacy"
+      },
+      "items": [
+        {
+          "icon": "check",
+          "nb": "Når du lager konto, bekrefter du at du er 13 år eller eldre",
+          "en": "When you create an account, you confirm that you are 13 or older"
+        },
+        {
+          "icon": "check",
+          "nb": "Kroppsdata i skyen krever nå at du er 16 år eller eldre, ellers blir de på telefonen",
+          "en": "Body data in the cloud now needs you to be 16 or older; otherwise it stays on your phone"
+        },
+        {
+          "icon": "check",
+          "nb": "Personvernerklæringen forklarer pausevarsler og når data kan behandles utenfor EU, og viser riktige menyveier etter at Innstillinger fikk egen side",
+          "en": "The privacy policy explains rest notifications and when data may be processed outside the EU, and shows the right menu paths now that Settings has its own page"
+        }
+      ]
+    },
     {
       "version": "2.9.0",
       "headline": {

@@ -1,10 +1,11 @@
-// Tidsrom for data og grafer: 7 dager, 30 dager, 12 måneder eller et bestemt år.
+// Tidsrom for data og grafer: 4 uker, 3 måneder, 12 måneder eller et bestemt år. Stolpene er alltid uker.
+// (7d og 30d finnes fortsatt i typen for gamle lagrede valg, men vises ikke lenger.)
 // Valget huskes (per enhet) og gjelder alle sider, så brukeren slipper å velge på nytt.
 import type { Workout, WorkoutSet } from '../db/types';
 import { countsAsWork } from './calc';
 import { locale, t } from '../i18n';
 
-export type Range = { kind: '7d' } | { kind: '30d' } | { kind: '3m' } | { kind: '12m' } | { kind: 'year'; year: number };
+export type Range = { kind: '7d' } | { kind: '30d' } | { kind: '4w' } | { kind: '3m' } | { kind: '12m' } | { kind: 'year'; year: number };
 
 const DAY = 86_400_000;
 
@@ -35,7 +36,13 @@ export function rangeBounds(r: Range, now = Date.now()): Bounds {
     const from = new Date(r.year, 0, 1).getTime();
     const end = new Date(r.year + 1, 0, 1).getTime() - 1;
     const to = Math.min(end, now);
-    return { from, to, days: Math.max(1, Math.ceil((to - from) / DAY)), bucket: 'month' };
+    // Uker også for et helt år: «timer i uka» er det som betyr noe. Weeks for a whole year too.
+    return { from, to, days: Math.max(1, Math.ceil((to - from) / DAY)), bucket: 'week' };
+  }
+  if (r.kind === '4w') {
+    // 4 hele uker (inkludert denne). 4 whole weeks, this one included.
+    const from = startOfWeek(now) - 3 * 7 * DAY;
+    return { from, to: now, days: Math.ceil((now - from) / DAY), bucket: 'week' };
   }
   if (r.kind === '3m') {
     // 13 hele uker (inkludert denne), som stolper per uke. 13 whole weeks, one bar per week.
@@ -45,7 +52,7 @@ export function rangeBounds(r: Range, now = Date.now()): Bounds {
   if (r.kind === '12m') {
     const d = new Date(now);
     const from = new Date(d.getFullYear(), d.getMonth() - 11, 1).getTime();
-    return { from, to: now, days: Math.ceil((now - from) / DAY), bucket: 'month' };
+    return { from, to: now, days: Math.ceil((now - from) / DAY), bucket: 'week' };
   }
   const n = r.kind === '7d' ? 7 : 30;
   return { from: startOfDay(now) - (n - 1) * DAY, to: now, days: n, bucket: 'day' };
@@ -63,6 +70,8 @@ export function rangeLabel(r: Range): string {
       return t('Siste 7 dager', 'Last 7 days');
     case '30d':
       return t('Siste 30 dager', 'Last 30 days');
+    case '4w':
+      return t('Siste 4 uker', 'Last 4 weeks');
     case '3m':
       return t('Siste 3 måneder', 'Last 3 months');
     case '12m':
@@ -73,8 +82,8 @@ export function rangeLabel(r: Range): string {
 }
 
 /**
- * Volum, antall økter og treningstid (minutter) per dag (7 d / 30 d), uke (3 mnd) eller måned (12 mnd / år), eldste først.
- * Volume, workouts and training time (minutes) per day, week or month, oldest first.
+ * Volum, antall økter og treningstid (minutter) per uke (eller per dag for gamle 7 d / 30 d), eldste først.
+ * Volume, workouts and training time (minutes) per week (per day for the legacy 7 d / 30 d ranges), oldest first.
  */
 export function periodSeries(workouts: Workout[], sets: WorkoutSet[], r: Range, now = Date.now()) {
   const b = rangeBounds(r, now);
@@ -140,4 +149,50 @@ export function yearsWithData(dates: (string | null | undefined)[], now = new Da
   const ys = new Set<number>([now.getFullYear()]);
   for (const d of dates) if (d) ys.add(new Date(d).getFullYear());
   return [...ys].sort((a, b) => b - a);
+}
+
+/** ISO-ukenummer (uke 1 = uka med årets første torsdag). ISO week number. */
+export function isoWeek(ms: number): number {
+  const d = new Date(ms);
+  const date = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 3 - ((d.getDay() + 6) % 7));
+  const week1 = new Date(date.getFullYear(), 0, 4);
+  return 1 + Math.round(((date.getTime() - week1.getTime()) / DAY - 3 + ((week1.getDay() + 6) % 7)) / 7);
+}
+
+/**
+ * Snitt per uke over hele uker i perioden (uka du er i nå og en påbegynt første uke telles ikke).
+ * Average per week over whole weeks in the range (skips the current week and a cut-off first week).
+ */
+export function weeklyAverage<T extends { start: number }>(series: T[], value: (x: T) => number, from: number, now = Date.now()): number {
+  const current = startOfWeek(now);
+  const whole = series.filter((x) => x.start >= from && x.start < current);
+  return whole.length ? whole.reduce((a, x) => a + value(x), 0) / whole.length : 0;
+}
+
+/**
+ * Timer per uke fra delte økter (Sosialt), de siste `weeks` ukene inkludert denne, eldste først.
+ * Hours per week from shared workouts, the last `weeks` weeks including this one, oldest first.
+ */
+export function weeklyHours(items: { started_at: string; duration_s: number }[], weeks = 13, now = Date.now()) {
+  const first = startOfWeek(now) - (weeks - 1) * 7 * DAY;
+  const out: { start: number; x: string; minutes: number; workouts: number }[] = [];
+  for (let ms = first; out.length < weeks; ms = startOfWeek(ms + 8 * DAY)) {
+    out.push({
+      start: ms,
+      x: new Date(ms).toLocaleDateString(locale(), { day: 'numeric', month: 'short' }).replace('.', ''),
+      minutes: 0,
+      workouts: 0,
+    });
+  }
+  for (const a of items) {
+    const ms = Date.parse(a.started_at);
+    if (!(ms >= first && ms <= now)) continue;
+    const wk = out.find((x) => x.start === startOfWeek(ms));
+    if (!wk) continue;
+    wk.workouts++;
+    // Samme regel som egne økter: over 5 timer er en glemt økt. Same rule as your own: 5 h+ is a forgotten workout.
+    const min = a.duration_s / 60;
+    if (min > 0 && min < 300) wk.minutes += min;
+  }
+  return out;
 }

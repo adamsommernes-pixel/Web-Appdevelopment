@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { spineData, type SpineSet, type SpineWorkout } from './spine';
+import { spineData, weekSpine, type SpineSet, type SpineWorkout } from './spine';
 
 const w = (id: string, day: number, extra: Partial<SpineWorkout> = {}): SpineWorkout => ({
   id,
@@ -43,5 +43,35 @@ describe('spineData', () => {
     expect(plates).toHaveLength(30);
     expect(plates[0].id).toBe('w10');
     expect(plates.at(-1)).toMatchObject({ id: 'w39', pr: true });
+  });
+});
+
+describe('weekSpine', () => {
+  const now = new Date(2026, 11, 9, 12).getTime(); // onsdag 9. des 2026
+  const at = (y: number, m: number, d: number, h = 10, minutes = 60): SpineWorkout => ({
+    id: `${y}-${m}-${d}-${h}`,
+    name: 'Økt',
+    started_at: new Date(y, m, d, h).toISOString(),
+    ended_at: new Date(y, m, d, h, minutes).toISOString(),
+    deleted: 0,
+  });
+
+  it('én skive per uke fra første økt til denne uka, tomme uker er tomme', () => {
+    const a = at(2026, 10, 24); // tirsdag uke 48
+    const b = at(2026, 10, 29, 10, 30); // søndag uke 48
+    const c = at(2026, 11, 8, 18, 90); // tirsdag denne uka
+    const plates = weekSpine([a, b, c], [s(a.id, 100, 10), s(a.id, 100, 10, { set_type: 'warmup' })], new Set([c.id]), now);
+    expect(plates).toHaveLength(3);
+    expect(plates.map((p) => new Date(p.start).getDate())).toEqual([23, 30, 7]);
+    expect(plates[0]).toMatchObject({ workouts: 2, minutes: 90, volume: 1000, pr: false, current: false, size: 1 });
+    expect(plates[1]).toMatchObject({ workouts: 0, size: 0 });
+    expect(plates[2]).toMatchObject({ workouts: 1, minutes: 90, pr: true, current: true, size: 1 });
+  });
+
+  it('høyst så mange uker, og ingen skiver uten økter', () => {
+    expect(weekSpine([], [], new Set(), now)).toEqual([]);
+    const plates = weekSpine([at(2025, 0, 6)], [], new Set(), now, 16);
+    expect(plates).toHaveLength(16);
+    expect(plates.at(-1)!.current).toBe(true);
   });
 });
