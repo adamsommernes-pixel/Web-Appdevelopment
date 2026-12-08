@@ -5,7 +5,7 @@ import { getLang, t } from '../../i18n';
 // Personvernerklæring. Hold innholdet i sync med README og landingssiden.
 // Bør gjennomgås av noen med juridisk kompetanse før lansering.
 
-export const PRIVACY_UPDATED = '2026-11-30';
+export const PRIVACY_UPDATED = '2026-12-07';
 const CONTROLLER = 'Adam Sommernes';
 const CONTACT = 'adamsommernes@icloud.com';
 
@@ -75,6 +75,10 @@ const NB: Section[] = [
           <b>Trening:</b> økter, øvelser, sets (vekt, reps, tid, distanse), rutiner, notater, egne øvelser og innstillinger.
         </li>
         <li>
+          <b>Varsler (hvis du slår dem på):</b> push-adressen telefonen din får for varsler, og når pausen din slutter, med teksten i
+          varselet (f.eks. neste sett).
+        </li>
+        <li>
           <b>Kroppsvekt-logg:</b> dato og vekt, hvis du fører den.
         </li>
         <li>
@@ -101,7 +105,7 @@ const NB: Section[] = [
         Kroppsvekt (og høyde, fødselsår og kjønn sammen med den) og kaloridagboka kan regnes som helseopplysninger etter
         personvernforordningen (GDPR) artikkel 9. De brukes bare til å beregne styrkenivået og kalorimålet ditt og vise grafer og dagbok.
         Med en sky-konto lagres de i skyen bare hvis du krysser av for samtykke. Uten samtykke blir de liggende på telefonen. Du kan trekke
-        samtykket under Profil → Data og backup; da slettes kroppsvekt-loggen og kaloridagboka i skyen og feltene tømmes der, mens dataene
+        samtykket under Profil → Rediger profil; da slettes kroppsvekt-loggen og kaloridagboka i skyen og feltene tømmes der, mens dataene
         blir på telefonen. Kaloridagboka deles aldri i Sosialt.
       </p>
     ),
@@ -110,7 +114,7 @@ const NB: Section[] = [
     h: 'Sosialt: hva andre ser',
     body: (
       <ul>
-        <li>Sosialt krever en konto på nett og slås på under Profil → Kontotype. Med treningskonto deles ingenting.</li>
+        <li>Sosialt krever en konto på nett og slås på under Profil → Innstillinger → Kontotype. Med treningskonto deles ingenting.</li>
         <li>
           <b>Synlighet du velger selv:</b> <i>Privat</i>: bare følgere du godtar ser øktene og nivået ditt. <i>Ledertavler</i>: som Privat,
           men navnet og nivået ditt vises på ledertavlene. <i>Åpen</i>: alle innloggede RepGrade-brukere ser profilen og øktene dine, du
@@ -164,6 +168,18 @@ const NB: Section[] = [
         <li>
           <b>Nettsiden</b> leveres av GitHub Pages, som kan registrere IP-adresse i tekniske logger. Vi har ikke tilgang til disse loggene.
         </li>
+        <li>
+          <b>Pausevarsler:</b> slår du på varsler, lagres push-adressen og pausetidspunktet hos Supabase i EU. Når pausen er over, sendes
+          varselet via push-tjenesten til telefonen eller nettleseren din (Apple for iPhone og Safari, Google for Android og Chrome, Mozilla
+          for Firefox). Innholdet er kryptert, så push-tjenesten kan ikke lese det. Alarmen slettes når varselet er sendt, og push-adressen
+          slettes når du sletter kontoen.
+        </li>
+        <li>
+          <b>Utenfor EU/EØS:</b> dataene lagres i EU, men Supabase har kundestøtte og drift i USA og Singapore som i noen tilfeller kan få
+          tilgang til dem, f.eks. når vi ber om hjelp. Resend og GitHub er amerikanske selskaper, og push-tjenestene over kan behandle data
+          utenfor EØS. Slik overføring skjer med EUs standard personvernbestemmelser (standard contractual clauses) eller andre godkjente
+          garantier.
+        </li>
         <li>Delekort lages på telefonen og deles bare når du selv trykker «Del».</li>
         <li>
           <b>Matvaretabellen</b> (Mattilsynet) ligger i appen. Søk i den skjer på telefonen, og ingenting sendes noe sted.
@@ -209,6 +225,7 @@ const NB: Section[] = [
         <li>Treningsdata og konto: for å levere tjenesten du har bedt om (GDPR art. 6 nr. 1 b).</li>
         <li>Kroppsdata og kaloridagbok i skyen: ditt uttrykkelige samtykke (art. 9 nr. 2 a og art. 6 nr. 1 a).</li>
         <li>Søk i Open Food Facts: for å levere søket du ber om (art. 6 nr. 1 b).</li>
+        <li>Pausevarsler: for å levere varslene du har slått på (art. 6 nr. 1 b).</li>
         <li>Deling i Sosialt, også forsidebilder: for å levere funksjonen du har valgt å slå på (art. 6 nr. 1 b).</li>
         <li>
           Kobling til Claude eller ChatGPT: for å levere tilkoblingen du selv ber om (art. 6 nr. 1 b). Endringer bare når du har slått det
@@ -223,8 +240,9 @@ const NB: Section[] = [
     h: 'Hvor lenge',
     body: (
       <p>
-        Til du sletter dem. «Slett konto» under Profil sletter alt på enheten og i skyen, også alt sosialt (profil, delte økter,
-        forsidebilder, følgere, reaksjoner og utfordringer). Eventuelle sikkerhetskopier hos Supabase slettes etter deres faste rutine.
+        Til du sletter dem. «Slett konto» under Profil → Innstillinger sletter alt på enheten og i skyen, også alt sosialt (profil, delte
+        økter, forsidebilder, følgere, reaksjoner og utfordringer). Eventuelle sikkerhetskopier hos Supabase slettes etter deres faste
+        rutine.
       </p>
     ),
   },
@@ -233,16 +251,16 @@ const NB: Section[] = [
     body: (
       <ul>
         <li>
-          <b>Innsyn og dataportabilitet:</b> Profil → Data og backup → last ned JSON eller CSV.
+          <b>Innsyn og dataportabilitet:</b> Profil → Innstillinger → Data og backup → last ned JSON eller CSV.
         </li>
         <li>
           <b>Retting:</b> rediger profil, økter og sets i appen.
         </li>
         <li>
-          <b>Sletting:</b> slett enkeltøkter, eller hele kontoen under Profil.
+          <b>Sletting:</b> slett enkeltøkter, eller hele kontoen under Profil → Innstillinger.
         </li>
         <li>
-          <b>Trekke samtykke:</b> Profil → Data og backup.
+          <b>Trekke samtykke:</b> Profil → Rediger profil.
         </li>
         <li>
           Du kan også kontakte oss på {mail}, og du kan klage til {dt}.
@@ -254,7 +272,8 @@ const NB: Section[] = [
     h: 'Alder',
     body: (
       <p>
-        Appen er beregnet for personer fra 13 år. Under 16 år kan du bare ha privat sosial profil, og du vises ikke på ledertavler eller i
+        Appen er beregnet for personer fra 13 år, og du bekrefter alderen når du lager konto. Kroppsdata og kaloridagbok lagres bare i skyen
+        hvis du er 16 år eller eldre og samtykker. Under 16 år kan du bare ha privat sosial profil, og du vises ikke på ledertavler eller i
         Oppdag.
       </p>
     ),
@@ -263,8 +282,8 @@ const NB: Section[] = [
     h: 'Endringer',
     body: (
       <p>
-        Ved vesentlige endringer oppdaterer vi denne siden og datoen under. Sist oppdatert: 3. desember 2026 (Claude og ChatGPT kan legge
-        til økter og rutiner hvis du slår det på). Se også{' '}
+        Ved vesentlige endringer oppdaterer vi denne siden og datoen under. Sist oppdatert: 7. desember 2026 (pausevarsler, overføring
+        utenfor EØS, aldersbekreftelse og nye menyveier). Se også{' '}
         <a className="font-semibold text-accent underline" href="#/terms">
           vilkårene for bruk
         </a>
@@ -323,6 +342,10 @@ const EN: Section[] = [
           <b>Training:</b> workouts, exercises, sets (weight, reps, time, distance), routines, notes, custom exercises and settings.
         </li>
         <li>
+          <b>Notifications (if you turn them on):</b> the push address your phone gets for notifications, and when your rest ends, with the
+          text of the notification (for example your next set).
+        </li>
+        <li>
           <b>Bodyweight log:</b> date and weight, if you keep one.
         </li>
         <li>
@@ -350,7 +373,7 @@ const EN: Section[] = [
         Bodyweight (and height, year of birth and sex together with it) and the calorie diary may count as health data under the GDPR,
         Article 9. They are only used to calculate your strength level and calorie goal and to show charts and your diary. With a cloud
         account they are stored in the cloud only if you tick the consent box. Without consent they stay on your phone. You can withdraw
-        consent under Profile → Data and backup; the bodyweight log and calorie diary are then deleted from the cloud and the fields are
+        consent under Profile → Edit profile; the bodyweight log and calorie diary are then deleted from the cloud and the fields are
         cleared there, while the data stays on your phone. The calorie diary is never shared in Social.
       </p>
     ),
@@ -359,7 +382,10 @@ const EN: Section[] = [
     h: 'Social: what others see',
     body: (
       <ul>
-        <li>Social needs an online account and is turned on under Profile → Account type. With a training account nothing is shared.</li>
+        <li>
+          Social needs an online account and is turned on under Profile → Settings → Account type. With a training account nothing is
+          shared.
+        </li>
         <li>
           <b>Visibility you choose:</b> <i>Private</i>: only followers you accept see your workouts and level. <i>Leaderboards</i>: like
           Private, but your name and level show on the leaderboards. <i>Open</i>: every logged-in RepGrade user can see your profile and
@@ -415,6 +441,17 @@ const EN: Section[] = [
         <li>
           <b>The website</b> is served by GitHub Pages, which may record IP addresses in technical logs. We have no access to those logs.
         </li>
+        <li>
+          <b>Rest notifications:</b> if you turn on notifications, the push address and the time your rest ends are stored with Supabase in
+          the EU. When the rest is over, the notification is sent through the push service for your phone or browser (Apple for iPhone and
+          Safari, Google for Android and Chrome, Mozilla for Firefox). The content is encrypted, so the push service cannot read it. The
+          alarm is deleted once the notification is sent, and the push address is deleted when you delete your account.
+        </li>
+        <li>
+          <b>Outside the EU/EEA:</b> the data is stored in the EU, but Supabase has support and operations staff in the USA and Singapore
+          who can in some cases access it, for example when we ask for help. Resend and GitHub are US companies, and the push services above
+          may process data outside the EEA. Such transfers use the EU standard contractual clauses or other approved safeguards.
+        </li>
         <li>Share cards are made on your phone and only shared when you tap “Share”.</li>
         <li>
           <b>Matvaretabellen</b> (Norwegian Food Safety Authority) is built into the app. Searching it happens on your phone, and nothing is
@@ -461,6 +498,7 @@ const EN: Section[] = [
         <li>Training data and account: to provide the service you asked for (GDPR Art. 6(1)(b)).</li>
         <li>Body data and the calorie diary in the cloud: your explicit consent (Art. 9(2)(a) and Art. 6(1)(a)).</li>
         <li>Searching Open Food Facts: to provide the search you ask for (Art. 6(1)(b)).</li>
+        <li>Rest notifications: to provide the notifications you turned on (Art. 6(1)(b)).</li>
         <li>Sharing in Social, including cover photos: to provide the feature you chose to turn on (Art. 6(1)(b)).</li>
         <li>
           Connecting Claude or ChatGPT: to provide the connection you ask for (Art. 6(1)(b)). Changes only when you have turned them on.
@@ -475,9 +513,9 @@ const EN: Section[] = [
     h: 'How long',
     body: (
       <p>
-        Until you delete it. “Delete account” under Profile deletes everything on the device and in the cloud, including everything social
-        (profile, shared workouts, cover photos, followers, reactions and challenges). Any Supabase backups are deleted on their regular
-        schedule.
+        Until you delete it. “Delete account” under Profile → Settings deletes everything on the device and in the cloud, including
+        everything social (profile, shared workouts, cover photos, followers, reactions and challenges). Any Supabase backups are deleted on
+        their regular schedule.
       </p>
     ),
   },
@@ -486,16 +524,16 @@ const EN: Section[] = [
     body: (
       <ul>
         <li>
-          <b>Access and portability:</b> Profile → Data and backup → download JSON or CSV.
+          <b>Access and portability:</b> Profile → Settings → Data and backup → download JSON or CSV.
         </li>
         <li>
           <b>Rectification:</b> edit your profile, workouts and sets in the app.
         </li>
         <li>
-          <b>Erasure:</b> delete single workouts, or your whole account under Profile.
+          <b>Erasure:</b> delete single workouts, or your whole account under Profile → Settings.
         </li>
         <li>
-          <b>Withdraw consent:</b> Profile → Data and backup.
+          <b>Withdraw consent:</b> Profile → Edit profile.
         </li>
         <li>
           You can also contact us at {mail}, and you can complain to {dt}, the Norwegian Data Protection Authority.
@@ -507,8 +545,9 @@ const EN: Section[] = [
     h: 'Age',
     body: (
       <p>
-        The app is intended for people aged 13 and over. Under 16 you can only have a private social profile, and you are not shown on
-        leaderboards or in Discover.
+        The app is intended for people aged 13 and over, and you confirm your age when you create an account. Body data and the calorie
+        diary are only stored in the cloud if you are 16 or older and consent. Under 16 you can only have a private social profile, and you
+        are not shown on leaderboards or in Discover.
       </p>
     ),
   },
@@ -516,8 +555,8 @@ const EN: Section[] = [
     h: 'Changes',
     body: (
       <p>
-        If we make significant changes, we update this page and the date below. Last updated: 3 December 2026 (Claude and ChatGPT can add
-        workouts and routines if you turn it on). See also the{' '}
+        If we make significant changes, we update this page and the date below. Last updated: 7 December 2026 (rest notifications, transfers
+        outside the EEA, age confirmation and new menu paths). See also the{' '}
         <a className="font-semibold text-accent underline" href="#/terms">
           terms of use
         </a>

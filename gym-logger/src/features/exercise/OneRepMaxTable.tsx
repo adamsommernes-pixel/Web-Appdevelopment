@@ -15,7 +15,8 @@ const repsAt = (pct: number) => Math.max(1, Math.round(30 * (100 / pct - 1)));
  * Tabell over prosent av beste beregnede 1RM, avrundet ned til noe som faktisk kan lastes:
  * skiver på stanga for stangøvelser, ellers nærmeste steg (1 kg / 2 lbs).
  */
-export function OneRepMaxTable({ oneRm, equipment }: { oneRm: number; equipment?: Equipment }) {
+/** `bare`: uten overskrift, når tabellen ligger i en rad som åpnes. Without a heading, inside a disclosure row. */
+export function OneRepMaxTable({ oneRm, equipment, bare = false }: { oneRm: number; equipment?: Equipment; bare?: boolean }) {
   const unit = useSetting('unit');
   const barWeight = useSetting('barWeight');
   const plates = useSetting('plates');
@@ -26,8 +27,8 @@ export function OneRepMaxTable({ oneRm, equipment }: { oneRm: number; equipment?
 
   return (
     <section>
-      <SectionTitle>{t('Prosent av 1RM', 'Percent of 1RM')}</SectionTitle>
-      <Card className="overflow-hidden">
+      {!bare && <SectionTitle>{t('Prosent av 1RM', 'Percent of 1RM')}</SectionTitle>}
+      <Card className={`overflow-hidden ${bare ? 'bg-raised' : ''}`}>
         <table className="w-full text-left">
           <thead>
             <tr className="border-b border-line text-[11px] text-faint">

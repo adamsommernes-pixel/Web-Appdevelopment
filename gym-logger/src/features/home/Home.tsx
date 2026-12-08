@@ -86,17 +86,8 @@ export function Home() {
       </header>
 
       <main className="flex flex-col gap-4 px-4 pt-6 pb-44">
-        {/* Bare én beskjed om gangen (den viktigste først). Neste vises når den er lukket. */}
         {/* Styrkenivået først: det RepGrade handler om. The strength level first. */}
         {strength && <LevelBadge strength={strength.profile} />}
-
-        <div className="home-notices home-block flex flex-col empty:hidden" data-home-notices>
-          <DomainBanner />
-          <BackupReminder />
-          <ImportBanner />
-          <ProgramsBanner days={target} />
-          <InstallHint />
-        </div>
 
         {active && isLongAgo(active.started_at, now) && !keepGoing && (
           <Card className="border-warn/40 p-3.5">
@@ -153,7 +144,20 @@ export function Home() {
             <h2 id="next-workout" className="mt-1 text-2xl font-bold">
               {data.next.name}
             </h2>
-            <ol className="mt-2 divide-y divide-rule">
+            {/* Start-knappen rett under navnet, så den synes uten å rulle. Start right under the name, visible without scrolling. */}
+            <Button
+              full
+              icon="play"
+              className="mt-3 min-h-14 text-lg"
+              disabled={!data.nextItems.length}
+              onClick={async () => {
+                await startWorkout({ routineId: data.next!.id });
+                navigate('/workout');
+              }}
+            >
+              {t('Start', 'Start')} {data.next.name}
+            </Button>
+            <ol className="mt-3 divide-y divide-rule">
               {data.nextItems.slice(0, 6).map((i) => (
                 <li key={i.id} className="flex items-baseline justify-between gap-3 py-2.5 text-[15px]">
                   <span className="truncate">{exerciseName(exMap.get(i.exercise_id))}</span>
@@ -169,20 +173,18 @@ export function Home() {
                 </li>
               )}
             </ol>
-            <Button
-              full
-              icon="play"
-              className="mt-4 min-h-14 text-lg"
-              disabled={!data.nextItems.length}
-              onClick={async () => {
-                await startWorkout({ routineId: data.next!.id });
-                navigate('/workout');
-              }}
-            >
-              {t('Start', 'Start')} {data.next.name}
-            </Button>
           </section>
         )}
+
+        {/* Beskjeder (backup, import, installer) etter neste økt, så Start-knappen synes uten å rulle.
+            Notices come after the next workout, so the Start button is visible without scrolling. */}
+        <div className="home-notices home-block flex flex-col empty:hidden" data-home-notices>
+          <DomainBanner />
+          <BackupReminder />
+          <ImportBanner />
+          <ProgramsBanner days={target} />
+          <InstallHint />
+        </div>
 
         <FoodBlock />
 

@@ -112,8 +112,8 @@ export function Onboarding({ user }: { user: AuthUser }) {
               <h3 className="mt-8 mb-1 text-[15px] font-semibold">{t('Appfarge', 'App colour')}</h3>
               <p className="mb-3 text-sm text-muted">
                 {t(
-                  'Brukes på knapper, valg, nøkkeltall og rekorder. Du kan bytte når som helst under Profil.',
-                  'Used for buttons, selections, key numbers and records. You can change it any time under Profile.',
+                  'Brukes på knapper, valg, nøkkeltall og rekorder. Du kan bytte når som helst under Innstillinger.',
+                  'Used for buttons, selections, key numbers and records. You can change it any time in Settings.',
                 )}
               </p>
               <ColorPicker
@@ -217,8 +217,8 @@ export function Onboarding({ user }: { user: AuthUser }) {
             <h3 className="mt-6 mb-1 text-sm font-semibold text-muted">{t('Vil du telle kalorier?', 'Do you want to count calories?')}</h3>
             <p className="mb-2 text-sm text-faint">
               {t(
-                'En kaloridagbok med søk i Matvaretabellen og Open Food Facts. Du kan endre det senere under Profil.',
-                'A calorie diary with search in Matvaretabellen and Open Food Facts. You can change this later under Profile.',
+                'En kaloridagbok med søk i Matvaretabellen og Open Food Facts. Du kan endre det senere under Innstillinger.',
+                'A calorie diary with search in Matvaretabellen and Open Food Facts. You can change this later in Settings.',
               )}
             </p>
             <div className="flex gap-2" role="radiogroup" aria-label={t('Kaloridagbok', 'Calorie diary')}>

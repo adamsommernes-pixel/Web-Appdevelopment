@@ -9,7 +9,8 @@ import { useExerciseMap } from '../workout/ExercisePicker';
 import { useSetting } from '../../lib/settings';
 import { best1RM, countsAsWork } from '../../lib/calc';
 import { RangePicker, useRange } from '../../components/RangePicker';
-import { inRange, periodSeries, rangeBounds, rangeLabel, yearsWithData } from '../../lib/range';
+import { inRange, periodSeries, rangeBounds, startOfWeek, yearsWithData } from '../../lib/range';
+import { StatCard } from '../../components/StatCard';
 import { dateShort, duration, num, plural, toDisplay } from '../../lib/format';
 import { kindOf } from '../../lib/kinds';
 import { type ExerciseKind, type WorkoutSet } from '../../db/types';
@@ -20,7 +21,7 @@ import { ProgressTabs } from './ProgressTabs';
 import { BodyAndRecords } from './BodyAndRecords';
 import { BarbellSpine } from './BarbellSpine';
 
-type View = 'volume' | 'workouts';
+type View = 'duration' | 'volume' | 'workouts';
 /** Fanene på Fremgang. The tabs on Progress. */
 type Tab = 'overview' | 'main' | 'all';
 
@@ -47,7 +48,7 @@ export function ProgressList() {
   const unit = useSetting('unit');
   const exMap = useExerciseMap();
   const [group, setGroup] = useState<string | null>(null);
-  const [view, setView] = useState<View>('volume');
+  const [view, setView] = useState<View>('duration');
   // Fanen ligger i adressen (?vis=hoved), så «Tilbake» fra en øvelse kommer til samme fane.
   const [params, setParams] = useSearchParams();
   const tab: Tab = params.get('vis') === 'hoved' ? 'main' : params.get('vis') === 'alle' ? 'all' : 'overview';
@@ -65,7 +66,19 @@ export function ProgressList() {
   const years = useMemo(() => yearsWithData((data?.workouts ?? []).map((w) => w.started_at)), [data]);
   const series = useMemo(() => (data ? periodSeries(data.workouts, data.sets, range) : []), [data, range]);
   const inPeriod = useMemo(() => sets.filter((s) => inRange(s.completed_at, bounds)), [sets, bounds]);
-  const perBucket = bounds.bucket === 'day' ? t('per dag', 'per day') : t('per måned', 'per month');
+  const perBucket =
+    bounds.bucket === 'day' ? t('per dag', 'per day') : bounds.bucket === 'week' ? t('per uke', 'per week') : t('per måned', 'per month');
+  // Nøkkeltallet øverst: denne uka, som i grafen. The headline: this week.
+  const thisWeek = useMemo(() => {
+    const now = Date.now();
+    return periodSeries(data?.workouts ?? [], data?.sets ?? [], { kind: '7d' }, now)
+      .filter((d) => d.start >= startOfWeek(now))
+      .reduce((a, d) => ({ minutes: a.minutes + d.minutes, volume: a.volume + d.volume, workouts: a.workouts + d.workouts }), {
+        minutes: 0,
+        volume: 0,
+        workouts: 0,
+      });
+  }, [data]);
 
   const rows = useMemo(() => {
     const by = new Map<string, WorkoutSet[]>();
@@ -89,6 +102,21 @@ export function ProgressList() {
   const groups = useMemo(
     () => [...new Set(sets.map((s) => exMap.get(s.exercise_id)?.muscle_group).filter(Boolean))] as string[],
     [sets, exMap],
+  );
+
+  const bodyweightLink = (
+    <Link to="/bodyweight" className="press mt-6 mb-2 flex items-center gap-3 rounded-2xl bg-surface px-4 py-3 active:bg-raised">
+      <Icon name="scale" size={20} className="text-faint" />
+      <span className="flex-1">
+        <span className="block">{t('Kroppsvekt', 'Bodyweight')}</span>
+        <span className="block text-sm text-pencil">
+          {data?.bw
+            ? `${t('Sist', 'Last')}: ${num(toDisplay(data.bw.weight_kg, unit))} ${unit}, ${dateShort(data.bw.date)}`
+            : t('Ikke logget ennå', 'Not logged yet')}
+        </span>
+      </span>
+      <Icon name="chevron" size={18} className="text-faint" />
+    </Link>
   );
 
   return (
@@ -120,70 +148,71 @@ export function ProgressList() {
           </button>
         ))}
       </div>
-      {tab === 'overview' && (
-        <>
-          <BarbellSpine />
-          <Link to="/bodyweight" className="press mb-4 flex items-center gap-3 rounded-2xl bg-surface px-4 py-3 active:bg-raised">
-            <span className="flex-1">
-              <span className="block">{t('Kroppsvekt', 'Bodyweight')}</span>
-              <span className="block text-sm text-pencil">
-                {data?.bw
-                  ? `${t('Sist', 'Last')}: ${num(toDisplay(data.bw.weight_kg, unit))} ${unit}, ${dateShort(data.bw.date)}`
-                  : t('Ikke logget ennå', 'Not logged yet')}
-              </span>
-            </span>
-            <Icon name="chevron" size={18} className="text-faint" />
-          </Link>
-        </>
-      )}
-
       {data && sets.length === 0 ? (
-        <EmptyState
-          icon="chart"
-          title={t('Ingen data ennå', 'No data yet')}
-          text={t(
-            'Når du har logget noen økter ser du grafer, rekorder og fordeling på muskelgrupper her.',
-            'Once you have logged a few workouts you will see charts, records and muscle group split here.',
-          )}
-        />
+        <>
+          <EmptyState
+            icon="chart"
+            title={t('Ingen data ennå', 'No data yet')}
+            text={t(
+              'Når du har logget noen økter ser du grafer, rekorder og fordeling på muskelgrupper her.',
+              'Once you have logged a few workouts you will see charts, records and muscle group split here.',
+            )}
+          />
+          {tab === 'overview' && bodyweightLink}
+        </>
       ) : (
         <>
-          <div className="mb-3">
-            <RangePicker value={range} onChange={setRange} years={years} />
-          </div>
-          <div>
+          {tab === 'overview' ? (
+            <>
+              <StatCard
+                value={
+                  view === 'duration'
+                    ? `${num(thisWeek.minutes / 60, 1)} ${Math.round(thisWeek.minutes / 6) === 10 ? t('time', 'hour') : t('timer', 'hours')}`
+                    : view === 'volume'
+                      ? `${num(toDisplay(thisWeek.volume, unit), 0)} ${unit}`
+                      : plural(thisWeek.workouts, t('økt', 'workout'), t('økter', 'workouts'))
+                }
+                caption={t('denne uka', 'this week')}
+                right={<RangePicker value={range} onChange={setRange} years={years} />}
+                pills={[
+                  { key: 'duration', label: t('Tid', 'Duration') },
+                  { key: 'volume', label: t('Volum', 'Volume') },
+                  { key: 'workouts', label: t('Økter', 'Workouts') },
+                ]}
+                active={view}
+                onPick={setView}
+              >
+                <BarTrend
+                  data={series.map((w) => ({
+                    x: w.x,
+                    y:
+                      view === 'duration'
+                        ? Math.round((w.minutes / 60) * 10) / 10
+                        : view === 'volume'
+                          ? Math.round(toDisplay(w.volume, unit))
+                          : w.workouts,
+                  }))}
+                  label={`${view === 'duration' ? t('Tid', 'Duration') : view === 'volume' ? t('Volum', 'Volume') : t('Økter', 'Workouts')} ${perBucket}`}
+                  unit={view === 'duration' ? t('t', 'hrs') : view === 'volume' ? unit : t('økter', 'workouts')}
+                  decimals={view === 'duration' ? 1 : 0}
+                  tick={view === 'duration' ? (v) => `${v} ${t('t', v === 1 ? 'hr' : 'hrs')}` : undefined}
+                />
+              </StatCard>
+              <BarbellSpine />
+              <BodyAndRecords range={range} />
+              {bodyweightLink}
+            </>
+          ) : (
             <div className="mb-2 flex items-center justify-between gap-2">
-              <h2 className="text-sm text-muted">{rangeLabel(range)}</h2>
-              <div className={`flex gap-1.5 ${tab === 'overview' ? '' : 'hidden'}`}>
-                <Chip active={view === 'volume'} onClick={() => setView('volume')}>
-                  {t('Volum', 'Volume')}
-                </Chip>
-                <Chip active={view === 'workouts'} onClick={() => setView('workouts')}>
-                  {t('Økter', 'Workouts')}
-                </Chip>
-              </div>
+              <span className="text-sm text-pencil">
+                {tab === 'main' ? t('Teller i styrkenivået · beste 1RM', 'Count toward your level · best 1RM') : null}
+              </span>
+              <RangePicker value={range} onChange={setRange} years={years} />
             </div>
-            {tab === 'overview' && (
-              <BarTrend
-                data={series.map((w) => ({ x: w.x, y: view === 'volume' ? Math.round(toDisplay(w.volume, unit)) : w.workouts }))}
-                label={view === 'volume' ? `${t('Volum', 'Volume')} ${perBucket}` : `${t('Økter', 'Workouts')} ${perBucket}`}
-                unit={view === 'volume' ? unit : t('økter', 'workouts')}
-              />
-            )}
-          </div>
-
-          {tab === 'overview' && <BodyAndRecords range={range} />}
+          )}
 
           {tab !== 'overview' && (
             <>
-              {tab === 'main' && (
-                <p className="mb-2 text-sm text-pencil">
-                  {t(
-                    'Løftene som teller i styrkenivået ditt, med beste beregnede 1RM i perioden.',
-                    'The lifts that count toward your strength level, with your best estimated 1RM in the period.',
-                  )}
-                </p>
-              )}
               {rows.length === 0 && (
                 <p className="text-sm text-muted">
                   {tab === 'main'

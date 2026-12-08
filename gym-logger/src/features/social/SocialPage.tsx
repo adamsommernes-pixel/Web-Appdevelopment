@@ -25,8 +25,8 @@ export function SocialPage() {
           icon="cloud"
           title={t('Krever konto på nett', 'Needs an online account')}
           text={t(
-            'Sosialt virker bare med en konto som er lagret på nett. Denne kontoen er bare lagret på enheten.',
-            'Social only works with an account that is stored online. This account is only stored on this device.',
+            'Sosialt virker bare med en konto som er lagret på nett. Denne kontoen er bare lagret på enheten. Alt annet i appen virker som vanlig.',
+            'Social only works with an account that is stored online. This account is only stored on this device. Everything else in the app works as usual.',
           )}
         />
       </Page>

@@ -42,6 +42,21 @@ describe('tidsrom', () => {
     expect(months.reduce((n, m) => n + m.workouts, 0)).toBe(2); // mars 2025 er utenfor
   });
 
+  it('3 mnd gir 13 hele uker fra mandag, med tid per uke', () => {
+    const b = rangeBounds({ kind: '3m' }, now);
+    expect(b.bucket).toBe('week');
+    expect(new Date(b.from).getDay()).toBe(1);
+    const ws = [
+      { id: 'a', started_at: iso(2026, 10, 26), ended_at: new Date(new Date(2026, 10, 26, 11).getTime()).toISOString(), deleted: 0 },
+      { id: 'b', started_at: iso(2026, 9, 5), ended_at: iso(2026, 9, 6), deleted: 0 }, // glemt åpen i et døgn: teller ikke tid
+    ] as unknown as Workout[];
+    const weeks = periodSeries(ws, [s('a', 100, 5)], { kind: '3m' }, now);
+    expect(weeks).toHaveLength(13);
+    expect(weeks.at(-1)).toMatchObject({ workouts: 1, volume: 500, minutes: 60 });
+    expect(weeks.reduce((n, x) => n + x.workouts, 0)).toBe(2);
+    expect(weeks.reduce((n, x) => n + x.minutes, 0)).toBe(60);
+  });
+
   it('årene med data, nyeste først', () => {
     expect(yearsWithData([iso(2024, 1, 1), iso(2026, 1, 1)], new Date(now))).toEqual([2026, 2024]);
   });

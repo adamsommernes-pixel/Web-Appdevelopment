@@ -1,37 +1,106 @@
 {
-  "version": "2.7.0",
+  "version": "2.9.1",
   "headline": {
-    "nb": "RepGrade 2.7: Innstillinger, ekte løft og rekorder",
-    "en": "RepGrade 2.7: Settings, real lifts and records"
+    "nb": "RepGrade 2.9.1: Tydeligere personvern",
+    "en": "RepGrade 2.9.1: Clearer privacy"
   },
   "items": [
     {
-      "icon": "sparkle",
-      "nb": "Innstillingene har fått sin egen meny: trykk på tannhjulet øverst til høyre i Profil. Profil viser nå bare deg, treningen din og Støtt RepGrade",
-      "en": "Settings have their own menu: tap the gear in the top-right corner of Profile. Profile now just shows you, your training and Support RepGrade"
+      "icon": "check",
+      "nb": "Når du lager konto, bekrefter du at du er 13 år eller eldre",
+      "en": "When you create an account, you confirm that you are 13 or older"
     },
     {
       "icon": "check",
-      "nb": "Styrkenivået teller nå vekten du faktisk løftet, ikke en beregnet 1RM. 100 kg × 5 teller som 100 kg. Trener du mest med flere reps, kan nivået bli litt lavere enn før",
-      "en": "Your strength level now counts the weight you actually lifted, not an estimated 1RM. 100 kg × 5 counts as 100 kg. If you mostly train with higher reps, your level may be a bit lower than before"
-    },
-    {
-      "icon": "trophy",
-      "nb": "Nye rekorder animeres inn mens du trener: merket som «Tyngste» eller «Flest reps» spretter inn og pokalen vipper. I oppsummeringen kommer rekordene inn én etter én",
-      "en": "New records animate in while you train: the label such as \"Heaviest\" or \"Most reps\" pops in and the trophy tips. On the summary the records arrive one by one"
-    },
-    {
-      "icon": "sparkle",
-      "nb": "Støtt RepGrade: under Profil ser du hva det koster å drive appen denne måneden, og hvor mye brukerne har gitt. Vil du, kan du gi et bidrag på Ko-fi",
-      "en": "Support RepGrade: under Profile you can see what running the app costs this month, and how much users have given. If you want, you can chip in on Ko-fi"
+      "nb": "Kroppsdata i skyen krever nå at du er 16 år eller eldre, ellers blir de på telefonen",
+      "en": "Body data in the cloud now needs you to be 16 or older; otherwise it stays on your phone"
     },
     {
       "icon": "check",
-      "nb": "Helt frivillig: appen er fortsatt gratis og uten reklame, og ingenting låses. Vi lagrer bare beløpet, aldri hvem som ga",
-      "en": "Completely voluntary: the app is still free with no ads, and nothing gets locked. We store only the amount, never who gave"
+      "nb": "Personvernerklæringen forklarer pausevarsler og når data kan behandles utenfor EU, og viser riktige menyveier etter at Innstillinger fikk egen side",
+      "en": "The privacy policy explains rest notifications and when data may be processed outside the EU, and shows the right menu paths now that Settings has its own page"
     }
   ],
   "history": [
+    {
+      "version": "2.9.0",
+      "headline": {
+        "nb": "RepGrade 2.9: Raskere i gang og ryddigere historikk",
+        "en": "RepGrade 2.9: Quicker to start, tidier history"
+      },
+      "items": [
+        {
+          "icon": "play",
+          "nb": "Neste økt står nå rett under styrkenivået på Hjem, med Start-knappen rett under navnet, så du kommer i gang uten å rulle. Påminnelser som backup kommer etterpå",
+          "en": "Your next workout now sits right under your strength level on Home, with the Start button right under its name, so you can get going without scrolling. Reminders like backup come after it"
+        },
+        {
+          "icon": "chart",
+          "nb": "Profil viser hvor mange økter, timer og rekorder du har totalt, og Historikk viser antall økter og tid for hver måned",
+          "en": "Profile shows your total workouts, hours and records, and History shows the number of workouts and time for each month"
+        },
+        {
+          "icon": "trophy",
+          "nb": "I en ferdig økt står 1RM til høyre og rekordmerkene på egen linje under settet, så det er lettere å lese",
+          "en": "In a finished workout, 1RM sits on the right and record badges get their own line under the set, so it is easier to read"
+        },
+        {
+          "icon": "check",
+          "nb": "Små rettelser: oppstarten sier nå Innstillinger der fargen og kaloridagboka faktisk ligger, og manualtipset under en øvelse får bedre plass",
+          "en": "Small fixes: setup now points to Settings, where colour and the calorie diary actually are, and the dumbbell tip under an exercise has more room"
+        }
+      ]
+    },
+    {
+      "version": "2.8.0",
+      "items": [
+        {
+          "icon": "sparkle",
+          "nb": "Øvelsessidene er ryddet: tre faner, Oversikt, Historikk og Slik gjør du. Øverst ser du ett tydelig tall, en enkel graf og knapper under for hva grafen viser",
+          "en": "Exercise pages are cleaned up: three tabs, Summary, History and How to. At the top you see one clear number, a simple chart and buttons below to pick what it shows"
+        },
+        {
+          "icon": "chart",
+          "nb": "Fremgang viser nå timer, volum eller økter per uke, med denne ukas tall øverst. Tidsrommet velger du i en enkel liste, og «Siste 3 måneder» er nytt",
+          "en": "Progress now shows hours, volume or workouts per week, with this week's number at the top. Pick the range from a simple list, and \"Last 3 months\" is new"
+        },
+        {
+          "icon": "check",
+          "nb": "Ingenting er fjernet: muskler og utstyr ligger under Slik gjør du, og prosent av 1RM åpner du med ett trykk",
+          "en": "Nothing has been removed: muscles and equipment are under How to, and percent of 1RM opens with one tap"
+        }
+      ]
+    },
+    {
+      "version": "2.7.0",
+      "items": [
+        {
+          "icon": "sparkle",
+          "nb": "Innstillingene har fått sin egen meny: trykk på tannhjulet øverst til høyre i Profil. Profil viser nå bare deg, treningen din og Støtt RepGrade",
+          "en": "Settings have their own menu: tap the gear in the top-right corner of Profile. Profile now just shows you, your training and Support RepGrade"
+        },
+        {
+          "icon": "check",
+          "nb": "Styrkenivået teller nå vekten du faktisk løftet, ikke en beregnet 1RM. 100 kg × 5 teller som 100 kg. Trener du mest med flere reps, kan nivået bli litt lavere enn før",
+          "en": "Your strength level now counts the weight you actually lifted, not an estimated 1RM. 100 kg × 5 counts as 100 kg. If you mostly train with higher reps, your level may be a bit lower than before"
+        },
+        {
+          "icon": "trophy",
+          "nb": "Nye rekorder animeres inn mens du trener: merket som «Tyngste» eller «Flest reps» spretter inn og pokalen vipper. I oppsummeringen kommer rekordene inn én etter én",
+          "en": "New records animate in while you train: the label such as \"Heaviest\" or \"Most reps\" pops in and the trophy tips. On the summary the records arrive one by one"
+        },
+        {
+          "icon": "sparkle",
+          "nb": "Støtt RepGrade: under Profil ser du hva det koster å drive appen denne måneden, og hvor mye brukerne har gitt. Vil du, kan du gi et bidrag på Ko-fi",
+          "en": "Support RepGrade: under Profile you can see what running the app costs this month, and how much users have given. If you want, you can chip in on Ko-fi"
+        },
+        {
+          "icon": "check",
+          "nb": "Helt frivillig: appen er fortsatt gratis og uten reklame, og ingenting låses. Vi lagrer bare beløpet, aldri hvem som ga",
+          "en": "Completely voluntary: the app is still free with no ads, and nothing gets locked. We store only the amount, never who gave"
+        }
+      ]
+    },
     {
       "version": "2.6.1",
       "items": [

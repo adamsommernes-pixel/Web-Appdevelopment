@@ -149,6 +149,7 @@ try {
   await page.getByLabel('Navn').fill('Ola');
   await page.getByLabel('E-post').fill('visual@example.com');
   await page.getByLabel('Passord (minst 8 tegn)').fill('Demo-passord-2026');
+  await page.getByLabel('Jeg er 13 år eller eldre').check();
   await page.locator('form').getByRole('button', { name: 'Lag konto' }).click();
   await btn('Fortsett').click();
   await page.getByRole('radio', { name: /Bli sterkere/ }).click();

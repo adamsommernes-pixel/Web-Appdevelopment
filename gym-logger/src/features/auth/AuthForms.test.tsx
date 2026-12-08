@@ -43,6 +43,7 @@ async function fillSignUp(email = 'ola@example.com') {
   await user.type(screen.getByLabelText('Navn'), 'Ola');
   await user.type(screen.getByLabelText('E-post'), email);
   await user.type(screen.getByLabelText('Passord (minst 8 tegn)'), 'sterkt-passord');
+  await user.click(screen.getByLabelText('Jeg er 13 år eller eldre'));
   await user.click(screen.getByRole('button', { name: 'Lag konto' }));
   return user;
 }
@@ -50,6 +51,17 @@ async function fillSignUp(email = 'ola@example.com') {
 describe('Lag konto', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it('krever at du bekrefter at du er 13 år eller eldre', async () => {
+    show('/signup');
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText('Navn'), 'Ola');
+    await user.type(screen.getByLabelText('E-post'), 'ola@example.com');
+    await user.type(screen.getByLabelText('Passord (minst 8 tegn)'), 'sterkt-passord');
+    await user.click(screen.getByRole('button', { name: 'Lag konto' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('13 år eller eldre');
+    expect(auth.signUp).not.toHaveBeenCalled();
   });
 
   it('sender navn, e-post og passord, og viser hvor bekreftelsen ble sendt', async () => {

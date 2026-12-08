@@ -76,8 +76,12 @@ export function SignUp() {
   const [fixEmail, setFixEmail] = useState(false);
   // E-posten er i bruk: vis det ved feltet, med vei videre til innlogging eller nytt passord
   const [taken, setTaken] = useState<{ email: string; message: string } | null>(null);
+  // Aldersgrensen i vilkårene (13 år) bekreftes med et kryss. Age limit from the terms, confirmed with a tick.
+  const [oldEnough, setOldEnough] = useState(false);
   const { busy, error, onSubmit } = useSubmit(async () => {
     setTaken(null);
+    if (!oldEnough)
+      throw new AuthError(t('Du må være 13 år eller eldre for å bruke RepGrade.', 'You must be 13 or older to use RepGrade.'));
     try {
       if ((await signUp(name, email, password)) === 'confirm-email') setConfirm(true);
     } catch (e) {
@@ -195,6 +199,16 @@ export function SignUp() {
           autoComplete="new-password"
           showStrength
         />
+        <label className="flex cursor-pointer items-start gap-3">
+          <input
+            id="signup-age"
+            type="checkbox"
+            className="mt-0.5 size-5 shrink-0 accent-[var(--color-accent)]"
+            checked={oldEnough}
+            onChange={(e) => setOldEnough(e.target.checked)}
+          />
+          <span className="text-sm">{t('Jeg er 13 år eller eldre', 'I am 13 or older')}</span>
+        </label>
         <ErrorText error={error} />
         <button
           type="submit"
@@ -207,8 +221,8 @@ export function SignUp() {
           {t('Ved å lage konto godtar du', 'By creating an account you accept the')}{' '}
           <Link to="/terms" className="underline">
             {t('vilkårene', 'terms of use')}
-          </Link>{' '}
-          {t('og', 'and')}{' '}
+          </Link>
+          {t('. Les hvordan vi behandler data i', '. Read how we handle data in the')}{' '}
           <Link to="/privacy" className="underline">
             {t('personvernerklæringen', 'privacy policy')}
           </Link>

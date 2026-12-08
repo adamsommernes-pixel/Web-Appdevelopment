@@ -73,6 +73,7 @@ try {
   await page.getByLabel('Name').fill('Alex');
   await page.getByLabel('Email').fill('alex@example.com');
   await page.getByLabel('Password (at least 8 characters)').fill('Strong-password-26');
+  await page.getByLabel('I am 13 or older').check();
   await page.locator('form').getByRole('button', { name: 'Create account' }).click();
   await page.getByText(/^Hi, Alex$/).waitFor();
   await btn('Continue').click();

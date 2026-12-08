@@ -123,28 +123,36 @@ export function WorkoutDetail() {
                   const kind = kindOf(s.exercise_id);
                   const text = formatSet(s, kind, unit);
                   return (
-                    <li key={s.id} className="tabular flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <span className={`font-num w-6 text-center font-bold ${s.set_type === 'normal' ? 'text-faint' : 'text-warn'}`}>
-                        {SET_TYPE_SHORT[s.set_type] || ++n}
-                      </span>
-                      {kind === 'cardio' ? (
-                        <span className="font-num font-bold">{text}</span>
-                      ) : (
-                        <button
-                          type="button"
-                          className="font-num font-bold underline decoration-line decoration-dotted underline-offset-4"
-                          aria-label={`${t('Rediger set', 'Edit set')}: ${text}`}
-                          onClick={() => setEditing(s)}
-                        >
-                          {text}
-                        </button>
+                    <li key={s.id} className="tabular">
+                      {/* Én linje per sett: nummer, vekt × reps og 1RM til høyre; rekordmerkene på en egen linje under.
+                          One line per set with 1RM on the right; record badges get their own line below. */}
+                      <div className="flex items-center gap-3">
+                        <span className={`font-num w-6 text-center font-bold ${s.set_type === 'normal' ? 'text-faint' : 'text-warn'}`}>
+                          {SET_TYPE_SHORT[s.set_type] || ++n}
+                        </span>
+                        {kind === 'cardio' ? (
+                          <span className="font-num font-bold">{text}</span>
+                        ) : (
+                          <button
+                            type="button"
+                            className="font-num font-bold underline decoration-line decoration-dotted underline-offset-4"
+                            aria-label={`${t('Rediger set', 'Edit set')}: ${text}`}
+                            onClick={() => setEditing(s)}
+                          >
+                            {text}
+                          </button>
+                        )}
+                        {kind === 'weight' && (
+                          <span className="ml-auto text-sm text-faint">1RM {num(toDisplay(estimate1RM(s.weight, s.reps), unit))}</span>
+                        )}
+                      </div>
+                      {!!prs?.length && (
+                        <div className="mt-1 mb-0.5 ml-9 flex flex-wrap gap-1.5">
+                          {prs.map((p) => (
+                            <PRBadge key={p} label={PR_LABEL[p]} />
+                          ))}
+                        </div>
                       )}
-                      {kind === 'weight' && (
-                        <span className="text-sm text-faint">1RM {num(toDisplay(estimate1RM(s.weight, s.reps), unit))}</span>
-                      )}
-                      {prs?.map((p) => (
-                        <PRBadge key={p} label={PR_LABEL[p]} />
-                      ))}
                     </li>
                   );
                 })}

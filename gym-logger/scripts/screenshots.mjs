@@ -158,6 +158,7 @@ for (const lang of ['nb', 'en']) {
   await page.getByLabel(T('Navn', 'Name')).fill(T('Ola', 'Alex'));
   await page.getByLabel(T('E-post', 'Email')).fill(`demo-${lang}@example.com`);
   await page.getByLabel(T('Passord (minst 8 tegn)', 'Password (at least 8 characters)')).fill('Demo-passord-2026');
+  await page.getByLabel(T('Jeg er 13 år eller eldre', 'I am 13 or older')).check();
   await page
     .locator('form')
     .getByRole('button', { name: T('Lag konto', 'Create account') })

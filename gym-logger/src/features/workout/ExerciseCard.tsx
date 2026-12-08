@@ -269,11 +269,12 @@ export function ExerciseCard({
 
       {hand && !hintHidden && (
         <div
-          className={`mb-1.5 flex items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] ${suspicious ? 'border border-warn/50 bg-warn/10 text-ink' : 'text-muted'}`}
+          className={`mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg px-2.5 py-2 text-[13px] ${suspicious ? 'border border-warn/50 bg-warn/10 text-ink' : 'text-muted'}`}
           data-per-hand={suspicious ? 'warn' : 'hint'}
         >
           <Icon name="info" size={14} className={`shrink-0 ${suspicious ? 'text-warn' : 'text-faint'}`} />
-          <span className="flex-1">
+          {/* Teksten får hele bredden; knappene brytes til en egen linje når det er trangt. Text gets the full width. */}
+          <span className="min-w-[60%] flex-1">
             {suspicious
               ? t(
                   `Over ${num(toDisplay(SUSPICIOUS_KG, unit), 0)} ${unit} per stk? `,
@@ -283,7 +284,7 @@ export function ExerciseCard({
             {perHandHint(hand)}
           </span>
           {weighted.length > 0 && (
-            <button type="button" onClick={() => void halve()} className="shrink-0 font-semibold text-accent">
+            <button type="button" onClick={() => void halve()} className="ml-auto shrink-0 font-semibold text-accent">
               {t('Logget feil? Del på to', 'Logged wrong? Halve it')}
             </button>
           )}

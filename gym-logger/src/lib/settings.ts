@@ -60,7 +60,7 @@ export const DEFAULTS: Settings = {
   sound: true,
   haptics: true,
   restPush: false,
-  statsRange: { kind: '30d' },
+  statsRange: { kind: '3m' },
   retiredLifts: {},
   perHandHintHideUntil: 0,
   dumbbellChecked: [],

@@ -93,6 +93,7 @@ async function signUp(name, email, password) {
   await page.getByLabel('Navn').fill(name);
   await page.getByLabel('E-post').fill(email);
   await page.getByLabel('Passord (minst 8 tegn)').fill(password);
+  await page.getByLabel('Jeg er 13 år eller eldre').check();
   await page.locator('form').getByRole('button', { name: 'Lag konto' }).click();
   await page.getByText(new RegExp(`^Hei, ${name}$`)).waitFor();
 }
@@ -177,6 +178,10 @@ try {
   await page.getByLabel('Navn').fill('Ola');
   await page.getByLabel('E-post').fill('ola@eksempel.no');
   await page.getByLabel('Passord (minst 8 tegn)').fill('kort');
+  // Uten alderskrysset stopper skjemaet før kontoen lages. Without the age tick the form stops first.
+  await page.locator('form').getByRole('button', { name: 'Lag konto' }).click();
+  await page.getByRole('alert').filter({ hasText: '13 år eller eldre' }).waitFor();
+  await page.getByLabel('Jeg er 13 år eller eldre').check();
   await page.locator('form').getByRole('button', { name: 'Lag konto' }).click();
   await page.getByRole('alert').filter({ hasText: 'minst 8 tegn' }).waitFor();
   await page.getByLabel('Passord (minst 8 tegn)').fill('Sterkt-passord-2026');
@@ -193,6 +198,7 @@ try {
     await page.getByLabel('E-post').fill('ola@eksempel.no');
     await page.getByLabel('Passord (minst 8 tegn)').fill('Sterkt-passord-2026');
   }
+  await page.getByLabel('Jeg er 13 år eller eldre').check();
   await page.locator('form').getByRole('button', { name: 'Lag konto' }).click();
   await page.getByText(/^Hei, Ola$/).waitFor();
 
@@ -514,29 +520,30 @@ try {
   await btn('Bein', { exact: true }).click();
   await page
     .getByRole('status')
-    .filter({ hasText: /Bein · .*sets siste 30 dager/ })
+    .filter({ hasText: /Bein · .*sets siste 3 måneder/ })
     .waitFor();
   await page.waitForTimeout(350);
   await page
     .getByRole('region', { name: 'Trent kropp' })
     .screenshot({ path: `tests/screens/${String(++n).padStart(2, '0')}-kroppskart.png` });
-  // Tidsrom: 7 d, 12 mnd og år virker på kroppskartet
-  await btn('7 d').click();
+  // Tidsrom: 7 d, 12 mnd og år virker på kroppskartet (én nedtrekksliste)
+  const range = () => page.getByLabel('Tidsrom');
+  await range().selectOption('7d');
   await page
     .getByRole('status')
     .filter({ hasText: /siste 7 dager/ })
     .waitFor();
-  await btn('12 mnd').click();
+  await range().selectOption('12m');
   await page
     .getByRole('status')
     .filter({ hasText: /siste 12 måneder/ })
     .waitFor();
-  await page.getByLabel('Velg år').selectOption(String(new Date().getFullYear()));
+  await range().selectOption(`y${new Date().getFullYear()}`);
   await page
     .getByRole('status')
     .filter({ hasText: new RegExp(`Bein · .* i ${new Date().getFullYear()}`) })
     .waitFor();
-  await btn('30 d').click();
+  await range().selectOption('3m');
 
   // 6. Historikk og kalender
   await page.getByRole('navigation').getByRole('link', { name: 'Historikk' }).click();
@@ -1452,17 +1459,17 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.7' }).count(), 0, 'ingen nyheter på ny telefon');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.9' }).count(), 0, 'ingen nyheter på ny telefon');
   // Oppdatert fra 1.3.0: nyhetene for de siste versjonene (opptil 3) vises, gruppert per versjon, med den nyeste som overskrift
   await page.evaluate(() => localStorage.setItem('repgrade-seen-version', '1.3.0'));
   await page.reload();
-  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.7' }).waitFor();
-  await page.getByText('Versjon 2.6.1').waitFor();
-  await page.getByText('Versjon 2.6.0').waitFor();
-  assert.equal(await page.getByText('Versjon 2.5.1').count(), 0, 'høyst tre versjoner vises');
+  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.9' }).waitFor();
+  await page.getByText('Versjon 2.9.0').waitFor();
+  await page.getByText('Versjon 2.8.0').waitFor();
+  assert.equal(await page.getByText('Versjon 2.7.0').count(), 0, 'høyst tre versjoner vises');
   await page
     .getByRole('dialog')
-    .getByText(/Nye rekorder animeres inn/)
+    .getByText(/Neste økt står nå rett under/)
     .first()
     .waitFor();
   await shot('nytt-etter-oppdatering');
@@ -1470,18 +1477,22 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.7' }).count(), 0, 'nyhetene vises bare én gang');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.9' }).count(), 0, 'nyhetene vises bare én gang');
 
   // 7. Fremgang og øvelse
   await page.getByRole('navigation').getByRole('link', { name: 'Fremgang' }).click();
-  await page.getByRole('heading', { name: 'Siste 30 dager', exact: true }).waitFor();
-  await btn('12 mnd').click();
-  await page.getByRole('heading', { name: 'Siste 12 måneder', exact: true }).waitFor();
+  // Hevy-mønsteret: ett tall for denne uka, nedtrekksliste for tidsrom, piller under grafen
+  await page.locator('[data-stat-card]').getByText('denne uka').waitFor();
+  await page.getByLabel('Tidsrom').selectOption('12m');
+  await page.waitForFunction(() => document.querySelector('select[aria-label="Tidsrom"]')?.value === '12m');
+  await btn('Volum', { exact: true }).click();
+  await page.getByRole('img', { name: /^Graf: Volum per måned/ }).waitFor();
+  await btn('Tid', { exact: true }).click();
   await shot('fremgang');
-  await btn('30 d').click();
+  await page.getByLabel('Tidsrom').selectOption('3m');
   // Hovedløft og alle øvelser er egne faner
   await expectSlide(page.locator('[data-progress-tabs]'), () => page.getByRole('tab', { name: 'Hovedløft' }).click(), 'faner');
-  await page.getByText('Løftene som teller i styrkenivået ditt').waitFor();
+  await page.getByText('Teller i styrkenivået · beste 1RM').waitFor();
   await btn(/Knebøy/).waitFor();
   assert.equal(await btn(/Lateral raise|Sidehev/).count(), 0, 'bare hovedløft under Hovedløft');
   await shot('fremgang-hovedloft');
@@ -1490,6 +1501,10 @@ try {
   await page.getByRole('img', { name: /Graf/ }).waitFor();
   await page.getByText('Prosent av 1RM').waitFor();
   await shot('ovelse');
+  // Historikk-fanen viser alle økter med settene. The History tab lists every workout with its sets.
+  await page.getByRole('tab', { name: 'Historikk' }).click();
+  await page.locator('[data-exercise-history] li').first().waitFor();
+  await shot('ovelse-historikk');
 
   // 7b. 3D-demo for et stort løft: lerretet tegnes, pause og sakte film virker, og figuren kan snus
   await page.getByRole('tab', { name: 'Slik gjør du' }).click();
@@ -2316,6 +2331,7 @@ try {
   await ep.getByLabel('Name').fill('Sam');
   await ep.getByLabel('Email').fill('sam@example.com');
   await ep.getByLabel('Password (at least 8 characters)').fill('Strong-password-26');
+  await ep.getByLabel('I am 13 or older').check();
   await ep.locator('form').getByRole('button', { name: 'Create account' }).click();
   await ep.getByText(/^Hi, Sam$/).waitFor();
   await ebtn('Continue').click();

@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate } from 'react-router-dom';
 import { db } from '../../db/dexie';
 import type { Workout, WorkoutSet } from '../../db/types';
-import { Chip, EmptyState, Page, SectionTitle } from '../../components/ui';
+import { Chip, EmptyState, Page } from '../../components/ui';
 import { Calendar, dayKey } from '../../components/Calendar';
 import { Icon } from '../../components/Icon';
 import { useExerciseMap } from '../workout/ExercisePicker';
@@ -108,7 +108,14 @@ export function HistoryList() {
       ) : (
         groups.map((g) => (
           <section key={g.month}>
-            <SectionTitle>{g.month}</SectionTitle>
+            {/* Måneden med antall økter og tid til høyre. The month with its workout count and time on the right. */}
+            <div className="mt-6 mb-2.5 flex items-baseline justify-between gap-3 px-1">
+              <h2 className="text-xl font-bold text-ink">{g.month}</h2>
+              <span className="tabular shrink-0 text-sm text-pencil" data-month-summary>
+                {plural(g.items.length, t('økt', 'workout'), t('økter', 'workouts'))} ·{' '}
+                {durationShort(g.items.reduce((ms, w) => ms + (new Date(w.ended_at!).getTime() - new Date(w.started_at).getTime()), 0))}
+              </span>
+            </div>
             {/* Hver måned som en gruppert boks; radene glir inn og gir respons ved trykk. Each month as a grouped box. */}
             <ul className="bubble list-rise divide-y divide-rule">
               {g.items.map((w) => {

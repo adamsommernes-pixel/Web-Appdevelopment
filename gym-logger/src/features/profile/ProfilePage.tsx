@@ -2,11 +2,13 @@ import { DEFAULT_ACCENT } from '../../lib/theme';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate } from 'react-router-dom';
 import { getProfile } from '../../db/repo';
-import { GOAL_LABEL } from '../../db/types';
 import { useUser } from '../../auth/AuthProvider';
 import { useSupport } from '../../lib/support';
 import { SupportBar } from '../support/SupportBar';
-import { IconButton, Page, SectionTitle } from '../../components/ui';
+import { IconButton, Page, SectionTitle, Stat } from '../../components/ui';
+import { db } from '../../db/dexie';
+import { usePRMap } from '../../lib/prs';
+import { num } from '../../lib/format';
 import { Avatar } from '../../components/widgets';
 import { Icon } from '../../components/Icon';
 import { InstallHint } from './InstallHint';
@@ -41,14 +43,16 @@ export function ProfilePage() {
           <Avatar name={profile?.name || user.name} color={profile?.color || DEFAULT_ACCENT} size={52} />
           <h2 className="min-w-0 truncate text-2xl font-bold">{profile?.name || user.name}</h2>
         </div>
+        {/* Mål og økter i uka står under «Treningen din»; her bare når du ble med. Goal and weekly target are in Your training. */}
         <p className="mt-1 text-sm text-muted">
-          {profile ? GOAL_LABEL[profile.goal] : ''} · {profile?.weekly_target ?? 3} {t('økter i uka', 'workouts a week')} ·{' '}
           {t('Medlem siden', 'Member since')} {since}
         </p>
         <button type="button" className="mt-2 text-sm font-medium text-accent" onClick={() => navigate('/profile/edit')}>
           {t('Rediger profil', 'Edit profile')}
         </button>
       </section>
+
+      <AllTime />
 
       <SectionTitle>{t('Treningen din', 'Your training')}</SectionTitle>
       <TrainingCard />
@@ -64,6 +68,24 @@ export function ProfilePage() {
         <InstallHint />
       </div>
     </Page>
+  );
+}
+
+/** Alt du har gjort: økter, timer og rekorder. All time: workouts, hours and records. */
+function AllTime() {
+  const prMap = usePRMap();
+  const totals = useLiveQuery(async () => {
+    const done = (await db.workouts.toArray()).filter((w) => !w.deleted && w.ended_at);
+    const ms = done.reduce((sum, w) => sum + Math.max(0, new Date(w.ended_at!).getTime() - new Date(w.started_at).getTime()), 0);
+    return { workouts: done.length, hours: ms / 3_600_000 };
+  }, []);
+  if (!totals?.workouts) return null;
+  return (
+    <div className="mt-3 grid grid-cols-3 gap-2" data-all-time>
+      <Stat label={t('Økter', 'Workouts')} value={num(totals.workouts, 0)} />
+      <Stat label={t('Timer', 'Hours')} value={num(totals.hours, totals.hours < 10 ? 1 : 0)} />
+      <Stat label={t('Rekorder', 'Records')} value={num(prMap.size, 0)} />
+    </div>
   );
 }
 

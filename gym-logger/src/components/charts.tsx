@@ -32,9 +32,22 @@ export function LineTrend({ data, label, unit }: { data: { x: string; y: number 
   );
 }
 
-export function BarTrend({ data, label, unit }: { data: { x: string; y: number; current?: boolean }[]; label: string; unit: string }) {
+export function BarTrend({
+  data,
+  label,
+  unit,
+  tick,
+  decimals = 0,
+}: {
+  data: { x: string; y: number; current?: boolean }[];
+  label: string;
+  unit: string;
+  /** Egen tekst på y-aksen, f.eks. «4 t». Own y-axis text, e.g. "4 hrs". */
+  tick?: (v: number) => string;
+  decimals?: number;
+}) {
   return (
-    <div className="h-44" role="img" aria-label={`Graf: ${label}`}>
+    <div className="h-48" role="img" aria-label={`Graf: ${label}`}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 4, left: -8, bottom: 0 }}>
           <CartesianGrid stroke="var(--color-line)" vertical={false} />
@@ -42,10 +55,16 @@ export function BarTrend({ data, label, unit }: { data: { x: string; y: number; 
           <YAxis
             {...AXIS}
             width={44}
-            tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toLocaleString(locale(), { maximumFractionDigits: 1 })}k` : String(v))}
+            allowDecimals={false}
+            tickFormatter={(v) =>
+              tick ? tick(v) : v >= 1000 ? `${(v / 1000).toLocaleString(locale(), { maximumFractionDigits: 1 })}k` : String(v)
+            }
           />
-          <Tooltip {...TOOLTIP} formatter={(v) => [`${Number(v).toLocaleString(locale(), { maximumFractionDigits: 0 })} ${unit}`, label]} />
-          <Bar dataKey="y" radius={[6, 6, 0, 0]} fill="var(--color-accent)" />
+          <Tooltip
+            {...TOOLTIP}
+            formatter={(v) => [`${Number(v).toLocaleString(locale(), { maximumFractionDigits: decimals })} ${unit}`, label]}
+          />
+          <Bar dataKey="y" radius={[4, 4, 0, 0]} fill="var(--color-accent)" maxBarSize={28} />
         </BarChart>
       </ResponsiveContainer>
     </div>

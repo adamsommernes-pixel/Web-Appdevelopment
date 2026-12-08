@@ -17,15 +17,15 @@ export function HealthConsent({ checked, onChange }: { checked: boolean; onChang
         />
         <span className="text-sm">
           {t(
-            'Jeg samtykker til at kroppsvekt, høyde, fødselsår, kjønn og kaloridagboka (hvis jeg bruker den) lagres i skyen for å beregne styrkenivå og kalorimål og synke mellom enheter.',
-            'I consent to my bodyweight, height, year of birth, sex and calorie diary (if I use it) being stored in the cloud to calculate my strength level and calorie goal and sync between devices.',
+            'Jeg er 16 år eller eldre og samtykker til at kroppsvekt, høyde, fødselsår, kjønn og kaloridagboka (hvis jeg bruker den) lagres i skyen for å beregne styrkenivå og kalorimål og synke mellom enheter.',
+            'I am 16 or older and consent to my bodyweight, height, year of birth, sex and calorie diary (if I use it) being stored in the cloud to calculate my strength level and calorie goal and sync between devices.',
           )}
         </span>
       </label>
       <p className="mt-2 pl-8 text-[13px] text-faint">
         {t(
-          'Uten samtykke blir disse bare på telefonen. Du kan trekke samtykket når som helst.',
-          'Without consent they stay on your phone only. You can withdraw consent at any time.',
+          'Uten samtykke, eller hvis du er under 16, blir disse bare på telefonen. Du kan trekke samtykket når som helst.',
+          'Without consent, or if you are under 16, they stay on your phone only. You can withdraw consent at any time.',
         )}{' '}
         <button type="button" className="underline" onClick={() => setOpen(true)}>
           {t('Les personvernerklæringen', 'Read the privacy policy')}
