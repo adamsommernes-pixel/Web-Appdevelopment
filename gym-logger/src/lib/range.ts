@@ -160,16 +160,6 @@ export function isoWeek(ms: number): number {
 }
 
 /**
- * Snitt per uke over hele uker i perioden (uka du er i nå og en påbegynt første uke telles ikke).
- * Average per week over whole weeks in the range (skips the current week and a cut-off first week).
- */
-export function weeklyAverage<T extends { start: number }>(series: T[], value: (x: T) => number, from: number, now = Date.now()): number {
-  const current = startOfWeek(now);
-  const whole = series.filter((x) => x.start >= from && x.start < current);
-  return whole.length ? whole.reduce((a, x) => a + value(x), 0) / whole.length : 0;
-}
-
-/**
  * Timer per uke fra delte økter (Sosialt), de siste `weeks` ukene inkludert denne, eldste først.
  * Hours per week from shared workouts, the last `weeks` weeks including this one, oldest first.
  */

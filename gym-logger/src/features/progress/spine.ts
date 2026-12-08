@@ -67,7 +67,7 @@ export interface WeekPlate {
   current: boolean;
 }
 
-export const WEEKS_MAX = 16;
+export const WEEKS_MAX = 6;
 const DAY = 86_400_000;
 const mondayOf = (ms: number) => {
   const d = new Date(ms);

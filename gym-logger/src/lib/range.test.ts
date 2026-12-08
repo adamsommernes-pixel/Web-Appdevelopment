@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inRange, isoWeek, periodSeries, rangeBounds, startOfWeek, weeklyAverage, weeklyHours, yearsWithData } from './range';
+import { inRange, isoWeek, periodSeries, rangeBounds, weeklyHours, yearsWithData } from './range';
 import type { Workout, WorkoutSet } from '../db/types';
 
 const now = new Date(2026, 10, 27, 12).getTime(); // 27. nov 2026
@@ -74,19 +74,6 @@ describe('uker', () => {
     expect(isoWeek(new Date(2026, 11, 8).getTime())).toBe(50);
     expect(isoWeek(new Date(2027, 0, 3).getTime())).toBe(53);
     expect(isoWeek(new Date(2024, 11, 30).getTime())).toBe(1);
-  });
-
-  it('snitt per uke teller bare hele uker, ikke uka vi er i', () => {
-    const cur = startOfWeek(now);
-    const wk = 7 * 86_400_000;
-    const series = [
-      { start: cur - 3 * wk, v: 9 },
-      { start: cur - 2 * wk, v: 2 },
-      { start: cur - wk, v: 4 },
-      { start: cur, v: 100 },
-    ];
-    expect(weeklyAverage(series, (x) => x.v, cur - 2 * wk, now)).toBe(3);
-    expect(weeklyAverage([], () => 1, 0, now)).toBe(0);
   });
 
   it('timer per uke fra delte økter, glemte økter teller ikke tid', () => {

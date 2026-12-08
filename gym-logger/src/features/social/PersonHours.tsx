@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { BarTrend } from '../../components/charts';
 import { StatCard } from '../../components/StatCard';
 import { social } from '../../social';
-import { startOfWeek, weeklyAverage, weeklyHours } from '../../lib/range';
+import { startOfWeek, weeklyHours } from '../../lib/range';
 import { num } from '../../lib/format';
 import { t } from '../../i18n';
 
@@ -30,7 +30,6 @@ export function PersonHours({ userId, name }: { userId: string; name: string }) 
   const weeks = useMemo(() => (items ? weeklyHours(items, WEEKS) : []), [items]);
   if (!items || items.length === 0) return null;
   const now = weeks.at(-1)!;
-  const average = weeklyAverage(weeks, (w) => w.minutes / 60, weeks[0].start);
   return (
     <div className="border-t border-line pt-4" data-person-hours>
       <StatCard value={hours(now.minutes)} caption={t('denne uka', 'this week')}>
@@ -41,21 +40,6 @@ export function PersonHours({ userId, name }: { userId: string; name: string }) 
           decimals={1}
           tick={(v) => `${v} ${t('t', v === 1 ? 'hr' : 'hrs')}`}
         />
-        <p className="mt-2 text-[13px] leading-snug text-pencil">
-          {t(
-            'Hver søyle er én uke: timer trent de siste 3 månedene, fra øktene som er delt.',
-            'Each bar is one week: hours trained over the last 3 months, from shared workouts.',
-          )}{' '}
-          {average > 0 && (
-            <span className="text-muted">
-              {t('Snitt', 'Average')}:{' '}
-              <span className="font-num font-semibold text-ink">
-                {num(average, 1)} {t('t', 'hrs')}
-              </span>{' '}
-              {t('per uke', 'per week')}.
-            </span>
-          )}
-        </p>
       </StatCard>
     </div>
   );

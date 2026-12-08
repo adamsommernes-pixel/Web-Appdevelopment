@@ -7,13 +7,13 @@
   "items": [
     {
       "icon": "chart",
-      "nb": "Fremgang viser nå alt i uker: hver søyle er én uke, med en kort forklaring og snittet ditt per uke under grafen. «Siste 7 dager» og «Siste 30 dager» er byttet ut med «Siste 4 uker»",
-      "en": "Progress now shows everything in weeks: each bar is one week, with a short explanation and your weekly average under the chart. \"Last 7 days\" and \"Last 30 days\" are replaced by \"Last 4 weeks\""
+      "nb": "Fremgang viser nå alt i uker. «Siste 7 dager» og «Siste 30 dager» er byttet ut med «Siste 4 uker»",
+      "en": "Progress now shows everything in weeks. \"Last 7 days\" and \"Last 30 days\" are replaced by \"Last 4 weeks\""
     },
     {
       "icon": "chart",
-      "nb": "Stanga viser nå én skive per uke: jo større skive, jo flere timer trente du, og en ring betyr rekord. Trykk på en skive for å se tallene den uka",
-      "en": "The bar now shows one plate per week: the bigger the plate, the more hours you trained, and a ring means a record. Tap a plate to see that week's numbers"
+      "nb": "Stanga viser de siste 6 ukene: én skive per uke, større skive for flere timer. Trykk på en skive for å se uka",
+      "en": "The bar shows the last 6 weeks: one plate per week, bigger plates for more hours. Tap a plate to see that week"
     },
     {
       "icon": "users",

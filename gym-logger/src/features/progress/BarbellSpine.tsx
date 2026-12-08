@@ -4,11 +4,12 @@ import { db } from '../../db/dexie';
 import { usePRMap } from '../../lib/prs';
 import { useSetting } from '../../lib/settings';
 import { durationShort, num, plural, toDisplay } from '../../lib/format';
-import { isoWeek } from '../../lib/range';
-import { locale, t } from '../../i18n';
+import { t } from '../../i18n';
 import { weekSpine, type WeekPlate } from './spine';
 
-const weekDate = (ms: number) => new Date(ms).toLocaleDateString(locale(), { day: 'numeric', month: 'short' }).replace('.', '');
+/** «Nå», «1 uke siden», «2 uker siden». Now, 1 week ago, 2 weeks ago. */
+const weeksAgo = (n: number) =>
+  n === 0 ? t('Nå', 'Now') : n === 1 ? t('1 uke siden', '1 week ago') : t(`${n} uker siden`, `${n} weeks ago`);
 
 /** «Uke 50: 2 t 30 min · 3 økter · 12 400 kg · 1 rekord». One line about a week. */
 function weekText(p: WeekPlate, unit: 'kg' | 'lbs') {
@@ -52,29 +53,23 @@ export function BarbellSpine() {
   const chosen = plates.find((p) => p.start === picked) ?? plates.at(-1)!;
   return (
     <section aria-labelledby="spine-title" className="mb-5" data-spine>
-      <h2 id="spine-title" className="text-[15px] font-semibold text-muted">
-        {t('Stanga · uke for uke', 'The bar · week by week')}
+      <h2 id="spine-title" className="mb-1 text-[15px] font-semibold text-muted">
+        {t('Stanga', 'The bar')}
       </h2>
-      <p className="mt-0.5 mb-1 text-[13px] leading-snug text-pencil" data-spine-help>
-        {t(
-          'Hver skive er én uke. Jo større skive, jo flere timer trente du. Ring rundt betyr at du satte rekord den uka.',
-          'Each plate is one week. The bigger the plate, the more hours you trained. A ring means you set a record that week.',
-        )}
-      </p>
       <div ref={scroller} className="relative -mx-3.5 overflow-x-auto px-3.5 pb-1" style={{ scrollbarWidth: 'none' }}>
-        <ul className="relative flex items-center gap-1.5" style={{ height: big + 26 }}>
+        <ul className="relative flex items-center justify-between gap-1" style={{ height: big + 26 }}>
           {/* Stanga: en tynn strek gjennom midten av skivene */}
           <span aria-hidden="true" className="absolute inset-x-0 h-0.5 bg-line" style={{ top: big / 2 - 1 }} />
           {plates.map((p, i) => {
             const d = p.workouts ? Math.round(big * p.size) : 14;
             const on = p.start === chosen.start;
-            const label = p.current ? t('Denne uka', 'This week') : `${t('Uke', 'Week')} ${isoWeek(p.start)}`;
+            const label = weeksAgo(plates.length - 1 - i);
             return (
               // Skivene glir inn på stanga én etter én (nyeste sist). Plates slide onto the bar one by one.
               <li
                 key={p.start}
                 className="relative flex shrink-0 animate-plate flex-col items-center"
-                style={{ width: Math.max(d, 34), animationDelay: `${Math.min(i, 20) * 35}ms` }}
+                style={{ width: Math.max(d, 50), animationDelay: `${Math.min(i, 20) * 35}ms` }}
               >
                 <button
                   type="button"
@@ -82,7 +77,7 @@ export function BarbellSpine() {
                   aria-pressed={on}
                   aria-label={`${label}, ${weekText(p, unit)}`}
                   className="grid place-items-center"
-                  style={{ height: big, width: Math.max(d, 34) }}
+                  style={{ height: big, width: Math.max(d, 50) }}
                 >
                   {p.workouts ? (
                     <span
@@ -100,18 +95,14 @@ export function BarbellSpine() {
                     />
                   )}
                 </button>
-                <span className={`font-num mt-0.5 text-[10px] whitespace-nowrap ${on ? 'text-ink' : 'text-pencil'}`}>
-                  {weekDate(p.start)}
-                </span>
+                <span className={`font-num mt-0.5 text-[10px] whitespace-nowrap ${on ? 'text-ink' : 'text-pencil'}`}>{label}</span>
               </li>
             );
           })}
         </ul>
       </div>
       <p className="mt-1 text-sm" role="status" data-spine-week>
-        <span className="font-semibold">
-          {chosen.current ? t('Denne uka', 'This week') : `${t('Uke', 'Week')} ${isoWeek(chosen.start)}`}
-        </span>
+        <span className="font-semibold">{weeksAgo(plates.length - 1 - plates.indexOf(chosen))}</span>
         <span className="text-muted"> · {weekText(chosen, unit)}</span>
       </p>
     </section>
