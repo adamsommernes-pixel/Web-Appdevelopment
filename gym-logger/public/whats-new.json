@@ -1,32 +1,56 @@
 {
-  "version": "2.10.0",
+  "version": "2.11.0",
   "headline": {
-    "nb": "RepGrade 2.10: Uke for uke",
-    "en": "RepGrade 2.10: Week by week"
+    "nb": "RepGrade 2.11: Flere øvelser",
+    "en": "RepGrade 2.11: More exercises"
   },
   "items": [
     {
-      "icon": "chart",
-      "nb": "Fremgang viser nå alt i uker. «Siste 7 dager» og «Siste 30 dager» er byttet ut med «Siste 4 uker»",
-      "en": "Progress now shows everything in weeks. \"Last 7 days\" and \"Last 30 days\" are replaced by \"Last 4 weeks\""
-    },
-    {
-      "icon": "chart",
-      "nb": "Stanga viser de siste 6 ukene: én skive per uke, større skive for flere timer. Trykk på en skive for å se uka",
-      "en": "The bar shows the last 6 weeks: one plate per week, bigger plates for more hours. Tap a plate to see that week"
-    },
-    {
-      "icon": "users",
-      "nb": "Sosialt: profiler viser timer trent per uke de siste 3 månedene, regnet fra øktene personen har delt",
-      "en": "Social: profiles show hours trained per week over the last 3 months, from the workouts the person has shared"
+      "icon": "dumbbell",
+      "nb": "57 nye øvelser, blant annet benkpress med pause, nedoverbenk i maskin og smith, Yates-roing, splittbøy, crunch, langrenn og fjelltur",
+      "en": "57 new exercises, including paused bench press, decline machine and Smith press, Yates row, split squat, crunch, cross-country skiing and hiking"
     },
     {
       "icon": "dumbbell",
-      "nb": "Sosialt: trykk på en øvelse i noens økt for å åpne din egen side for den øvelsen",
-      "en": "Social: tap an exercise in someone's workout to open your own page for that exercise"
+      "nb": "3D-demo på 23 flere øvelser, blant annet nedoverbenk, manualbenk, chin-ups, good morning og splittbøy",
+      "en": "3D demos for 23 more exercises, including decline bench, dumbbell bench press, chin-ups, good mornings and split squats"
+    },
+    {
+      "icon": "check",
+      "nb": "Søket forstår både norsk og engelsk på en gang: «decline benk» eller «skrå manual» finner riktig øvelse",
+      "en": "Search understands Norwegian and English together: \"decline benk\" or \"skrå dumbbell\" finds the right exercise"
     }
   ],
   "history": [
+    {
+      "version": "2.10.0",
+      "headline": {
+        "nb": "RepGrade 2.10: Uke for uke",
+        "en": "RepGrade 2.10: Week by week"
+      },
+      "items": [
+        {
+          "icon": "chart",
+          "nb": "Fremgang viser nå alt i uker. «Siste 7 dager» og «Siste 30 dager» er byttet ut med «Siste 4 uker»",
+          "en": "Progress now shows everything in weeks. \"Last 7 days\" and \"Last 30 days\" are replaced by \"Last 4 weeks\""
+        },
+        {
+          "icon": "chart",
+          "nb": "Stanga viser de siste 6 ukene: én skive per uke, større skive for flere timer. Trykk på en skive for å se uka",
+          "en": "The bar shows the last 6 weeks: one plate per week, bigger plates for more hours. Tap a plate to see that week"
+        },
+        {
+          "icon": "users",
+          "nb": "Sosialt: profiler viser timer trent per uke de siste 3 månedene, regnet fra øktene personen har delt",
+          "en": "Social: profiles show hours trained per week over the last 3 months, from the workouts the person has shared"
+        },
+        {
+          "icon": "dumbbell",
+          "nb": "Sosialt: trykk på en øvelse i noens økt for å åpne din egen side for den øvelsen",
+          "en": "Social: tap an exercise in someone's workout to open your own page for that exercise"
+        }
+      ]
+    },
     {
       "version": "2.9.1",
       "headline": {

@@ -19,7 +19,7 @@ import { Button, Chip, IconButton, Sheet, inputClass } from '../../components/ui
 import { Icon } from '../../components/Icon';
 import { ExerciseInfoSheet } from '../exercise/ExerciseInfoSheet';
 import { EditExerciseSheet } from '../exercise/EditExerciseSheet';
-import { matchesSearch } from '../../lib/search';
+import { matchesAnyName } from '../../lib/search';
 import { useSetting } from '../../lib/settings';
 import { formatSetShort, registerKinds } from '../../lib/kinds';
 import { exerciseName, searchNames } from '../../lib/exerciseName';
@@ -85,10 +85,7 @@ export function ExercisePicker({
     () =>
       exercises
         .filter(
-          (e) =>
-            (!group || e.muscle_group === group) &&
-            (!equipment || e.equipment === equipment) &&
-            searchNames(e).some((n) => matchesSearch(n, query)),
+          (e) => (!group || e.muscle_group === group) && (!equipment || e.equipment === equipment) && matchesAnyName(searchNames(e), query),
         )
         .sort(byName),
     [exercises, query, group, equipment],

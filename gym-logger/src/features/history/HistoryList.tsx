@@ -8,7 +8,7 @@ import { Calendar, dayKey } from '../../components/Calendar';
 import { Icon } from '../../components/Icon';
 import { useExerciseMap } from '../workout/ExercisePicker';
 import { searchNames } from '../../lib/exerciseName';
-import { matchesSearch } from '../../lib/search';
+import { matchesAnyName, matchesSearch } from '../../lib/search';
 import { useSetting } from '../../lib/settings';
 import { usePRMap } from '../../lib/prs';
 import { dateLong, dayTile, durationShort, monthYear, num, plural, toDisplay } from '../../lib/format';
@@ -47,7 +47,7 @@ export function HistoryList() {
     const ids = new Set((byWorkout.get(w.id) ?? []).map((s) => s.exercise_id));
     return [...ids].some((id) => {
       const ex = exMap.get(id);
-      return !!ex && searchNames(ex).some((n) => matchesSearch(n, query));
+      return !!ex && matchesAnyName(searchNames(ex), query);
     });
   };
   const shown = view === 'calendar' ? workouts.filter((w) => day && dayKey(w.started_at) === day) : workouts.filter(matches);

@@ -2,7 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import { Icon } from '../../../components/Icon';
 import { exerciseName } from '../../../lib/exerciseName';
 import type { Exercise } from '../../../db/types';
-import { NB_NAMED } from '../../../db/library';
+import { moveFor } from './moves';
 import { t } from '../../../i18n';
 
 // three.js lastes først når en demo vises, så resten av appen ikke blir tyngre.
@@ -20,8 +20,8 @@ export function Demo3DBadge({ className = '' }: { className?: string }) {
   );
 }
 
-/** De 12 store løftene har 3D-demo (samme liste som beholder norsk navn; testene sjekker at de stemmer). */
-export const hasDemo = (ex: Pick<Exercise, 'id' | 'custom'>) => !ex.custom && NB_NAMED.has(ex.id.replace(/^ex-/, ''));
+/** Øvelser med 3D-demo: de 12 store løftene og variantene av dem (moves.ts). */
+export const hasDemo = (ex: Pick<Exercise, 'id' | 'custom'>) => !ex.custom && !!moveFor(ex.id);
 
 /**
  * 3D-demo for de store løftene. Viser først et stillbilde med ▶; three.js lastes og starter først

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MOVES, moveFor, sample } from './moves';
 import { RADII, jointAngle, len, limbRadius, sub, type LimbName, type V3 } from './rig';
-import { NB_NAMED } from '../../../db/library';
+import { LIBRARY, NB_NAMED } from '../../../db/library';
 
 const PHASES = Array.from({ length: 101 }, (_, i) => i / 100);
 
@@ -20,8 +20,12 @@ function clearance(a: V3, b: V3, limb: LimbName, bar: V3) {
 const mid = (a: V3, b: V3): V3 => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
 
 describe('3D-demoer', () => {
-  it('finnes for akkurat de 12 store løftene', () => {
-    expect(MOVES.map((m) => m.slug).sort()).toEqual([...NB_NAMED].sort());
+  it('finnes for de 12 store løftene og variantene, alle med øvelse i biblioteket', () => {
+    const slugs = MOVES.map((m) => m.slug);
+    for (const s of NB_NAMED) expect(slugs).toContain(s);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    const lib = new Set(LIBRARY.map((e) => e.slug));
+    for (const s of slugs) expect(lib.has(s), s).toBe(true);
     expect(moveFor('ex-kneboy')?.slug).toBe('kneboy');
     expect(moveFor('ex-triceps-pushdown')).toBeUndefined();
   });
