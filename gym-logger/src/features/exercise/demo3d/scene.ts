@@ -290,8 +290,16 @@ export class DemoScene {
       }
       box(m.prop, s, [0.08, 0.03, Math.abs(highEnd[2] - lowEnd[2]) + 0.4], [0, 0.015, (highEnd[2] + lowEnd[2]) / 2]);
       // Stativ med stanga i: to stolper bak hodet.
-      const rackZ = trunkPoint(p0.pelvis, p0.trunk, [0, 0.62, 0])[2] - 0.08;
-      for (const x of [-0.55, 0.55]) box(m.prop, s, [0.05, 1.15, 0.05], [x, 0.575, rackZ]);
+      if (p0.trunk < -95) {
+        // Nedoverbenk: rulle foran leggene som holder beina.
+        const f = p0.feet[0];
+        cyl(m.pad, s, 0.05, 0.42, 'x', [0, f[1] + 0.03, f[2] + 0.09]);
+        box(m.prop, s, [0.05, f[1], 0.05], [0, f[1] / 2, f[2] + 0.09]);
+      }
+      if (props.includes('barbell')) {
+        const rackZ = trunkPoint(p0.pelvis, p0.trunk, [0, 0.62, 0])[2] - 0.08;
+        for (const x of [-0.55, 0.55]) box(m.prop, s, [0.05, 1.15, 0.05], [x, 0.575, rackZ]);
+      }
     }
     if (props.includes('pullupBar')) {
       const y = p0.hands[0][1];

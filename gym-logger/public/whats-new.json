@@ -11,6 +11,11 @@
       "en": "57 new exercises, including paused bench press, decline machine and Smith press, Yates row, split squat, crunch, cross-country skiing and hiking"
     },
     {
+      "icon": "dumbbell",
+      "nb": "3D-demo på 23 flere øvelser, blant annet nedoverbenk, manualbenk, chin-ups, good morning og splittbøy",
+      "en": "3D demos for 23 more exercises, including decline bench, dumbbell bench press, chin-ups, good mornings and split squats"
+    },
+    {
       "icon": "check",
       "nb": "Søket forstår både norsk og engelsk på en gang: «decline benk» eller «skrå manual» finner riktig øvelse",
       "en": "Search understands Norwegian and English together: \"decline benk\" or \"skrå dumbbell\" finds the right exercise"

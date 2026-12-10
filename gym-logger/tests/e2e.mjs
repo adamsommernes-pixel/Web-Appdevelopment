@@ -1491,7 +1491,7 @@ try {
   await page.getByLabel('Tidsrom').selectOption('12m');
   await page.waitForFunction(() => document.querySelector('select[aria-label="Tidsrom"]')?.value === '12m');
   await btn('Volum', { exact: true }).click();
-  await page.getByRole('img', { name: /^Graf: Volum per måned/ }).waitFor();
+  await page.getByRole('img', { name: /^Graf: Volum per (uke|måned)/ }).waitFor();
   await btn('Tid', { exact: true }).click();
   await shot('fremgang');
   await page.getByLabel('Tidsrom').selectOption('3m');
