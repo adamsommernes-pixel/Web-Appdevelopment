@@ -6,6 +6,7 @@ import { GLUTES, LEGS } from './lower';
 import { CARDIO, CORE } from './core';
 import { EXTRA } from './extra';
 import { SPORT } from './sport';
+import { MORE } from './more';
 import { EN } from './en';
 import { getLang } from '../../i18n';
 
@@ -25,6 +26,7 @@ export const LIBRARY: LibraryEntry[] = [
   ...CARDIO,
   ...SPORT,
   ...EXTRA,
+  ...MORE,
 ];
 
 export const BUILTIN_EXERCISES: Exercise[] = LIBRARY.map((e) => ({

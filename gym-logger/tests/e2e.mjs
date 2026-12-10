@@ -372,6 +372,10 @@ try {
   await page.getByRole('checkbox', { name: /^Benkpress Bryst/ }).click();
   await page.getByPlaceholder('Søk blant øvelser').fill('tåhev');
   await page.getByRole('checkbox', { name: /^Standing calf raise/ }).waitFor();
+  // Blandet norsk og engelsk, i hvilken som helst rekkefølge
+  await page.getByPlaceholder('Søk blant øvelser').fill('decline benk');
+  await page.getByRole('checkbox', { name: /^Decline bench press Bryst/ }).waitFor();
+  await shot('sok-decline-benk');
   await page.getByPlaceholder('Søk blant øvelser').fill('sidehev'); // norsk søk finner det engelske navnet;
   await page.getByRole('checkbox', { name: /^Lateral raise Skuldre/ }).click();
   await shot('flervalg');
@@ -1460,17 +1464,17 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.9' }).count(), 0, 'ingen nyheter på ny telefon');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.11' }).count(), 0, 'ingen nyheter på ny telefon');
   // Oppdatert fra 1.3.0: nyhetene for de siste versjonene (opptil 3) vises, gruppert per versjon, med den nyeste som overskrift
   await page.evaluate(() => localStorage.setItem('repgrade-seen-version', '1.3.0'));
   await page.reload();
-  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.9' }).waitFor();
-  await page.getByText('Versjon 2.9.0').waitFor();
-  await page.getByText('Versjon 2.8.0').waitFor();
-  assert.equal(await page.getByText('Versjon 2.7.0').count(), 0, 'høyst tre versjoner vises');
+  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.11' }).waitFor();
+  await page.getByText('Versjon 2.11.0').waitFor();
+  await page.getByText('Versjon 2.10.0').waitFor();
+  assert.equal(await page.getByText('Versjon 2.9.0').count(), 0, 'høyst tre versjoner vises');
   await page
     .getByRole('dialog')
-    .getByText(/Neste økt står nå rett under/)
+    .getByText(/57 nye øvelser/)
     .first()
     .waitFor();
   await shot('nytt-etter-oppdatering');
@@ -1478,7 +1482,7 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.9' }).count(), 0, 'nyhetene vises bare én gang');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.11' }).count(), 0, 'nyhetene vises bare én gang');
 
   // 7. Fremgang og øvelse
   await page.getByRole('navigation').getByRole('link', { name: 'Fremgang' }).click();
