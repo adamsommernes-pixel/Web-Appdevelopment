@@ -9,7 +9,7 @@ import { useExerciseMap } from '../workout/ExercisePicker';
 import { useSetting } from '../../lib/settings';
 import { best1RM, countsAsWork } from '../../lib/calc';
 import { RangePicker, useRange } from '../../components/RangePicker';
-import { inRange, periodSeries, rangeBounds, startOfWeek, yearsWithData } from '../../lib/range';
+import { bucketCaption, inRange, periodSeries, rangeBounds, startOfWeek, yearsWithData } from '../../lib/range';
 import { StatCard } from '../../components/StatCard';
 import { dateShort, duration, num, plural, toDisplay } from '../../lib/format';
 import { kindOf } from '../../lib/kinds';
@@ -79,6 +79,14 @@ export function ProgressList() {
         workouts: 0,
       });
   }, [data]);
+  // Trykk på en stolpe: overskriften viser den uka (eller måneden). Gjelder bare for tidsrommet den ble valgt i.
+  // Tap a bar: the headline shows that week (or month). Only for the range it was chosen in.
+  const rangeKey = JSON.stringify(range);
+  const [pick, setPick] = useState<{ range: string; i: number } | null>(null);
+  const picked = pick?.range === rangeKey && pick.i < series.length ? pick.i : null;
+  const setPicked = (i: number | null) => setPick(i === null ? null : { range: rangeKey, i });
+  const pickedBar = picked === null ? null : series[picked];
+  const headline = pickedBar ?? thisWeek;
 
   const rows = useMemo(() => {
     const by = new Map<string, WorkoutSet[]>();
@@ -167,12 +175,12 @@ export function ProgressList() {
               <StatCard
                 value={
                   view === 'duration'
-                    ? `${num(thisWeek.minutes / 60, 1)} ${Math.round(thisWeek.minutes / 6) === 10 ? t('time', 'hour') : t('timer', 'hours')}`
+                    ? `${num(headline.minutes / 60, 1)} ${Math.round(headline.minutes / 6) === 10 ? t('time', 'hour') : t('timer', 'hours')}`
                     : view === 'volume'
-                      ? `${num(toDisplay(thisWeek.volume, unit), 0)} ${unit}`
-                      : plural(thisWeek.workouts, t('økt', 'workout'), t('økter', 'workouts'))
+                      ? `${num(toDisplay(headline.volume, unit), 0)} ${unit}`
+                      : plural(headline.workouts, t('økt', 'workout'), t('økter', 'workouts'))
                 }
-                caption={t('denne uka', 'this week')}
+                caption={pickedBar ? bucketCaption(pickedBar.start, bounds.bucket) : t('denne uka', 'this week')}
                 right={<RangePicker value={range} onChange={setRange} years={years} />}
                 pills={[
                   { key: 'duration', label: t('Tid', 'Duration') },
@@ -196,6 +204,8 @@ export function ProgressList() {
                   unit={view === 'duration' ? t('t', 'hrs') : view === 'volume' ? unit : t('økter', 'workouts')}
                   decimals={view === 'duration' ? 1 : 0}
                   tick={view === 'duration' ? (v) => `${v} ${t('t', v === 1 ? 'hr' : 'hrs')}` : undefined}
+                  selected={picked}
+                  onSelect={setPicked}
                 />
               </StatCard>
               <BarbellSpine />

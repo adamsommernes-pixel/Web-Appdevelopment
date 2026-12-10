@@ -10,7 +10,7 @@ import { db } from '../../db/dexie';
 import { usePRMap } from '../../lib/prs';
 import { num } from '../../lib/format';
 import { Avatar } from '../../components/widgets';
-import { Icon } from '../../components/Icon';
+import { Icon, type IconName } from '../../components/Icon';
 import { InstallHint } from './InstallHint';
 import { TrainingCard } from './TrainingCard';
 import { SocialProfileSection } from '../social/SocialProfileSection';
@@ -54,6 +54,8 @@ export function ProfilePage() {
 
       <AllTime />
 
+      <Shortcuts />
+
       <SectionTitle>{t('Treningen din', 'Your training')}</SectionTitle>
       <TrainingCard />
 
@@ -86,6 +88,35 @@ function AllTime() {
       <Stat label={t('Timer', 'Hours')} value={num(totals.hours, totals.hours < 10 ? 1 : 0)} />
       <Stat label={t('Rekorder', 'Records')} value={num(prMap.size, 0)} />
     </div>
+  );
+}
+
+/**
+ * Snarveier i et rutenett: statistikk, øvelser, kroppsmål og kalender. Kroppsmål er bare dine og deles aldri.
+ * Shortcuts in a grid: statistics, exercises, body measures and calendar. Body measures are only yours.
+ */
+function Shortcuts() {
+  const navigate = useNavigate();
+  const tiles: { label: string; icon: IconName; to: string }[] = [
+    { label: t('Statistikk', 'Statistics'), icon: 'chart', to: '/progress' },
+    { label: t('Øvelser', 'Exercises'), icon: 'dumbbell', to: '/progress?vis=alle' },
+    { label: t('Kroppsmål', 'Measures'), icon: 'scale', to: '/bodyweight' },
+    { label: t('Kalender', 'Calendar'), icon: 'calendar', to: '/history?vis=kalender' },
+  ];
+  return (
+    <nav className="mt-3 grid grid-cols-2 gap-2" aria-label={t('Snarveier', 'Shortcuts')} data-profile-shortcuts>
+      {tiles.map((x) => (
+        <button
+          key={x.to}
+          type="button"
+          onClick={() => navigate(x.to)}
+          className="press bubble flex min-h-12 items-center gap-2.5 px-3.5 text-left text-[15px] font-semibold"
+        >
+          <Icon name={x.icon} size={19} className="text-muted" />
+          {x.label}
+        </button>
+      ))}
+    </nav>
   );
 }
 

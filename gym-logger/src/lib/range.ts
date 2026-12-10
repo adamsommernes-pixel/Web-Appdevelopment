@@ -18,7 +18,7 @@ export interface Bounds {
   bucket: 'day' | 'week' | 'month';
 }
 
-const startOfDay = (ms: number) => {
+export const startOfDay = (ms: number) => {
   const d = new Date(ms);
   d.setHours(0, 0, 0, 0);
   return d.getTime();
@@ -185,4 +185,21 @@ export function weeklyHours(items: { started_at: string; duration_s: number }[],
     if (min > 0 && min < 300) wk.minutes += min;
   }
   return out;
+}
+
+/**
+ * Hva en valgt stolpe gjelder, til overskriften: «denne uka», «forrige uke», «for 3 uker siden», eller måneden.
+ * What a chosen bar covers, for the headline: "this week", "last week", "3 weeks ago", or the month.
+ */
+export function bucketCaption(start: number, bucket: Bounds['bucket'], now = Date.now()): string {
+  if (bucket === 'week') {
+    const n = Math.round((startOfWeek(now) - startOfWeek(start)) / (7 * DAY));
+    if (n <= 0) return t('denne uka', 'this week');
+    if (n === 1) return t('forrige uke', 'last week');
+    return t(`for ${n} uker siden`, `${n} weeks ago`);
+  }
+  const d = new Date(start);
+  if (bucket === 'day') return d.toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' });
+  const sameYear = d.getFullYear() === new Date(now).getFullYear();
+  return t('i ', 'in ') + d.toLocaleDateString(locale(), sameYear ? { month: 'long' } : { month: 'long', year: 'numeric' });
 }

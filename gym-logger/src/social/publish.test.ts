@@ -69,6 +69,8 @@ describe('publisering til feeden', () => {
       'duration_s',
       'exercises',
       'lifts',
+      // Første økt er en milepæl; bare runde tall deles, aldri det vanlige antallet. Only milestones are shared.
+      'milestone',
       'muscles',
       'records',
       'reps',
@@ -77,6 +79,7 @@ describe('publisering til feeden', () => {
       'version',
       'volume_kg',
     ]);
+    expect(a.data.milestone).toBe(1);
     expect(JSON.stringify(a)).not.toMatch(/bodyweight_kg|weight_kg|"bw"/);
     // Pull-ups logges med ekstravekten (+10), ikke kroppsvekt + 10.
     expect(a.data.exercises[1]).toMatchObject({ kind: 'bodyweight', sets: [{ weight: 10, reps: 8 }] });
