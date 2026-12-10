@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { db } from '../../db/dexie';
 import type { Workout, WorkoutSet } from '../../db/types';
 import { Chip, EmptyState, Page } from '../../components/ui';
@@ -21,7 +21,9 @@ export function HistoryList() {
   const unit = useSetting('unit');
   const prMap = usePRMap();
   const exMap = useExerciseMap();
-  const [view, setView] = useState<'list' | 'calendar'>('list');
+  // «?vis=kalender» (fra Profil) åpner kalenderen direkte. Opens straight to the calendar.
+  const [params] = useSearchParams();
+  const [view, setView] = useState<'list' | 'calendar'>(params.get('vis') === 'kalender' ? 'calendar' : 'list');
   const [day, setDay] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const data = useLiveQuery(async () => {

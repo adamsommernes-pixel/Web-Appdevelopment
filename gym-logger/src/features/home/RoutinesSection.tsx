@@ -14,6 +14,8 @@ import {
   startWorkout,
 } from '../../db/repo';
 import { buzz } from '../../lib/haptics';
+import { db } from '../../db/dexie';
+import { exerciseName } from '../../lib/exerciseName';
 import type { Routine } from '../../db/types';
 import { showInfo } from '../../components/confirm';
 import { Icon } from '../../components/Icon';
@@ -27,7 +29,14 @@ export function RoutinesSection() {
   const data = useLiveQuery(async () => {
     const list = await sortedRoutines();
     const next = await nextRoutine();
-    const withItems = await Promise.all(list.map(async (r) => ({ r, count: (await routineItems(r.id)).length })));
+    const withItems = await Promise.all(
+      list.map(async (r) => {
+        const items = await routineItems(r.id);
+        // Øvelsesnavnene under rutinenavnet, så du ser hva økta inneholder. The exercise names under the routine name.
+        const exercises = await db.exercises.bulkGet(items.map((i) => i.exercise_id));
+        return { r, count: items.length, names: exercises.map((e) => exerciseName(e)) };
+      }),
+    );
     // Brukerens egen rekkefølge (den som dras om), med «står for tur» på riktig rutine. The user's own order.
     return { routines: withItems, nextId: next?.id, folders: folderNames(list) };
   }, []);
@@ -48,13 +57,15 @@ export function RoutinesSection() {
     navigate('/workout');
   };
 
-  const routineRow = (r: Routine, count: number) => (
+  const routineRow = (r: Routine, count: number, names: string[]) => (
     <>
       <Link to={`/routines/${r.id}`} className="min-w-0 flex-1 py-2.5">
-        <span className="block truncate text-[17px] font-semibold">{r.name}</span>
-        <span className="block text-[13px] text-muted">
-          {t(plural(count, 'øvelse', 'øvelser'), plural(count, 'exercise', 'exercises'))}
-          {r.id === data.nextId ? ` · ${t('står for tur', 'up next')}` : ''}
+        <span className="block truncate text-[17px] font-semibold">
+          {r.name}
+          {r.id === data.nextId && <span className="ml-2 text-[13px] font-medium text-accent">{t('står for tur', 'up next')}</span>}
+        </span>
+        <span className="line-clamp-2 text-[13px] leading-snug text-muted" data-routine-exercises>
+          {names.length ? names.join(', ') : t(plural(count, 'øvelse', 'øvelser'), plural(count, 'exercise', 'exercises'))}
         </span>
       </Link>
       <button
@@ -115,7 +126,10 @@ export function RoutinesSection() {
             nextId={data.nextId}
             closed={closed}
             toggle={toggle}
-            render={(r) => routineRow(r, data.routines.find((x) => x.r.id === r.id)?.count ?? 0)}
+            render={(r) => {
+              const it = data.routines.find((x) => x.r.id === r.id);
+              return routineRow(r, it?.count ?? 0, it?.names ?? []);
+            }}
           />
           {/* Ny rutine og veien til Rutiner-siden som to bokser nederst. New routine and All routines as two boxes. */}
           <div className="mt-3 grid grid-cols-2 gap-2">

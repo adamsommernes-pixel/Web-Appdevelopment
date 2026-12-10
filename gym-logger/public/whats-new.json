@@ -1,27 +1,61 @@
 {
-  "version": "2.11.0",
+  "version": "2.12.0",
   "headline": {
-    "nb": "RepGrade 2.11: Flere øvelser",
-    "en": "RepGrade 2.11: More exercises"
+    "nb": "RepGrade 2.12: Mer flyt",
+    "en": "RepGrade 2.12: Smoother"
   },
   "items": [
     {
-      "icon": "dumbbell",
-      "nb": "57 nye øvelser, blant annet benkpress med pause, nedoverbenk i maskin og smith, Yates-roing, splittbøy, crunch, langrenn og fjelltur",
-      "en": "57 new exercises, including paused bench press, decline machine and Smith press, Yates row, split squat, crunch, cross-country skiing and hiking"
+      "icon": "chart",
+      "nb": "Trykk på en stolpe eller et punkt i grafene, så viser tallet øverst den uka eller økta",
+      "en": "Tap a bar or point in the charts and the number at the top shows that week or workout"
     },
     {
-      "icon": "dumbbell",
-      "nb": "3D-demo på 23 flere øvelser, blant annet nedoverbenk, manualbenk, chin-ups, good morning og splittbøy",
-      "en": "3D demos for 23 more exercises, including decline bench, dumbbell bench press, chin-ups, good mornings and split squats"
+      "icon": "list",
+      "nb": "Rutinesiden viser hvordan rutinen har gått over tid, og settene fra sist med oppvarming markert",
+      "en": "The routine page shows how the routine has gone over time, and last time's sets with warm-ups marked"
     },
     {
-      "icon": "check",
-      "nb": "Søket forstår både norsk og engelsk på en gang: «decline benk» eller «skrå manual» finner riktig øvelse",
-      "en": "Search understands Norwegian and English together: \"decline benk\" or \"skrå dumbbell\" finds the right exercise"
+      "icon": "home",
+      "nb": "Rutinene på Hjem viser øvelsene, og menyen nederst svever over siden",
+      "en": "Routines on Home show their exercises, and the bottom menu floats over the page"
+    },
+    {
+      "icon": "calendar",
+      "nb": "Tidsrom velges i et ark nedenfra, og Profil har snarveier til statistikk, øvelser, kroppsmål og kalender",
+      "en": "Pick the time range from a sheet, and Profile has shortcuts to statistics, exercises, measures and calendar"
+    },
+    {
+      "icon": "users",
+      "nb": "Sosialt: se hvem som har reagert, milepæler som «100. økt» i feeden, og varsler sortert etter i dag, denne uka og tidligere",
+      "en": "Social: see who reacted, milestones like \"100th workout\" in the feed, and notifications grouped by today, this week and earlier"
     }
   ],
   "history": [
+    {
+      "version": "2.11.0",
+      "headline": {
+        "nb": "RepGrade 2.11: Flere øvelser",
+        "en": "RepGrade 2.11: More exercises"
+      },
+      "items": [
+        {
+          "icon": "dumbbell",
+          "nb": "57 nye øvelser, blant annet benkpress med pause, nedoverbenk i maskin og smith, Yates-roing, splittbøy, crunch, langrenn og fjelltur",
+          "en": "57 new exercises, including paused bench press, decline machine and Smith press, Yates row, split squat, crunch, cross-country skiing and hiking"
+        },
+        {
+          "icon": "dumbbell",
+          "nb": "3D-demo på 23 flere øvelser, blant annet nedoverbenk, manualbenk, chin-ups, good morning og splittbøy",
+          "en": "3D demos for 23 more exercises, including decline bench, dumbbell bench press, chin-ups, good mornings and split squats"
+        },
+        {
+          "icon": "check",
+          "nb": "Søket forstår både norsk og engelsk på en gang: «decline benk» eller «skrå manual» finner riktig øvelse",
+          "en": "Search understands Norwegian and English together: \"decline benk\" or \"skrå dumbbell\" finds the right exercise"
+        }
+      ]
+    },
     {
       "version": "2.10.0",
       "headline": {

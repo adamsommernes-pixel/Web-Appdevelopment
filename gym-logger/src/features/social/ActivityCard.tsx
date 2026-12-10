@@ -15,6 +15,7 @@ import { EMOJIS, type Emoji } from '../../social';
 import type { FeedItem } from '../../social/feed';
 import { errorText } from '../../social/store';
 import { setShared } from '../../social/publish';
+import { useGraph } from '../../social/graph';
 import { ReactionsSheet } from './ReactionsSheet';
 import { useExerciseMap } from '../workout/ExercisePicker';
 import { locale, t } from '../../i18n';
@@ -66,6 +67,20 @@ export function ActivityCard({
   const used = EMOJIS.filter((e) => counts.get(e));
   const mine = item.reactions.find((r) => r.user_id === me)?.emoji;
   const name = author?.display_name ?? t('Ukjent', 'Unknown');
+  // «Likt av Ola og 2 andre»: navn vi allerede kjenner (folk du følger først). Names we already know, people you follow first.
+  const g = useGraph();
+  const reactorNames = [...item.reactions]
+    .sort((x, y) => Number(g.rel.following.includes(y.user_id)) - Number(g.rel.following.includes(x.user_id)))
+    .map((r) => (r.user_id === me ? t('deg', 'you') : g.people.get(r.user_id)?.display_name))
+    .filter((n): n is string => !!n);
+  const likedBy = reactorNames.length
+    ? item.reactions.length === 1
+      ? reactorNames[0]
+      : t(
+          `${reactorNames[0]} og ${item.reactions.length - 1} ${item.reactions.length === 2 ? 'annen' : 'andre'}`,
+          `${reactorNames[0]} and ${item.reactions.length - 1} ${item.reactions.length === 2 ? 'other' : 'others'}`,
+        )
+    : null;
 
   const stats: [string, string][] = [
     [t('Tid', 'Time'), durationShort(d.duration_s * 1000)],
@@ -90,7 +105,16 @@ export function ActivityCard({
 
         {/* Tittel og tall åpner økta. The title and stats open the workout. */}
         <button type="button" onClick={open} className={`block w-full px-4 text-left ${item.photoUrl ? 'pb-3.5' : 'pb-1'}`}>
-          <h3 className="mt-3 text-[17px] leading-snug font-semibold">{a.name}</h3>
+          {d.milestone && (
+            <span
+              className="mt-3 inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-0.5 text-[12px] font-semibold text-accent-strong"
+              data-milestone={d.milestone}
+            >
+              <Icon name="trophy" size={13} />
+              {d.milestone === 1 ? t('Første økt', 'First workout') : t(`${d.milestone}. økt`, `${d.milestone}th workout`)}
+            </span>
+          )}
+          <h3 className={`${d.milestone ? 'mt-1.5' : 'mt-3'} text-[17px] leading-snug font-semibold`}>{a.name}</h3>
           <dl className="mt-2.5 flex gap-6">
             {stats.map(([label, value]) => (
               <div key={label} className="min-w-0">
@@ -136,7 +160,13 @@ export function ActivityCard({
           {item.reactions.length > 0 && (
             <button type="button" className="ml-auto flex min-h-10 items-center gap-1 px-2 text-sm text-muted" onClick={() => setWho(true)}>
               <span aria-hidden="true">{used.join('')}</span>
-              <span className="font-num">{item.reactions.length}</span>
+              {likedBy ? (
+                <span className="max-w-[14rem] truncate" data-liked-by>
+                  {likedBy}
+                </span>
+              ) : (
+                <span className="font-num">{item.reactions.length}</span>
+              )}
               <span className="sr-only">{t('reaksjoner, se hvem', 'reactions, see who')}</span>
             </button>
           )}

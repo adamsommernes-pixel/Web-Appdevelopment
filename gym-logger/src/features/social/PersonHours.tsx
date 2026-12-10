@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { BarTrend } from '../../components/charts';
 import { StatCard } from '../../components/StatCard';
 import { social } from '../../social';
-import { startOfWeek, weeklyHours } from '../../lib/range';
+import { bucketCaption, startOfWeek, weeklyHours } from '../../lib/range';
 import { num } from '../../lib/format';
 import { t } from '../../i18n';
 
@@ -28,17 +28,20 @@ export function PersonHours({ userId, name }: { userId: string; name: string }) 
     };
   }, [userId]);
   const weeks = useMemo(() => (items ? weeklyHours(items, WEEKS) : []), [items]);
+  const [picked, setPicked] = useState<number | null>(null);
   if (!items || items.length === 0) return null;
-  const now = weeks.at(-1)!;
+  const week = (picked !== null ? weeks[picked] : undefined) ?? weeks.at(-1)!;
   return (
     <div className="border-t border-line pt-4" data-person-hours>
-      <StatCard value={hours(now.minutes)} caption={t('denne uka', 'this week')}>
+      <StatCard value={hours(week.minutes)} caption={bucketCaption(week.start, 'week')}>
         <BarTrend
           data={weeks.map((w) => ({ x: w.x, y: Math.round((w.minutes / 60) * 10) / 10 }))}
           label={t(`Timer per uke, ${name}`, `Hours per week, ${name}`)}
           unit={t('t', 'hrs')}
           decimals={1}
           tick={(v) => `${v} ${t('t', v === 1 ? 'hr' : 'hrs')}`}
+          selected={picked}
+          onSelect={setPicked}
         />
       </StatCard>
     </div>

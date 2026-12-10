@@ -78,10 +78,11 @@ export function BottomNav() {
   // Historikk hører til Fremgang-fanen på en sosial konto.
   const historyInProgress = social && pathname.startsWith('/history');
   return (
-    // Menyen som en avrundet boks i nesten-svart, litt inn fra kantene. The menu as a rounded near-black box.
-    <nav className="pb-safe bg-bg px-2.5 pt-1.5" aria-label={t('Hovedmeny', 'Main menu')}>
-      <div className="pb-1.5">
-        <ul className="mx-auto flex max-w-xl items-stretch rounded-[1.25rem] bg-dock py-0.5 shadow-[0_2px_14px_rgb(0_0_0/0.08)]">
+    // Menyen svever over siden: en avrundet, halvgjennomsiktig boks med uskarp bakgrunn, så innholdet ruller bak den.
+    // The menu floats over the page: a rounded, see-through box with a blurred backdrop, so content scrolls behind it.
+    <nav className="pb-safe pointer-events-none px-3 pt-1.5" aria-label={t('Hovedmeny', 'Main menu')} data-floating-nav>
+      <div className="pb-2">
+        <ul className="pointer-events-auto mx-auto flex max-w-xl items-stretch rounded-[1.5rem] border border-line/60 bg-dock/75 py-0.5 shadow-[0_8px_28px_rgb(0_0_0/0.28)] backdrop-blur-xl backdrop-saturate-150">
           {left(social).map((t) => (
             <Tab key={t.to} {...t} badge={t.to === '/social' ? unread : undefined} />
           ))}
