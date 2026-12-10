@@ -1,4 +1,4 @@
-// Bevegelsene for de 12 store løftene. Hver bevegelse er noen få nøkkelposisjoner som spilles i
+// Bevegelsene for de 12 store løftene, pluss varianter som gjenbruker dem (VARIANTS nederst). Hver bevegelse er noen få nøkkelposisjoner som spilles i
 // løkke; alt imellom blandes jevnt og knær/albuer regnes ut på nytt hvert bilde (se rig.ts).
 import { BODY, solvePose, trunkPoint, lerpPose, type Joints, type Pose, type V3 } from './rig';
 
@@ -229,7 +229,7 @@ const loop = (a: Pose, b: Pose, times: [number, number, number, number], cues: [
   { t: 1, pose: a },
 ];
 
-export const MOVES: Move[] = [
+const BASE: Move[] = [
   {
     slug: 'kneboy',
     duration: 3.6,
@@ -457,6 +457,229 @@ export const MOVES: Move[] = [
     ),
   },
 ];
+
+// ---- Varianter: samme figur og utstyr, med annet grep, annen vinkel, pause eller manualer ----------
+const base = (slug: string) => BASE.find((m) => m.slug === slug)!;
+const variant = (from: string, slug: string, over: Partial<Move>): Move => ({ ...base(from), ...over, slug });
+
+const benchGrip = (grip: number, elbowOut: number, topY = 1.05): [Pose, Pose] => [
+  { ...benchTop, hands: both([-grip, topY, -0.25]), elbow: [-elbowOut, -1, 0.25] },
+  { ...benchBottom, hands: both([-grip, 0.71, -0.16]), elbow: [-elbowOut, -1, 0.25] },
+];
+const [narrowTop, narrowBottom] = benchGrip(0.24, 0.25);
+const [wideTop, wideBottom] = benchGrip(0.5, 0.8, 0.98);
+const [squeezeTop, squeezeBottom] = benchGrip(0.11, 0.2);
+
+// Nedoverbenk: hodet lavere enn hofta.
+const DEC: Pick<Pose, 'pelvis' | 'trunk'> = { pelvis: [0, 0.66, 0.22], trunk: -108 };
+const decShoulder = trunkPoint(DEC.pelvis, DEC.trunk, [0, BODY.spine, 0]);
+const decChest = trunkPoint(DEC.pelvis, DEC.trunk, [0, 0.34, 0.16]);
+const decTop: Pose = {
+  ...DEC,
+  feet: both([-0.2, 0.3, 0.62]),
+  hands: both([-0.4, decShoulder[1] + 0.49, decShoulder[2] - 0.02]),
+  knee: [-0.2, 1, 0.3],
+  elbow: [-0.6, -1, 0.25],
+};
+const decBottom: Pose = { ...decTop, hands: both([-0.4, decChest[1], decChest[2]]) };
+
+const PRESS_CUES: [[string, string], [string, string]] = [
+  ['Senk kontrollert til brystet', 'Lower under control to the chest'],
+  ['Press rett opp', 'Press straight up'],
+];
+const PRESS_TIMES: [number, number, number, number] = [0.42, 0.5, 0.84, 0.94];
+const PAUSE_TIMES: [number, number, number, number] = [0.34, 0.58, 0.88, 0.96];
+
+// God morgen: stanga på ryggen som i knebøy, hoftebøy som i rumensk markløft.
+const gm = (s: number): Pose => ({ ...rdl(s), hands: squatTop.hands, elbow: squatTop.elbow });
+
+const yatesBottom: Pose = { ...rowBottom, pelvis: [0, 0.86, -0.17], trunk: 32 };
+const yatesTop: Pose = { ...yatesBottom, hands: both([-0.22, 0.25, 0.18]) };
+
+const ohpDip: Pose = { ...ohpBottom, pelvis: [0, 0.86, -0.04] };
+const dbPress = (p: Pose): Pose => ({ ...p, hands: both([-0.33, p.hands[0][1], p.hands[0][2]]) });
+
+const pdGrip = (x: number): [Pose, Pose] => [
+  { ...pdTop, hands: both([-x, 1.49, -0.02]), elbow: [-0.2, -1, 0.2] },
+  { ...pdBottom, hands: both([-x, pdChest[1], pdChest[2]]), elbow: [-0.2, -1, 0.2] },
+];
+const puGrip = (x: number): [Pose, Pose] => [
+  { ...puBottom, hands: both([-x, BAR_Y, 0]), elbow: [-0.2, -1, 0.5] },
+  { ...puTop, hands: both([-x, BAR_Y, 0]), elbow: [-0.2, -1, 0.5] },
+];
+
+const barOnBack = (p: Pose): Pose => ({ ...p, hands: squatTop.hands, elbow: squatTop.elbow });
+
+export const VARIANTS: Move[] = [
+  variant('benkpress', 'pause-benkpress', {
+    keys: loop(benchTop, benchBottom, PAUSE_TIMES, [
+      ['Senk stanga og hold den i ro på brystet', 'Lower the bar and hold it still on the chest'],
+      ['Press opp uten å sprette', 'Press up without bouncing'],
+    ]),
+  }),
+  variant('benkpress', 'smal-benkpress', {
+    keys: loop(narrowTop, narrowBottom, PRESS_TIMES, [
+      ['Smalt grep, albuene inntil kroppen', 'Close grip, elbows tucked in'],
+      ['Press opp med triceps', 'Press up with your triceps'],
+    ]),
+  }),
+  variant('benkpress', 'bred-benkpress', {
+    keys: loop(wideTop, wideBottom, PRESS_TIMES, [
+      ['Bredt grep, senk til midten av brystet', 'Wide grip, lower to mid-chest'],
+      PRESS_CUES[1],
+    ]),
+  }),
+  variant('benkpress', 'benkpress-med-manualer', {
+    props: ['bench', 'dumbbells'],
+    keys: loop(benchTop, benchBottom, PRESS_TIMES, [
+      ['Senk manualene ut til siden', 'Lower the dumbbells out to the sides'],
+      ['Press opp og litt inn', 'Press up and slightly in'],
+    ]),
+  }),
+  variant('benkpress', 'squeeze-press', {
+    props: ['bench', 'dumbbells'],
+    keys: loop(squeezeTop, squeezeBottom, PRESS_TIMES, [
+      ['Press manualene mot hverandre hele veien', 'Squeeze the dumbbells together the whole way'],
+      PRESS_CUES[1],
+    ]),
+  }),
+  variant('skrabenk', 'skrabenk-med-manualer', {
+    props: ['bench', 'dumbbells'],
+    keys: loop(incTop, incBottom, PRESS_TIMES, [
+      ['Senk manualene til øvre del av brystet', 'Lower the dumbbells to the upper chest'],
+      PRESS_CUES[1],
+    ]),
+  }),
+  variant('benkpress', 'nedoverbenk', {
+    target: [0, 0.55, 0],
+    keys: loop(decTop, decBottom, PRESS_TIMES, [
+      ['Senk stanga til nedre del av brystet', 'Lower the bar to the lower chest'],
+      PRESS_CUES[1],
+    ]),
+  }),
+  variant('benkpress', 'nedoverbenk-manualer', {
+    target: [0, 0.55, 0],
+    props: ['bench', 'dumbbells'],
+    keys: loop(decTop, decBottom, PRESS_TIMES, [
+      ['Senk manualene til nedre del av brystet', 'Lower the dumbbells to the lower chest'],
+      PRESS_CUES[1],
+    ]),
+  }),
+  variant('kneboy', 'pause-kneboy', {
+    keys: loop(squatTop, squatBottom, PAUSE_TIMES, [
+      ['Ned og hold i ro i bunnen', 'Down and hold still at the bottom'],
+      ['Opp uten å sprette', 'Up without bouncing'],
+    ]),
+  }),
+  variant('markloft', 'rack-pull', {
+    still: 0.3,
+    keys: [
+      ...path(0, 0.36, (s) => deadlift(0.45 + 0.55 * s), ['Stanga starter ved knærne', 'The bar starts at the knees']),
+      { t: 0.36, pose: deadlift(1), cue: ['Stå helt oppreist', 'Stand tall'] },
+      ...path(0.48, 0.88, (s) => deadlift(1 - 0.55 * s), ['Senk tilbake til stativet', 'Lower back to the rack']),
+      { t: 0.88, pose: deadlift(0.45) },
+      { t: 1, pose: deadlift(0.45) },
+    ],
+  }),
+  variant('rumensk-markloft', 'strakbeint-markloft', {}),
+  variant('rumensk-markloft', 'rumensk-markloft-manualer', { props: ['dumbbells'] }),
+  variant('rumensk-markloft', 'good-morning', {
+    hands: 'trunk',
+    keys: [
+      ...path(0, 0.42, gm, ['Stanga på ryggen, hofta bak', 'Bar on your back, hips back']),
+      { t: 0.42, pose: gm(1) },
+      ...path(0.5, 0.88, (s) => gm(1 - s), ['Hofta fram og reis deg', 'Drive the hips forward and stand up']),
+      { t: 0.88, pose: gm(0) },
+      { t: 1, pose: gm(0) },
+    ],
+  }),
+  variant('stangroing', 'pendlay-roing', {}),
+  variant('stangroing', 'yates-roing', {
+    keys: loop(
+      yatesBottom,
+      yatesTop,
+      [0.36, 0.46, 0.86, 0.95],
+      [
+        ['Underhåndsgrep, trekk mot navlen', 'Underhand grip, pull to the belly button'],
+        ['Senk kontrollert', 'Lower under control'],
+      ],
+    ),
+  }),
+  variant('militaerpress', 'push-press', {
+    keys: [
+      { t: 0, pose: ohpBottom, cue: ['Bøy knærne litt', 'Dip the knees a little'] },
+      { t: 0.12, pose: ohpDip },
+      { t: 0.22, pose: ohpMid, cue: ['Driv opp med beina og press', 'Drive up with the legs and press'] },
+      { t: 0.36, pose: ohpTop },
+      { t: 0.5, pose: ohpTop, cue: ['Senk kontrollert til skuldrene', 'Lower under control to the shoulders'] },
+      { t: 0.72, pose: ohpMid },
+      { t: 0.92, pose: ohpBottom },
+      { t: 1, pose: ohpBottom },
+    ],
+  }),
+  variant('militaerpress', 'skulderpress-med-manualer', {
+    props: ['dumbbells'],
+    keys: base('militaerpress').keys.map((k) => ({ ...k, pose: dbPress(k.pose) })),
+  }),
+  variant('nedtrekk', 'nedtrekk-smalt-grep', {
+    keys: loop(
+      ...pdGrip(0.24),
+      [0.38, 0.48, 0.86, 0.95],
+      [
+        ['Smalt grep, trekk til øvre bryst', 'Close grip, pull to the upper chest'],
+        ['Slipp opp til strake armer', 'Let it up to straight arms'],
+      ],
+    ),
+  }),
+  variant('nedtrekk', 'nedtrekk-underhand', {
+    keys: loop(
+      ...pdGrip(0.3),
+      [0.38, 0.48, 0.86, 0.95],
+      [
+        ['Underhåndsgrep, albuene ned mot sidene', 'Underhand grip, elbows down to the sides'],
+        ['Slipp opp til strake armer', 'Let it up to straight arms'],
+      ],
+    ),
+  }),
+  variant('pull-ups', 'chin-ups', {
+    keys: loop(
+      ...puGrip(0.24),
+      [0.4, 0.5, 0.88, 0.96],
+      [
+        ['Underhåndsgrep, trekk haken over', 'Underhand grip, chin over the bar'],
+        ['Senk deg helt ned', 'Lower all the way down'],
+      ],
+    ),
+  }),
+  variant('pull-ups', 'noytral-pull-up', {
+    keys: loop(
+      ...puGrip(0.27),
+      [0.4, 0.5, 0.88, 0.96],
+      [
+        ['Håndflatene mot hverandre, trekk deg opp', 'Palms facing, pull yourself up'],
+        ['Senk deg helt ned', 'Lower all the way down'],
+      ],
+    ),
+  }),
+  variant('utfall', 'utfall-stang', {
+    props: ['barbell'],
+    keys: base('utfall').keys.map((k) => ({ ...k, pose: barOnBack(k.pose) })),
+  }),
+  variant('utfall', 'splittboy', {
+    still: 0.5,
+    keys: loop(
+      lungePlant,
+      lungeBottom,
+      [0.4, 0.5, 0.86, 0.95],
+      [
+        ['Senk bakre kne rett ned', 'Lower the back knee straight down'],
+        ['Press opp gjennom fremre fot', 'Press up through the front foot'],
+      ],
+    ),
+  }),
+];
+
+export const MOVES: Move[] = [...BASE, ...VARIANTS];
 
 const BY_SLUG = new Map(MOVES.map((m) => [m.slug, m]));
 export const moveFor = (exerciseId: string): Move | undefined => BY_SLUG.get(exerciseId.replace(/^ex-/, ''));

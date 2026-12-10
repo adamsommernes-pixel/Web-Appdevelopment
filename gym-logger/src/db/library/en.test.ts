@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { LIBRARY, guideFor, englishName } from './index';
 import { EN } from './en';
 import { setLang } from '../../i18n';
-import { matchesSearch } from '../../lib/search';
+import { matchesAnyName, matchesSearch } from '../../lib/search';
 import { exerciseName } from '../../lib/exerciseName';
 
 afterEach(() => setLang('nb'));
@@ -39,5 +39,19 @@ describe('English exercise library', () => {
   it('search finds Norwegian exercises by their English name', () => {
     expect(matchesSearch(englishName('ex-kneboy')!, 'squat')).toBe(true);
     expect(matchesSearch(englishName('ex-benkpress')!, 'bench')).toBe(true);
+  });
+});
+
+describe('mixed-language search', () => {
+  const names = (slug: string) => [LIBRARY.find((e) => e.slug === slug)!.name, englishName(`ex-${slug}`)!];
+  it('finds decline bench however it is typed', () => {
+    for (const q of ['decline benk', 'benk decline', 'decline bench', 'nedoverbenk', 'nedover bench', 'Decline'])
+      expect(matchesAnyName(names('nedoverbenk'), q), q).toBe(true);
+    expect(matchesAnyName(names('nedoverbenk'), 'incline benk')).toBe(false);
+    expect(matchesAnyName(names('skrabenk-med-manualer'), 'skrå manual')).toBe(true);
+    expect(matchesAnyName(names('markloft'), 'mark loft')).toBe(true);
+  });
+  it('library has the new exercises', () => {
+    for (const slug of ['pause-benkpress', 'nedoverbenk-maskin', 'crunch', 'splittboy', 'langrenn']) expect(names(slug)[0]).toBeTruthy();
   });
 });
