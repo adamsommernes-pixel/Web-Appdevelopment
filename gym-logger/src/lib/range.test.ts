@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inRange, isoWeek, periodSeries, rangeBounds, weeklyHours, yearsWithData } from './range';
+import { bucketCaption, inRange, isoWeek, periodSeries, rangeBounds, weeklyHours, yearsWithData } from './range';
 import type { Workout, WorkoutSet } from '../db/types';
 
 const now = new Date(2026, 10, 27, 12).getTime(); // 27. nov 2026
@@ -92,5 +92,19 @@ describe('uker', () => {
     expect(weeks.at(-1)).toMatchObject({ minutes: 90, workouts: 2 });
     expect(weeks.at(-2)).toMatchObject({ minutes: 0, workouts: 1 });
     expect(weeks.reduce((n, x) => n + x.workouts, 0)).toBe(3);
+  });
+});
+
+describe('bucketCaption', () => {
+  // Torsdag 10. desember 2026. Thursday.
+  const now = new Date(2026, 11, 10, 15).getTime();
+  it('uker: denne uka, forrige uke, for n uker siden', () => {
+    expect(bucketCaption(new Date(2026, 11, 7).getTime(), 'week', now)).toBe('denne uka');
+    expect(bucketCaption(new Date(2026, 10, 30).getTime(), 'week', now)).toBe('forrige uke');
+    expect(bucketCaption(new Date(2026, 10, 16).getTime(), 'week', now)).toBe('for 3 uker siden');
+  });
+  it('måneder: med år bare når det er et annet år', () => {
+    expect(bucketCaption(new Date(2026, 2, 1).getTime(), 'month', now)).toBe('i mars');
+    expect(bucketCaption(new Date(2025, 2, 1).getTime(), 'month', now)).toBe('i mars 2025');
   });
 });

@@ -12,6 +12,7 @@ import { LiftLevel } from '../level/LiftLevel';
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate, useParams } from 'react-router-dom';
+import { CHART_FOCUS, useChartPick } from '../../components/charts';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { db } from '../../db/dexie';
 import { EQUIPMENT_LABEL, MUSCLE_LABEL, type Exercise, type ExerciseKind } from '../../db/types';
@@ -164,6 +165,18 @@ export function ExerciseDetail() {
       })),
     [periodSessions, metric, unit],
   );
+  // Trykk på et punkt i grafen: overskriften viser den økta. Tap a point: the headline shows that workout.
+  const pickKey = `${JSON.stringify(range)}|${metric.key}`;
+  const [pick, setPick] = useState<{ key: string; i: number } | null>(null);
+  const picked = pick?.key === pickKey && pick.i < periodSessions.length ? pick.i : null;
+  const chartPick = useChartPick({
+    n: chart.length,
+    selected: picked,
+    onSelect: (i) => setPick(i === null ? null : { key: pickKey, i }),
+    left: 36,
+    right: 8,
+    kind: 'point',
+  });
 
   if (!data)
     return (
@@ -285,8 +298,14 @@ export function ExerciseDetail() {
         <>
           <DumbbellCheck only={exercise.id} />
           <StatCard
-            value={latest !== undefined ? fmt(latest) : '–'}
-            caption={changeText ? <span className={change! > 0 ? 'text-accent' : ''}>{changeText}</span> : undefined}
+            value={picked !== null ? fmt(periodSessions[picked][metric.key]) : latest !== undefined ? fmt(latest) : '–'}
+            caption={
+              picked !== null ? (
+                dateShort(periodSessions[picked].date)
+              ) : changeText ? (
+                <span className={change! > 0 ? 'text-accent' : ''}>{changeText}</span>
+              ) : undefined
+            }
             right={<RangePicker value={range} onChange={setRange} years={years} />}
             pills={METRICS[kind].map((m, i) => ({ key: String(i), label: m.label }))}
             active={String(METRICS[kind].indexOf(metric))}
@@ -305,7 +324,14 @@ export function ExerciseDetail() {
                     )}
               </p>
             ) : (
-              <div className="h-52" role="img" aria-label={`${t('Graf', 'Chart')}: ${metric.label} ${t('over tid', 'over time')}`}>
+              <div
+                className={`h-52 ${CHART_FOCUS}`}
+                role="img"
+                aria-label={`${t('Graf', 'Chart')}: ${metric.label} ${t('over tid', 'over time')}`}
+                data-line-trend
+                data-picked={picked ?? undefined}
+                {...chartPick}
+              >
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={chart} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
                     <CartesianGrid stroke="var(--color-line)" vertical={false} />
@@ -325,22 +351,30 @@ export function ExerciseDetail() {
                       width={44}
                       domain={['auto', 'auto']}
                     />
-                    <Tooltip
-                      contentStyle={{
-                        background: 'var(--color-raised)',
-                        border: 'none',
-                        borderRadius: 12,
-                        color: 'var(--color-ink)',
-                      }}
-                      labelStyle={{ color: 'var(--color-muted)' }}
-                      formatter={(v) => [metric.suffix === 'weight' ? `${num(Number(v))} ${unit}` : fmt(Number(v)), metric.label]}
-                    />
+                    <Tooltip content={() => null} cursor={{ stroke: 'var(--color-faint)', strokeDasharray: '3 3' }} />
                     <Line
                       type="monotone"
                       dataKey="value"
                       stroke="var(--color-accent)"
                       strokeWidth={2.5}
-                      dot={chart.length > 24 ? false : { r: 2.5, fill: 'var(--color-accent)', strokeWidth: 0 }}
+                      dot={(p: { cx?: number; cy?: number; index?: number }) =>
+                        p.index === picked ? (
+                          <circle
+                            key="picked"
+                            cx={p.cx}
+                            cy={p.cy}
+                            r={5.5}
+                            fill="var(--color-accent)"
+                            stroke="var(--color-bg)"
+                            strokeWidth={2}
+                            data-picked=""
+                          />
+                        ) : chart.length > 24 ? (
+                          <g key={p.index} />
+                        ) : (
+                          <circle key={p.index} cx={p.cx} cy={p.cy} r={2.5} fill="var(--color-accent)" />
+                        )
+                      }
                       activeDot={{ r: 5, fill: 'var(--color-accent)' }}
                     />
                   </LineChart>

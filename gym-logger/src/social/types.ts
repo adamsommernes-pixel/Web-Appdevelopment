@@ -96,6 +96,8 @@ export interface ActivityData {
   /** Styrkenivået etter økta. */
   tier: { index: number; score: number } | null;
   notes?: string;
+  /** Milepæl når økta er nr. 1, 10, 25, 50, 100 … (bare da). Milestone workout number, only on milestones. */
+  milestone?: number;
   /** Forsidebilde i Storage («<bruker-id>/<økt-id>.jpg»). Mangler = uten bilde. Cover photo path. */
   photo?: string;
 }

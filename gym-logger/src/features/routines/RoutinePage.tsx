@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/dexie';
@@ -18,9 +18,18 @@ import { showInfo } from '../../components/confirm';
 import { showToast, undoToast } from '../../components/toast';
 import { useExerciseMap } from '../workout/ExercisePicker';
 import { exerciseName } from '../../lib/exerciseName';
-import { duration, plural } from '../../lib/format';
+import { dateShort, duration, num, plural, toDisplay } from '../../lib/format';
 import { MoveSheet, NameSheet } from './RoutineList';
 import { t } from '../../i18n';
+import { StatCard } from '../../components/StatCard';
+import { LineTrend } from '../../components/charts';
+import { useSetting } from '../../lib/settings';
+import { kindOf, formatSet } from '../../lib/kinds';
+import { SET_TYPE_SHORT, type WorkoutSet } from '../../db/types';
+import { SET_TYPE_COLOR } from '../../lib/setTypes';
+import { lastRunSets, routineRuns } from './history';
+
+type Metric = 'volume' | 'reps' | 'duration';
 
 /**
  * Siden for en rutine som finnes: fliser for Start, Endre øvelser, Gi nytt navn og Mappe, øvelsene i en boks,
@@ -34,10 +43,21 @@ export function RoutinePage() {
   const data = useLiveQuery(async () => {
     const routine = await db.routines.get(id);
     if (!routine || routine.deleted) return null;
-    return { routine, items: await routineItems(id), folders: folderNames(await sortedRoutines()) };
+    // Alle gangene rutinen er gjort, med settene, til grafen og «sist» per øvelse. Every run, for the chart and "last time".
+    const workouts = await db.workouts.where('routine_id').equals(id).toArray();
+    const sets = await db.sets
+      .where('workout_id')
+      .anyOf(workouts.map((w) => w.id))
+      .toArray();
+    return { routine, items: await routineItems(id), folders: folderNames(await sortedRoutines()), workouts, sets };
   }, [id]);
   const [renaming, setRenaming] = useState(false);
   const [moving, setMoving] = useState(false);
+  const [metric, setMetric] = useState<Metric>('volume');
+  const [pick, setPick] = useState<{ metric: Metric; i: number } | null>(null);
+  const unit = useSetting('unit');
+  const runs = useMemo(() => (data ? routineRuns(id, data.workouts, data.sets) : []), [data, id]);
+  const lastSets = useMemo(() => (data ? lastRunSets(runs, data.sets) : new Map<string, WorkoutSet[]>()), [data, runs]);
 
   if (data === undefined)
     return (
@@ -67,6 +87,12 @@ export function RoutinePage() {
     await startWorkout({ routineId: id });
     navigate('/workout');
   };
+  const picked = pick?.metric === metric && pick.i < runs.length ? pick.i : null;
+  const shownRun = picked !== null ? runs[picked] : runs.at(-1);
+  const valueOf = (r: (typeof runs)[number]) =>
+    metric === 'volume' ? Math.round(toDisplay(r.volume, unit)) : metric === 'reps' ? r.reps : Math.round(r.minutes);
+  const fmtValue = (v: number) =>
+    metric === 'volume' ? `${num(v, 0)} ${unit}` : metric === 'reps' ? `${num(v, 0)} reps` : duration(v * 60_000);
   const draft = items.map(({ id: itemId, exercise_id, target_sets, target_reps, rest_seconds, notes }) => ({
     id: itemId,
     exercise_id,
@@ -112,6 +138,31 @@ export function RoutinePage() {
         ]}
       />
 
+      {/* Hver gang rutinen er gjort: trykk på et punkt for å se den økta i overskriften. Every run; tap a point. */}
+      {runs.length >= 2 && shownRun && (
+        <div className="mt-6" data-routine-history>
+          <StatCard
+            value={fmtValue(valueOf(shownRun))}
+            caption={dateShort(shownRun.date)}
+            pills={[
+              { key: 'volume', label: t('Volum', 'Volume') },
+              { key: 'reps', label: 'Reps' },
+              { key: 'duration', label: t('Tid', 'Duration') },
+            ]}
+            active={metric}
+            onPick={setMetric}
+          >
+            <LineTrend
+              data={runs.map((r) => ({ x: dateShort(r.date), y: valueOf(r) }))}
+              label={`${metric === 'volume' ? t('Volum', 'Volume') : metric === 'reps' ? 'Reps' : t('Tid', 'Duration')} ${t('per økt', 'per workout')}`}
+              unit={metric === 'volume' ? unit : metric === 'reps' ? 'reps' : t('min', 'min')}
+              selected={picked}
+              onSelect={(i) => setPick(i === null ? null : { metric, i })}
+            />
+          </StatCard>
+        </div>
+      )}
+
       {/* Øvelsene i en boks, med sett, reps, hvile og notatet fra rutinen. The exercises in a box. */}
       <h2 className="mt-6 mb-2 text-[15px] font-semibold text-muted">{t('Øvelser', 'Exercises')}</h2>
       {items.length ? (
@@ -128,6 +179,7 @@ export function RoutinePage() {
                 {t('hvile', 'rest')} {duration(it.rest_seconds * 1000)}
                 {it.notes?.trim() ? ` · ${it.notes.trim()}` : ''}
               </div>
+              <LastSets sets={lastSets.get(it.exercise_id)} unit={unit} />
             </li>
           ))}
         </ul>
@@ -182,5 +234,58 @@ export function RoutinePage() {
       />
       <MoveSheet routine={moving ? routine : null} folders={folders} onClose={() => setMoving(false)} />
     </Page>
+  );
+}
+
+/**
+ * Settene fra sist rutinen ble gjort, som en liten tabell. Oppvarming, drop-sett og til feil får bokstav og farge.
+ * The sets from the last run as a small table. Warm-up, drop and failure sets get a letter and colour.
+ */
+function LastSets({ sets, unit }: { sets: WorkoutSet[] | undefined; unit: 'kg' | 'lbs' }) {
+  if (!sets?.length) return null;
+  const kind = kindOf(sets[0].exercise_id);
+  const weight = kind === 'weight';
+  let n = 0;
+  return (
+    <table className="mt-2 w-full text-sm" data-last-sets>
+      <caption className="sr-only">{t('Sist gang', 'Last time')}</caption>
+      <thead>
+        <tr className="text-left text-[11px] font-semibold tracking-wide text-faint uppercase">
+          <th className="w-14 py-1 font-semibold">{t('Sett', 'Set')}</th>
+          {weight ? (
+            <>
+              <th className="py-1 font-semibold">{unit}</th>
+              <th className="py-1 font-semibold">Reps</th>
+            </>
+          ) : (
+            <th className="py-1 font-semibold">{t('Sist', 'Last')}</th>
+          )}
+        </tr>
+      </thead>
+      <tbody>
+        {sets.map((s) => {
+          const short = SET_TYPE_SHORT[s.set_type];
+          if (!short) n++;
+          return (
+            <tr key={s.id} className="font-num odd:bg-raised/60">
+              <td
+                className="rounded-l-lg py-1 pl-2 font-bold"
+                style={{ color: s.set_type === 'normal' ? 'var(--color-muted)' : SET_TYPE_COLOR[s.set_type] }}
+              >
+                {short || n}
+              </td>
+              {weight ? (
+                <>
+                  <td className="py-1">{num(toDisplay(s.weight, unit))}</td>
+                  <td className="rounded-r-lg py-1">{s.reps}</td>
+                </>
+              ) : (
+                <td className="rounded-r-lg py-1">{formatSet(s, kind, unit)}</td>
+              )}
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 }

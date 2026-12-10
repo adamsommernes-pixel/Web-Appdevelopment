@@ -80,6 +80,12 @@ async function expectSlide(scope, click, name) {
   assert.ok(mid > before && mid < after, `${name}: markeringen gled (${before} → ${mid} → ${after})`);
 }
 const btn = (name, opts = {}) => page.getByRole('button', { name, ...opts });
+// Tidsrom er en knapp som åpner et ark nedenfra med valgene. The range button opens a bottom sheet.
+const pickRange = async (v) => {
+  await page.getByRole('button', { name: 'Tidsrom' }).click();
+  await page.getByRole('dialog', { name: 'Tidsrom' }).locator(`[data-range="${v}"]`).click();
+  await page.getByRole('dialog', { name: 'Tidsrom' }).waitFor({ state: 'detached' });
+};
 const dialog = () => page.getByRole('dialog');
 // Innstillinger ligger bak tannhjulet øverst til høyre i Profil. Settings live behind the gear on Profile.
 const openSettings = async () => {
@@ -219,6 +225,12 @@ try {
     .getByText(/Lenken er kopiert|http/)
     .first()
     .waitFor();
+  // Snarveier på profilen: statistikk, øvelser, kroppsmål og kalender. Profile shortcuts.
+  const shortcuts = page.getByRole('navigation', { name: 'Snarveier' });
+  for (const name of ['Statistikk', 'Øvelser', 'Kroppsmål', 'Kalender']) await shortcuts.getByRole('button', { name }).waitFor();
+  await shortcuts.getByRole('button', { name: 'Kalender' }).click();
+  await page.waitForURL(/\/history\?vis=kalender/);
+  await page.goBack();
   await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
   assert.equal(await page.getByText('Vil du importere data?').count(), 0, 'nye brukere fikk tilbudet i oppstarten, ikke banner');
 
@@ -531,24 +543,32 @@ try {
     .getByRole('region', { name: 'Trent kropp' })
     .screenshot({ path: `tests/screens/${String(++n).padStart(2, '0')}-kroppskart.png` });
   // Tidsrom: 4 uker, 12 mnd og år virker på kroppskartet (én nedtrekksliste); dagvalgene er borte
-  const range = () => page.getByLabel('Tidsrom');
-  assert.equal(await range().locator('option[value="7d"]').count(), 0, 'ingen «Siste 7 dager»');
-  await range().selectOption('4w');
+  await page.getByRole('button', { name: 'Tidsrom' }).click();
+  assert.equal(await page.getByRole('dialog', { name: 'Tidsrom' }).locator('[data-range="7d"]').count(), 0, 'ingen «Siste 7 dager»');
+  await page.getByRole('dialog', { name: 'Tidsrom' }).getByRole('radio', { name: 'Siste 3 måneder' }).waitFor();
+  assert.equal(
+    await page.getByRole('dialog', { name: 'Tidsrom' }).getByRole('radio', { name: 'Siste 3 måneder' }).getAttribute('aria-checked'),
+    'true',
+    'valgt tidsrom har hake',
+  );
+  await shot('tidsrom-ark');
+  await page.getByRole('dialog', { name: 'Tidsrom' }).locator('[data-range="4w"]').click();
+  await page.getByRole('dialog', { name: 'Tidsrom' }).waitFor({ state: 'detached' });
   await page
     .getByRole('status')
     .filter({ hasText: /siste 4 uker/ })
     .waitFor();
-  await range().selectOption('12m');
+  await pickRange('12m');
   await page
     .getByRole('status')
     .filter({ hasText: /siste 12 måneder/ })
     .waitFor();
-  await range().selectOption(`y${new Date().getFullYear()}`);
+  await pickRange(`y${new Date().getFullYear()}`);
   await page
     .getByRole('status')
     .filter({ hasText: new RegExp(`Bein · .* i ${new Date().getFullYear()}`) })
     .waitFor();
-  await range().selectOption('3m');
+  await pickRange('3m');
 
   // 6. Historikk og kalender
   await page.getByRole('navigation').getByRole('link', { name: 'Historikk' }).click();
@@ -1364,7 +1384,9 @@ try {
         .click();
       await btn('Varsler, 3 nye').click();
       await page.getByRole('heading', { name: 'Varsler' }).waitFor();
-      const list = page.getByRole('list', { name: 'Varsler' });
+      // Varslene er gruppert: «I dag», «Denne uka», «Tidligere». Grouped by when.
+      const list = page.getByRole('list', { name: 'I dag' });
+      await page.getByRole('heading', { name: 'I dag' }).waitFor();
       await list.getByText('Åpen 1 utfordret deg: «Ny duell»').waitFor();
       await list.getByText('Åpen 1 ga 🔥 på økta di').waitFor();
       await shot('varsler');
@@ -1464,12 +1486,12 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.11' }).count(), 0, 'ingen nyheter på ny telefon');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.12' }).count(), 0, 'ingen nyheter på ny telefon');
   // Oppdatert fra 1.3.0: nyhetene for de siste versjonene (opptil 3) vises, gruppert per versjon, med den nyeste som overskrift
   await page.evaluate(() => localStorage.setItem('repgrade-seen-version', '1.3.0'));
   await page.reload();
-  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.11' }).waitFor();
-  await page.getByText('Versjon 2.11.0').waitFor();
+  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.12' }).waitFor();
+  await page.getByText('Versjon 2.12.0').waitFor();
   await page.getByText('Versjon 2.10.0').waitFor();
   assert.equal(await page.getByText('Versjon 2.9.0').count(), 0, 'høyst tre versjoner vises');
   await page
@@ -1482,19 +1504,28 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.11' }).count(), 0, 'nyhetene vises bare én gang');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.12' }).count(), 0, 'nyhetene vises bare én gang');
 
   // 7. Fremgang og øvelse
   await page.getByRole('navigation').getByRole('link', { name: 'Fremgang' }).click();
   // Hevy-mønsteret: ett tall for denne uka, nedtrekksliste for tidsrom, piller under grafen
   await page.locator('[data-stat-card]').getByText('denne uka').waitFor();
-  await page.getByLabel('Tidsrom').selectOption('12m');
-  await page.waitForFunction(() => document.querySelector('select[aria-label="Tidsrom"]')?.value === '12m');
+  await pickRange('12m');
+  await page.waitForFunction(() => document.querySelector('[data-range-value]')?.getAttribute('data-range-value') === '12m');
   await btn('Volum', { exact: true }).click();
   await page.getByRole('img', { name: /^Graf: Volum per (uke|måned)/ }).waitFor();
   await btn('Tid', { exact: true }).click();
   await shot('fremgang');
-  await page.getByLabel('Tidsrom').selectOption('3m');
+  // Trykk på en stolpe: overskriften viser den uka, de andre stolpene dempes; trykk igjen for denne uka.
+  // Tap a bar: the headline shows that week; tap again to go back to this week.
+  const bars = await page.locator('[data-bar-trend]').first().boundingBox();
+  await page.mouse.click(bars.x + 60, bars.y + bars.height - 40);
+  await page.locator('[data-bar-trend][data-picked]').first().waitFor({ state: 'attached' });
+  assert.equal(await page.locator('[data-stat-card]').first().getByText('denne uka').count(), 0, 'overskriften viser valgt stolpe');
+  await shot('fremgang-valgt-stolpe');
+  await page.mouse.click(bars.x + 60, bars.y + bars.height - 40);
+  await page.locator('[data-stat-card]').first().getByText('denne uka').waitFor();
+  await pickRange('3m');
   // Hovedløft og alle øvelser er egne faner
   await expectSlide(page.locator('[data-progress-tabs]'), () => page.getByRole('tab', { name: 'Hovedløft' }).click(), 'faner');
   await page.getByText('Teller i styrkenivået · beste 1RM').waitFor();
@@ -1733,7 +1764,10 @@ try {
     const b = await loc.boundingBox();
     return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
   };
-  // Hele mappen synlig: overskriften øverst på skjermen. The whole folder on screen.
+  // Hele mappen synlig: rutinekortene viser øvelsene (to linjer), så mappen trenger en høyere skjerm enn iPhone 13.
+  // The whole folder on screen: routine rows show their exercises, so use a taller screen for the drag.
+  const phone = page.viewportSize();
+  await page.setViewportSize({ width: phone.width, height: 1000 });
   await page.locator('li[data-folder="Push / Pull / Bein ×2"]:not([data-routine-item])').evaluate((el) => {
     el.scrollIntoView({ block: 'start' });
     window.scrollBy(0, -90);
@@ -1751,7 +1785,7 @@ try {
   await looseBein.evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await page.waitForTimeout(200);
   const header = await page.locator('li[data-folder="Push / Pull / Bein ×2"]:not([data-routine-item])').boundingBox();
-  const grab = await center(looseBein.getByText('5 øvelser'));
+  const grab = await center(looseBein.locator('[data-routine-exercises]'));
   await dragTo({ x: grab.x + 60, y: grab.y }, header.y + header.height + 6, 450);
   await pplItems.filter({ hasText: 'Bein B' }).waitFor();
   await page.reload();
@@ -1761,6 +1795,7 @@ try {
     0,
     'Bein B ligger nå i mappen',
   );
+  await page.setViewportSize(phone);
   // Rutinesiden: fliser, øvelsene med notat, og «Endre øvelser» uten navn og mappe
   await page.getByRole('link', { name: /^Mitt eget push/ }).click();
   await page.getByRole('heading', { name: 'Mitt eget push' }).waitFor();

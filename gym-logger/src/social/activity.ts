@@ -1,3 +1,4 @@
+import { milestoneFor } from './milestone';
 import { db } from '../db/dexie';
 import { setsForWorkout, workoutExercises } from '../db/repo';
 import type { ExerciseKind, Sex, WorkoutSet } from '../db/types';
@@ -112,6 +113,14 @@ export async function buildActivity(
     lifts: liftsOf(sets, ctx.bw, ctx.sex),
     tier: ctx.tier,
   };
+  // Milepæl: hvilken økt i rekken dette er, regnet fra ferdige økter. Bare runde tall deles. Only round numbers are shared.
+  const nth = await db.workouts
+    .where('started_at')
+    .belowOrEqual(workout.started_at)
+    .filter((w) => !w.deleted && !!w.ended_at)
+    .count();
+  const milestone = milestoneFor(nth);
+  if (milestone) data.milestone = milestone;
   return { id: workout.id, name: workout.name.slice(0, 120), started_at: workout.started_at, ended_at: workout.ended_at, data };
 }
 

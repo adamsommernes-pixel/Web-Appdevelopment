@@ -9,6 +9,7 @@ import { acceptFollower, removeFollower, useGraph } from '../../social/graph';
 import { errorText } from '../../social/store';
 import { timeAgo } from './ActivityCard';
 import { openSocialTab } from './SocialPage';
+import { groupByWhen, groupTitle } from './inboxGroups';
 import { t } from '../../i18n';
 
 /** Varsler: forespørsler (godta rett her), nye følgere, kudos og utfordringer. Åpnes = lest. */
@@ -49,63 +50,68 @@ export function InboxPage() {
           )}
         />
       ) : (
-        <Card>
-          <ul aria-label={t('Varsler', 'Notifications')} className="divide-y divide-line">
-            {inbox.items.map((n) => {
-              const actor = n.actor ? (inbox.people.get(n.actor) ?? g.people.get(n.actor)) : undefined;
-              const d = describe(n, actor);
-              const isNew = fresh.current?.has(n.id);
-              const pending = n.kind === 'follow_request' && !!n.actor && g.rel.requests.includes(n.actor);
-              return (
-                <li
-                  key={n.id}
-                  data-notification={n.kind}
-                  className={`flex min-h-16 items-center gap-3 px-3 py-2 ${isNew ? 'bg-accent-soft/20' : ''}`}
-                >
-                  <button
-                    type="button"
-                    className="flex min-w-0 flex-1 items-center gap-3 text-left"
-                    onClick={() => {
-                      if (d.tab) openSocialTab(d.tab);
-                      navigate(d.to);
-                    }}
-                  >
-                    {!n.actor ? (
-                      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-lg" aria-hidden="true">
-                        {n.kind === 'badge' ? (n.payload.badge_kind === 'board' ? '🥇' : '🏆') : '🔔'}
-                      </span>
-                    ) : (
-                      <Avatar name={actor?.display_name ?? '?'} color={actor?.color ?? '#6c6c72'} size={40} />
-                    )}
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm">{d.text}</span>
-                      <span className="block text-[13px] text-faint">{timeAgo(n.created_at)}</span>
-                    </span>
-                    {isNew && <span className="size-2 shrink-0 rounded-full bg-accent" aria-label={t('Ny', 'New')} />}
-                  </button>
-                  {pending && (
-                    <span className="flex shrink-0 gap-1.5">
-                      <Button
-                        className="min-h-9 px-3 text-sm"
-                        onClick={() => void run(() => acceptFollower(n.actor!), t('Godtatt', 'Accepted'))}
-                      >
-                        {t('Godta', 'Accept')}
-                      </Button>
+        groupByWhen(inbox.items).map((group) => (
+          <section key={group.key} className="mb-4" data-inbox-group={group.key}>
+            <h2 className="mb-2 px-1 text-[15px] font-semibold text-muted">{groupTitle(group.key)}</h2>
+            <Card>
+              <ul aria-label={groupTitle(group.key)} className="divide-y divide-line">
+                {group.items.map((n) => {
+                  const actor = n.actor ? (inbox.people.get(n.actor) ?? g.people.get(n.actor)) : undefined;
+                  const d = describe(n, actor);
+                  const isNew = fresh.current?.has(n.id);
+                  const pending = n.kind === 'follow_request' && !!n.actor && g.rel.requests.includes(n.actor);
+                  return (
+                    <li
+                      key={n.id}
+                      data-notification={n.kind}
+                      className={`flex min-h-16 items-center gap-3 px-3 py-2 ${isNew ? 'bg-accent-soft/20' : ''}`}
+                    >
                       <button
                         type="button"
-                        aria-label={t(`Avslå ${actor?.display_name ?? ''}`, `Decline ${actor?.display_name ?? ''}`)}
-                        className="grid size-9 place-items-center rounded-lg text-muted active:bg-raised"
-                        onClick={() => void run(() => removeFollower(n.actor!), t('Avslått', 'Declined'))}
+                        className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                        onClick={() => {
+                          if (d.tab) openSocialTab(d.tab);
+                          navigate(d.to);
+                        }}
                       >
-                        <Icon name="x" size={18} />
+                        {!n.actor ? (
+                          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-lg" aria-hidden="true">
+                            {n.kind === 'badge' ? (n.payload.badge_kind === 'board' ? '🥇' : '🏆') : '🔔'}
+                          </span>
+                        ) : (
+                          <Avatar name={actor?.display_name ?? '?'} color={actor?.color ?? '#6c6c72'} size={40} />
+                        )}
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm">{d.text}</span>
+                          <span className="block text-[13px] text-faint">{timeAgo(n.created_at)}</span>
+                        </span>
+                        {isNew && <span className="size-2 shrink-0 rounded-full bg-accent" aria-label={t('Ny', 'New')} />}
                       </button>
-                    </span>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </Card>
+                      {pending && (
+                        <span className="flex shrink-0 gap-1.5">
+                          <Button
+                            className="min-h-9 px-3 text-sm"
+                            onClick={() => void run(() => acceptFollower(n.actor!), t('Godtatt', 'Accepted'))}
+                          >
+                            {t('Godta', 'Accept')}
+                          </Button>
+                          <button
+                            type="button"
+                            aria-label={t(`Avslå ${actor?.display_name ?? ''}`, `Decline ${actor?.display_name ?? ''}`)}
+                            className="grid size-9 place-items-center rounded-lg text-muted active:bg-raised"
+                            onClick={() => void run(() => removeFollower(n.actor!), t('Avslått', 'Declined'))}
+                          >
+                            <Icon name="x" size={18} />
+                          </button>
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </Card>
+          </section>
+        ))
       )}
     </Page>
   );

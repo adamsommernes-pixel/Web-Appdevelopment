@@ -1,6 +1,9 @@
 import { useSetting, setSetting } from '../lib/settings';
 import { rangeLabel, type Range } from '../lib/range';
+import { useState } from 'react';
 import { t } from '../i18n';
+import { Icon } from './Icon';
+import { Sheet } from './ui';
 
 /** Valgt tidsrom (felles for alle sider). The chosen time range, shared by every page. */
 export function useRange(): [Range, (r: Range) => void] {
@@ -12,37 +15,56 @@ export function useRange(): [Range, (r: Range) => void] {
 
 const QUICK = ['4w', '3m', '12m'] as const;
 const encode = (r: Range) => (r.kind === 'year' ? `y${r.year}` : r.kind);
-const decode = (v: string): Range =>
-  v.startsWith('y') ? { kind: 'year', year: Number(v.slice(1)) } : { kind: v as (typeof QUICK)[number] };
 
 /**
- * Én enkel nedtrekksliste («Siste 3 måneder ▾») i stedet for en rad med knapper.
- * One plain dropdown ("Last 3 months ▾") instead of a row of chips.
+ * Tidsrommet («Siste 3 måneder ▾») som en knapp som åpner et ark nedenfra med valgene og en hake på det valgte.
+ * The range ("Last 3 months ▾") as a button that opens a bottom sheet with the choices and a check on the chosen one.
  */
 export function RangePicker({ value, onChange, years }: { value: Range; onChange: (r: Range) => void; years: number[] }) {
+  const [open, setOpen] = useState(false);
+  const options: Range[] = [...QUICK.map((k) => ({ kind: k }) as Range), ...years.map((y) => ({ kind: 'year', year: y }) as Range)];
+  const current = encode(value);
   return (
-    <label className="press relative inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1 text-[15px] font-semibold text-accent">
-      <span>{rangeLabel(value)}</span>
-      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6">
-        <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-      <select
+    <>
+      <button
+        type="button"
         aria-label={t('Tidsrom', 'Time range')}
-        className="absolute inset-0 cursor-pointer opacity-0"
-        value={encode(value)}
-        onChange={(e) => onChange(decode(e.target.value))}
+        aria-haspopup="dialog"
+        data-range-value={current}
+        onClick={() => setOpen(true)}
+        className="press inline-flex min-h-9 shrink-0 items-center gap-1 text-[15px] font-semibold text-accent"
       >
-        {QUICK.map((k) => (
-          <option key={k} value={k}>
-            {rangeLabel({ kind: k })}
-          </option>
-        ))}
-        {years.map((y) => (
-          <option key={y} value={`y${y}`}>
-            {y}
-          </option>
-        ))}
-      </select>
-    </label>
+        <span>{rangeLabel(value)}</span>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6">
+          <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      <Sheet open={open} onClose={() => setOpen(false)} title={t('Tidsrom', 'Time range')}>
+        <ul className="px-2 pb-3" role="radiogroup" aria-label={t('Tidsrom', 'Time range')}>
+          {options.map((r) => {
+            const key = encode(r);
+            const on = key === current;
+            return (
+              <li key={key}>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  data-range={key}
+                  onClick={() => {
+                    onChange(r);
+                    setOpen(false);
+                  }}
+                  className={`press flex min-h-13 w-full items-center gap-3 rounded-xl px-3 text-left text-[17px] ${on ? 'font-semibold text-ink' : 'text-ink'}`}
+                >
+                  <span className="flex-1">{r.kind === 'year' ? String(r.year) : rangeLabel(r)}</span>
+                  {on && <Icon name="check" size={20} strokeWidth={2.6} className="text-accent" />}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </Sheet>
+    </>
   );
 }
