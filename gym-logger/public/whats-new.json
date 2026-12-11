@@ -11,6 +11,11 @@
       "en": "Welcome, Create account and Log in now look like the website: light paper, black type and logbook lines"
     },
     {
+      "icon": "check",
+      "nb": "Raskere å lage konto: knappene står øverst, og skjemaet er tre felt og ett kryss",
+      "en": "Quicker to create an account: the buttons come first, and the form is three fields and one tick"
+    },
+    {
       "icon": "lock",
       "nb": "Følger telefonens lyse eller mørke modus, og alt virker som før",
       "en": "Follows your phone's light or dark mode, and everything works as before"

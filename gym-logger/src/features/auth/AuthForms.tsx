@@ -9,14 +9,14 @@ import { Icon } from '../../components/Icon';
 import { SitePage, siteField, sitePrimary } from './SitePage';
 import { t } from '../../i18n';
 
-function Shell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
+function Shell({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   const navigate = useNavigate();
   return (
     <SitePage onBack={() => navigate('/welcome')}>
       <h1 className="mt-6 text-[40px] leading-[1.02] font-bold tracking-[-0.025em]">{title}</h1>
-      <p className="mt-3 text-[18px] leading-[1.5] text-muted">{subtitle}</p>
+      {subtitle && <p className="mt-3 text-[18px] leading-[1.5] text-muted">{subtitle}</p>}
       {/* Den tykke streken øverst, som tabellene på nettsiden. The thick top rule, like the website's tables. */}
-      <div className="mt-8 border-t-2 border-ink pt-6">{children}</div>
+      <div className={`${subtitle ? 'mt-8' : 'mt-6'} border-t-2 border-ink pt-6`}>{children}</div>
     </SitePage>
   );
 }
@@ -76,7 +76,12 @@ export function SignUp() {
   const { busy, error, onSubmit } = useSubmit(async () => {
     setTaken(null);
     if (!oldEnough)
-      throw new AuthError(t('Du må være 13 år eller eldre for å bruke RepGrade.', 'You must be 13 or older to use RepGrade.'));
+      throw new AuthError(
+        t(
+          'Kryss av for at du er 13 år eller eldre og godtar vilkårene.',
+          'Tick the box to confirm you are 13 or older and accept the terms.',
+        ),
+      );
     try {
       if ((await signUp(name, email, password)) === 'confirm-email') setConfirm(true);
     } catch (e) {
@@ -136,7 +141,7 @@ export function SignUp() {
       subtitle={
         fixEmail
           ? t('Rett e-postadressen og trykk «Lag konto» igjen.', 'Fix your email address and tap “Create account” again.')
-          : t('Det tar under ett minutt.', 'It takes less than a minute.')
+          : undefined
       }
     >
       <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
@@ -145,6 +150,8 @@ export function SignUp() {
           <input
             id="signup-name"
             className={siteField}
+            autoFocus={!fixEmail}
+            enterKeyHint="next"
             value={name}
             onChange={(e) => setName(e.target.value)}
             autoComplete="given-name"
@@ -156,6 +163,7 @@ export function SignUp() {
           <input
             id="signup-email"
             className={siteField}
+            enterKeyHint="next"
             aria-invalid={taken ? true : undefined}
             type="email"
             inputMode="email"
@@ -204,28 +212,27 @@ export function SignUp() {
             checked={oldEnough}
             onChange={(e) => setOldEnough(e.target.checked)}
           />
-          <span className="text-sm">{t('Jeg er 13 år eller eldre', 'I am 13 or older')}</span>
+          <span className="text-[15px] leading-snug">
+            {t('Jeg er 13 år eller eldre og godtar', 'I am 13 or older and accept the')}{' '}
+            <Link to="/terms" className="site-link">
+              {t('vilkårene', 'terms')}
+            </Link>
+          </span>
         </label>
         <ErrorText error={error} />
         <button type="submit" disabled={busy} className={`mt-2 ${sitePrimary}`}>
           {busy ? t('Lager konto …', 'Creating account …') : t('Lag konto', 'Create account')}
         </button>
-        <p className="text-center text-sm leading-relaxed text-faint">
-          {t('Ved å lage konto godtar du', 'By creating an account you accept the')}{' '}
-          <Link to="/terms" className="site-link">
-            {t('vilkårene', 'terms of use')}
-          </Link>
-          {t('. Les hvordan vi behandler data i', '. Read how we handle data in the')}{' '}
-          <Link to="/privacy" className="site-link">
-            {t('personvernerklæringen', 'privacy policy')}
-          </Link>
-          .
-        </p>
       </form>
       <p className="mt-8 border-t border-line pt-6 text-center text-muted">
         {t('Har du konto?', 'Already have an account?')}{' '}
         <Link to="/login" className="site-link font-semibold">
           {t('Logg inn', 'Log in')}
+        </Link>
+      </p>
+      <p className="mt-3 text-center text-sm">
+        <Link to="/privacy" className="site-link text-faint">
+          {t('Slik behandler vi dataene dine', 'How we handle your data')}
         </Link>
       </p>
       <LocalNote />
@@ -279,10 +286,7 @@ export function Login() {
   }, []);
 
   return (
-    <Shell
-      title={t('Velkommen tilbake', 'Welcome back')}
-      subtitle={t('Logg inn for å fortsette der du slapp.', 'Log in to pick up where you left off.')}
-    >
+    <Shell title={t('Velkommen tilbake', 'Welcome back')}>
       <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
         <label className="flex flex-col gap-1.5">
           <span className="text-sm text-muted">{t('E-post', 'Email')}</span>
