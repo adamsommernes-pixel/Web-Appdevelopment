@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Icon, type IconName } from './Icon';
@@ -30,41 +31,68 @@ function iconAnimation(icon: IconName) {
   return 'nav-icon-in';
 }
 
-function Tab({ to, label, icon, alsoActive, badge }: { to: string; label: string; icon: IconName; alsoActive?: boolean; badge?: number }) {
+function Tab({ to, label, icon, on, badge }: { to: string; label: string; icon: IconName; on: boolean; badge?: number }) {
   return (
-    <li className="flex-1">
+    <li className="relative z-10 flex-1">
       <NavLink
         to={to}
         end={to === '/'}
         // Fremgang har grafer i en egen fil: start lastingen allerede ved berøring. Start loading on touch.
         onPointerDown={to === '/progress' ? () => preloadPage('progress') : undefined}
-        className={({ isActive }) =>
-          `press flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${isActive || alsoActive ? 'text-accent' : 'text-faint'}`
-        }
+        // Trykk på fanen du allerede er på: rull til toppen (som på iPhone). Tap the current tab: scroll to top.
+        onClick={() => on && window.scrollTo({ top: 0, behavior: 'smooth' })}
+        className={`press flex min-h-[3.25rem] flex-col items-center justify-center gap-0.5 rounded-full text-[10.5px] font-semibold transition-colors duration-300 ${on ? 'text-accent' : 'text-ink/75'}`}
       >
-        {({ isActive }) => (
-          <>
-            {/* Boble bak ikonet på aktiv fane, som boksene i appen; den vokser fram når fanen velges.
-                A pill behind the active tab's icon that grows in when the tab is chosen. */}
-            <span className="relative grid h-8 w-14 place-items-center">
-              {(isActive || alsoActive) && <span className="nav-pill-in absolute inset-0 rounded-full bg-accent-soft" aria-hidden="true" />}
-              <span key={isActive || alsoActive ? 'on' : 'off'} className={`relative ${isActive || alsoActive ? iconAnimation(icon) : ''}`}>
-                <Icon name={icon} size={22} />
-              </span>
-              {!!badge && (
-                <span
-                  className="absolute -top-0.5 right-2 grid min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] leading-4 font-bold text-on-accent"
-                  aria-label={t(`${badge} nye varsler`, `${badge} new notifications`)}
-                >
-                  {badge > 9 ? '9+' : badge}
-                </span>
-              )}
+        <span className="relative">
+          <span key={on ? 'on' : 'off'} className={`block ${on ? iconAnimation(icon) : ''}`}>
+            <Icon name={icon} size={24} strokeWidth={on ? 2.2 : 1.8} />
+          </span>
+          {!!badge && (
+            <span
+              className="absolute -top-1 -right-2.5 grid min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] leading-4 font-bold text-on-accent"
+              aria-label={t(`${badge} nye varsler`, `${badge} new notifications`)}
+            >
+              {badge > 9 ? '9+' : badge}
             </span>
-            {label}
-          </>
-        )}
+          )}
+        </span>
+        {label}
       </NavLink>
     </li>
+  );
+}
+
+/** Hvilken fane siden hører til (−1: ingen). Which tab the page belongs to (−1: none). */
+function tabIndex(pathname: string, social: boolean): number {
+  if (pathname === '/') return 0;
+  if (social && /^\/(social|inbox|u\/|activity\/|challenge\/)/.test(pathname)) return 1;
+  if (!social && pathname.startsWith('/history')) return 1;
+  if (pathname.startsWith('/progress') || (social && pathname.startsWith('/history'))) return 2;
+  if (pathname.startsWith('/profile') || pathname.startsWith('/settings')) return 3;
+  return -1;
+}
+
+/**
+ * Glasslinsen bak valgt fane. Den glir til neste fane og strekker seg litt underveis.
+ * The glass lens behind the chosen tab. It slides to the next tab and stretches a little on the way.
+ */
+function Lens({ index }: { index: number }) {
+  const last = useRef(index);
+  const [moves, setMoves] = useState(0);
+  useEffect(() => {
+    if (last.current !== index && last.current >= 0 && index >= 0) setMoves((m) => m + 1);
+    if (index >= 0) last.current = index;
+  }, [index]);
+  const at = index >= 0 ? index : last.current;
+  return (
+    <span
+      aria-hidden="true"
+      data-moving={moves > 0 || undefined}
+      className={`nav-lens pointer-events-none absolute top-1 bottom-1 left-1 rounded-full transition-opacity ${index < 0 ? 'opacity-0' : ''}`}
+      style={{ width: 'calc((100% - 0.5rem) / 4)', transform: `translateX(${Math.max(0, at) * 100}%)` }}
+    >
+      <span key={moves} className="bg-lens shadow-[inset_0_1px_0.5px_var(--glass-spec),inset_0_0_0_0.5px_var(--glass-rim)]" />
+    </span>
   );
 }
 
@@ -75,41 +103,44 @@ export function BottomNav() {
   const social = useSocialMode();
   const { unread } = useInbox();
   const { pathname } = useLocation();
-  // Historikk hører til Fremgang-fanen på en sosial konto.
-  const historyInProgress = social && pathname.startsWith('/history');
+  const tabs = [...left(social), ...right()];
+  const index = tabIndex(pathname, social);
   return (
-    // Menyen svever over siden: en avrundet, halvgjennomsiktig boks med uskarp bakgrunn, så innholdet ruller bak den.
-    // The menu floats over the page: a rounded, see-through box with a blurred backdrop, so content scrolls behind it.
-    <nav className="pb-safe pointer-events-none px-3 pt-1.5" aria-label={t('Hovedmeny', 'Main menu')} data-floating-nav>
-      <div className="pb-2">
-        <ul className="pointer-events-auto mx-auto flex max-w-xl items-stretch rounded-[1.5rem] border border-line/60 bg-dock/75 py-0.5 shadow-[0_8px_28px_rgb(0_0_0/0.28)] backdrop-blur-xl backdrop-saturate-150">
-          {left(social).map((t) => (
-            <Tab key={t.to} {...t} badge={t.to === '/social' ? unread : undefined} />
-          ))}
-          {/* Start / pågående økt som en vanlig fane, med et tynt blekkomriss rundt ikonet. Start as a normal tab. */}
-          <li className="flex-1">
-            <button
-              type="button"
-              onClick={() => (active ? navigate('/workout') : openStartSheet())}
-              aria-label={active ? t('Fortsett økt', 'Continue workout') : t('Start økt', 'Start workout')}
-              className="press flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-ink"
-            >
-              <span className={`grid size-7 place-items-center rounded-lg border-2 ${active ? 'border-mark text-mark' : 'border-ink'}`}>
-                <Icon name={active ? 'play' : 'plus'} size={16} strokeWidth={2.6} />
-              </span>
-              <span className="tabular">
-                {active
-                  ? isLongAgo(active.started_at, now)
-                    ? t('Økt', 'Workout')
-                    : duration(now - new Date(active.started_at).getTime())
-                  : 'Start'}
-              </span>
-            </button>
-          </li>
-          {right().map((t) => (
-            <Tab key={t.to} {...t} alsoActive={t.to === '/progress' && historyInProgress} />
+    // Liquid Glass: fanene i én svevende glasskapsel med en linse som glir, og Start som en egen rund knapp i
+    // din farge ved siden av (som søkeknappen i iOS 26). Innholdet ruller bak glasset.
+    // Liquid Glass: the tabs in one floating glass capsule with a sliding lens, and Start as its own round button
+    // in your colour beside it (like the search button in iOS 26). Content scrolls behind the glass.
+    <nav className="pb-safe pointer-events-none px-3 pt-2" aria-label={t('Hovedmeny', 'Main menu')} data-floating-nav>
+      <div className="mx-auto flex max-w-xl items-center gap-2.5 pb-2">
+        <ul className="glass pointer-events-auto relative flex min-w-0 flex-1 items-stretch rounded-full p-1">
+          <Lens index={index} />
+          {tabs.map((tab, i) => (
+            <Tab key={tab.to} {...tab} on={i === index} badge={tab.to === '/social' ? unread : undefined} />
           ))}
         </ul>
+        <button
+          type="button"
+          onClick={() => (active ? navigate('/workout') : openStartSheet())}
+          aria-label={active ? t('Fortsett økt', 'Continue workout') : t('Start økt', 'Start workout')}
+          data-start-button
+          className={`press pointer-events-auto flex h-[3.75rem] shrink-0 items-center justify-center rounded-full ${
+            active ? 'glass gap-1.5 px-4 text-ink' : 'glass-tint w-[3.75rem]'
+          }`}
+        >
+          {active ? (
+            <>
+              <span className="relative grid size-2.5 place-items-center" aria-hidden="true">
+                <span className="absolute size-2.5 animate-ping rounded-full bg-mark/60" />
+                <span className="size-2 rounded-full bg-mark" />
+              </span>
+              <span className="font-num text-[15px] font-semibold tabular-nums">
+                {isLongAgo(active.started_at, now) ? t('Økt', 'Workout') : duration(now - new Date(active.started_at).getTime())}
+              </span>
+            </>
+          ) : (
+            <Icon name="plus" size={28} strokeWidth={2.4} />
+          )}
+        </button>
       </div>
     </nav>
   );

@@ -157,13 +157,16 @@ export function RestTimerBar() {
   const frac = done ? 1 : Math.min(1, 1 - remaining / (timer.total * 1000));
 
   return (
-    // Del av dokken over menyen: flat stripe med en tynn fremdriftslinje øverst. Part of the dock above the menu.
-    <div className="bg-bg" role="timer" aria-live="off" data-dock="rest">
-      <div className="h-0.5 bg-line" aria-hidden="true">
-        <div className="h-full bg-accent" style={{ width: `${frac * 100}%`, transition: 'width 250ms linear' }} />
-      </div>
-      <div className="mx-auto flex w-full max-w-xl items-center gap-2 px-3.5 py-2">
-        <div className="min-w-0 flex-1">
+    // Glasskapsel over menyen som fylles med din farge mens pausen går. A glass capsule that fills with your colour
+    // as the rest runs.
+    <div className="pointer-events-none px-3 pt-2" role="timer" aria-live="off" data-dock="rest">
+      <div className="glass on-glass pointer-events-auto relative mx-auto flex w-full max-w-xl items-center gap-2 overflow-hidden rounded-[1.75rem] py-2 pr-2 pl-5">
+        <div
+          className="pointer-events-none absolute inset-y-0 left-0 bg-accent/20"
+          style={{ width: `${frac * 100}%`, transition: 'width 250ms linear' }}
+          aria-hidden="true"
+        />
+        <div className="relative min-w-0 flex-1">
           <div className={`font-num text-[28px] leading-tight font-bold ${done ? 'text-accent' : ''}`}>
             {done ? t('Klar for neste set', 'Ready for the next set') : duration(remaining)}
           </div>
@@ -177,14 +180,14 @@ export function RestTimerBar() {
           <>
             <button
               type="button"
-              className="font-num press min-h-11 rounded-full bg-raised px-3.5 text-[15px]"
+              className="font-num press relative min-h-11 rounded-full bg-raised px-3.5 text-[15px]"
               onClick={() => void adjustRest(-15)}
             >
               −15
             </button>
             <button
               type="button"
-              className="font-num press min-h-11 rounded-full bg-raised px-3.5 text-[15px]"
+              className="font-num press relative min-h-11 rounded-full bg-raised px-3.5 text-[15px]"
               onClick={() => void adjustRest(15)}
             >
               +15
@@ -193,7 +196,7 @@ export function RestTimerBar() {
         )}
         <button
           type="button"
-          className="press min-h-11 rounded-full px-3 text-[15px] font-semibold text-accent"
+          className="press relative min-h-11 rounded-full px-3 text-[15px] font-semibold text-accent"
           onClick={() => void stopRest()}
         >
           {done ? 'OK' : t('Hopp over', 'Skip')}

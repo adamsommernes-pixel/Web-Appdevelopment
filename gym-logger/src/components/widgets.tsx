@@ -98,6 +98,7 @@ export function PasswordField({
   onChange,
   autoComplete,
   showStrength,
+  fieldClass = inputClass,
 }: {
   id: string;
   label: string;
@@ -105,6 +106,8 @@ export function PasswordField({
   onChange: (v: string) => void;
   autoComplete: string;
   showStrength?: boolean;
+  /** Feltets stil (Lag konto/Logg inn bruker nettsidens felt). Field style; the auth screens use the website's. */
+  fieldClass?: string;
 }) {
   const [show, setShow] = useState(false);
   const strength = passwordStrength(value);
@@ -119,7 +122,7 @@ export function PasswordField({
         <input
           id={id}
           type={show ? 'text' : 'password'}
-          className={`${inputClass} pr-20`}
+          className={`${fieldClass} pr-20`}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           autoComplete={autoComplete}

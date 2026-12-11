@@ -1,131 +1,74 @@
-import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Button } from '../../components/ui';
-import { Icon, type IconName } from '../../components/Icon';
-import { LanguageToggle } from '../../components/LanguageToggle';
-import { Logo } from '../../components/Logo';
+import { SitePage, sitePrimary, siteSecondary } from '../auth/SitePage';
 import { t } from '../../i18n';
 
-const features = (): { icon: IconName; title: string; text: string }[] => [
-  {
-    icon: 'dumbbell',
-    title: t('Logg på sekunder', 'Log in seconds'),
-    text: t(
-      'Forrige økt står ved siden av hvert set. Ett trykk, så er det logget.',
-      'Your last session sits next to every set. One tap and it is logged.',
-    ),
-  },
-  {
-    icon: 'timer',
-    title: t('Hviletimer', 'Rest timer'),
-    text: t('Starter av seg selv når du huker av et set.', 'Starts by itself when you tick off a set.'),
-  },
-  {
-    icon: 'trophy',
-    title: t('Rekorder og fremgang', 'Records and progress'),
-    text: t(
-      'Nye PR-er blir oppdaget automatisk. Grafer viser utviklingen.',
-      'New PRs are detected automatically. Charts show your progress.',
-    ),
-  },
-];
-
-/** Første side man ser, og siden man kommer til etter å ha logget ut. */
+/**
+ * Første side man ser, og siden man kommer til etter å ha logget ut. Samme uttrykk og ord som nettsiden
+ * (landing/index.html): stor overskrift, settene som en side i en loggbok, svarte pilleknapper.
+ * The first screen, and where you land after logging out. Same look and words as the website.
+ */
 export function Welcome() {
   const navigate = useNavigate();
   return (
-    <div className="pt-safe pb-safe mx-auto flex min-h-full max-w-xl flex-col px-5">
-      <header className="flex items-center gap-2 pt-6">
-        <Logo size={36} anchor name={false} />
-        <span className="font-num flex-1 text-lg font-bold tracking-tight">RepGrade</span>
-        <LanguageToggle />
-      </header>
-
-      <section className="pt-10">
-        <h1 className="text-[38px] leading-[1.05] font-bold tracking-tight">
-          {t('Logg hvert løft.', 'Log every lift.')}
-          <br />
-          <span className="text-accent">{t('Se hver fremgang.', 'See every gain.')}</span>
+    <SitePage anchor>
+      {/* Overskrift, én kort linje og knappene: alt over bretten, så du ikke må lese for å komme i gang.
+          Headline, one short line and the buttons, all above the fold. */}
+      <section className="pt-8">
+        <h1 className="max-w-[11ch] text-[44px] leading-[0.98] font-bold tracking-[-0.025em] min-[400px]:text-[50px]">
+          {t('Se hvor sterk du faktisk er', 'See how strong you really are')}
         </h1>
-        <p className="mt-4 max-w-sm text-lg text-muted">
-          {t(
-            'Treningsdagboka for gymmen. Rask nok til å bruke mellom settene, og virker uten dekning.',
-            'The training log for the gym. Fast enough to use between sets, and it works without signal.',
-          )}
+        <p className="mt-5 text-[18px] leading-[1.5] text-muted">
+          {t('Gratis, uten reklame, og vi selger aldri dataene dine.', 'Free, no ads, and we never sell your data.')}
         </p>
       </section>
 
-      <DemoCard />
-
-      <ul className="mt-6 flex flex-col gap-4">
-        {features().map((f, i) => (
-          <li key={f.title} className="flex animate-rise gap-3" style={{ animationDelay: `${200 + i * 90}ms` }}>
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-raised text-accent">
-              <Icon name={f.icon} size={20} />
-            </span>
-            <span>
-              <span className="block font-semibold">{f.title}</span>
-              <span className="block text-sm text-muted">{f.text}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-
-      <div className="mt-auto flex flex-col gap-2 pt-10 pb-6">
-        <Button full className="min-h-14 text-lg" onClick={() => navigate('/signup')}>
+      <div className="flex flex-col gap-3 pt-8">
+        <button type="button" className={sitePrimary} onClick={() => navigate('/signup')}>
           {t('Lag konto', 'Create account')}
-        </Button>
-        <Button full variant="secondary" className="min-h-14" onClick={() => navigate('/login')}>
+        </button>
+        <button type="button" className={siteSecondary} onClick={() => navigate('/login')}>
           {t('Jeg har konto', 'I have an account')}
-        </Button>
-        <Link to="/privacy" className="mt-3 text-center text-sm text-faint underline">
+        </button>
+      </div>
+
+      <LogPage />
+
+      <p className="mt-auto pt-10 pb-6 text-center text-[15px] text-faint">
+        {t('iPhone, Android og datamaskin. Virker uten nett.', 'iPhone, Android and computers. Works offline.')}{' '}
+        <Link to="/privacy" className="site-link whitespace-nowrap">
           {t('Personvern', 'Privacy')}
         </Link>
-      </div>
-    </div>
+      </p>
+    </SitePage>
   );
 }
 
-/** Liten levende demo: et set hukes av og blir en rekord. */
-function DemoCard() {
-  const [done, setDone] = useState(false);
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setDone(true);
-      return;
-    }
-    const id = setInterval(() => setDone((d) => !d), 1800);
-    return () => clearInterval(id);
-  }, []);
+/** Settene som en side i loggboka, som på nettsiden: forrige gang i grått, i dag i svart. */
+function LogPage() {
+  const rows = [
+    ['1', '100 × 5', '102,5 × 5'],
+    ['2', '100 × 5', '102,5 × 5'],
+    ['3', '100 × 4', '102,5 × 5'],
+  ];
   return (
-    <div className="card mt-8 p-4" aria-hidden="true">
-      <div className="mb-3 flex items-center justify-between">
-        <span className="font-num text-lg font-bold text-ink">{t('Benkpress', 'Bench press')}</span>
-        <span className="text-sm text-faint">{t('Forrige', 'Last')}: 80 × 8</span>
+    <figure className="mt-12" aria-label={t('Eksempel: knebøy, forrige gang og i dag', 'Example: squat, last time and today')}>
+      <figcaption className="pb-2 font-brand text-[19px] font-bold tracking-[-0.01em]">{t('Knebøy', 'Squat')}</figcaption>
+      <div className="border-t-2 border-ink font-mono text-[15px] tabular-nums" role="table">
+        <div role="row" className="grid grid-cols-[2.2em_1fr_1fr] gap-3 border-b border-line py-2.5 font-sans text-[13px] text-faint">
+          <span role="columnheader">Set</span>
+          <span role="columnheader">{t('Forrige', 'Last time')}</span>
+          <span role="columnheader">{t('I dag', 'Today')}</span>
+        </div>
+        {rows.map(([set, prev, today]) => (
+          <div key={set} role="row" className="grid grid-cols-[2.2em_1fr_1fr] gap-3 border-b border-line py-2.5">
+            <span role="cell">{set}</span>
+            <span role="cell" className="text-faint">
+              {prev}
+            </span>
+            <span role="cell">{today}</span>
+          </div>
+        ))}
       </div>
-      <div className="grid grid-cols-[2rem_1fr_1fr_3rem] items-center gap-2">
-        <span className="font-num text-center font-bold text-muted">3</span>
-        <span
-          className={`font-num rounded-xl py-2.5 text-center text-xl font-bold transition-colors ${done ? 'bg-accent-soft/60 text-accent-strong' : 'bg-raised'}`}
-        >
-          85 kg
-        </span>
-        <span
-          className={`font-num rounded-xl py-2.5 text-center text-xl font-bold transition-colors ${done ? 'bg-accent-soft/60 text-accent-strong' : 'bg-raised'}`}
-        >
-          8
-        </span>
-        <span
-          className={`grid h-11 place-items-center rounded-xl transition-colors ${done ? 'animate-pop bg-accent text-on-accent' : 'bg-raised text-faint'}`}
-        >
-          <Icon name="check" strokeWidth={3} />
-        </span>
-      </div>
-      <div className={`mt-3 flex h-6 items-center gap-1.5 transition-opacity ${done ? 'opacity-100' : 'opacity-0'}`}>
-        <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-0.5 text-[13px] font-semibold text-accent-strong">
-          <Icon name="trophy" size={13} /> {t('Ny rekord', 'New record')}: 85 kg
-        </span>
-      </div>
-    </div>
+    </figure>
   );
 }

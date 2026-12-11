@@ -43,7 +43,7 @@ async function fillSignUp(email = 'ola@example.com') {
   await user.type(screen.getByLabelText('Navn'), 'Ola');
   await user.type(screen.getByLabelText('E-post'), email);
   await user.type(screen.getByLabelText('Passord (minst 8 tegn)'), 'sterkt-passord');
-  await user.click(screen.getByLabelText('Jeg er 13 år eller eldre'));
+  await user.click(screen.getByLabelText(/Jeg er 13 år eller eldre/));
   await user.click(screen.getByRole('button', { name: 'Lag konto' }));
   return user;
 }

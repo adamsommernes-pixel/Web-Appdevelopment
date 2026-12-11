@@ -112,7 +112,7 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
         }}
         data-goal-sheet
       >
-        <div role="radiogroup" aria-label={t('Type mål', 'Kind of goal')} className="relative grid grid-cols-2 bg-raised rounded-xl p-1">
+        <div role="radiogroup" aria-label={t('Type mål', 'Kind of goal')} className="relative grid grid-cols-2 bg-raised rounded-full p-1">
           <SegmentThumb index={mode === 'own' ? 1 : 0} count={2} className="bg-accent" />
           {(
             [
@@ -126,7 +126,7 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
               role="radio"
               aria-checked={mode === m}
               onClick={() => setMode(m)}
-              className={`relative z-10 min-h-10 rounded-lg font-semibold transition-colors ${mode === m ? 'text-on-accent' : 'text-muted'}`}
+              className={`relative z-10 min-h-10 rounded-full font-semibold transition-colors ${mode === m ? 'text-on-accent' : 'text-muted'}`}
             >
               {label}
             </button>
