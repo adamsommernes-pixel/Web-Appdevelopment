@@ -32,32 +32,15 @@ import { Login, SignUp, isConfirmedLanding } from './features/auth/AuthForms';
 import { Onboarding } from './features/onboarding/Onboarding';
 import { Home } from './features/home/Home';
 import { HistoryList } from './features/history/HistoryList';
-import { WorkoutDetail } from './features/history/WorkoutDetail';
 import { RoutineList } from './features/routines/RoutineList';
-import { RoutineEditor } from './features/routines/RoutineEditor';
-import { RoutinePage } from './features/routines/RoutinePage';
-import { Summary } from './features/summary/Summary';
 import { ProfilePage } from './features/profile/ProfilePage';
-import { EditProfile } from './features/profile/EditProfile';
-import { SettingsPage } from './features/settings/SettingsPage';
-import { BodyweightPage } from './features/bodyweight/BodyweightPage';
-import { LevelPage } from './features/level/LevelPage';
-import { ProgramsPage } from './features/routines/ProgramsPage';
-import { PrivacyPage } from './features/legal/PrivacyPage';
-import { TermsPage } from './features/legal/TermsPage';
-import { CoachPage } from './features/coach/CoachPage';
-import { SocialPage } from './features/social/SocialPage';
 import { bindSocialUser, socialAvailable } from './social';
 import { resetMySocial } from './social/store';
 import { resetGraph } from './social/graph';
 import { resetSuggestions } from './social/suggestions';
 import { rememberInvite, takeInvite } from './social/invite';
-import { PersonPage } from './features/social/PersonPage';
 import { BanGate, SocialRoute } from './features/social/BanScreen';
 import { resetBan, useSocialBan } from './social/ban';
-import { ActivityPage } from './features/social/ActivityPage';
-import { ChallengePage } from './features/social/ChallengePage';
-import { InboxPage } from './features/social/InboxPage';
 import { InboxPoller, resetInbox } from './social/inbox';
 import { AccountTypePrompt } from './features/social/AccountTypePrompt';
 import { CaloriesPrompt } from './features/food/CaloriesPrompt';
@@ -65,7 +48,29 @@ import { SuggestionsNotice } from './features/social/SuggestionsNotice';
 import { StrengthSync } from './social/StrengthSync';
 import { ActivitySync } from './social/ActivitySync';
 import { useSocialMode } from './lib/socialMode';
-import { ExerciseDetail, FoodPage, ProgressList, preloadPagesWhenIdle } from './lib/preload';
+import {
+  ActivityPage,
+  BodyweightPage,
+  ChallengePage,
+  CoachPage,
+  EditProfile,
+  ExerciseDetail,
+  FoodPage,
+  InboxPage,
+  LevelPage,
+  PersonPage,
+  PrivacyPage,
+  ProgramsPage,
+  ProgressList,
+  RoutineEditor,
+  RoutinePage,
+  SettingsPage,
+  SocialPage,
+  Summary,
+  TermsPage,
+  WorkoutDetail,
+  preloadPagesWhenIdle,
+} from './lib/preload';
 import { PageFallback } from './components/PageFallback';
 
 // I claude.ai-versjonen styres ikke adressefeltet av appen, så ruting skjer i minnet.
@@ -143,14 +148,16 @@ function Gate() {
   }
   if (!user) {
     return (
-      <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<SignUp />} />
-        <Route path="/privacy" element={<PrivacyPage />} />
-        <Route path="/terms" element={<TermsPage />} />
-        <Route path="/u/:handle" element={<InviteLanding />} />
-        <Route path="*" element={<WelcomeOrConfirmed />} />
-      </Routes>
+      <Suspense fallback={<PageFallback />}>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<SignUp />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/u/:handle" element={<InviteLanding />} />
+          <Route path="*" element={<WelcomeOrConfirmed />} />
+        </Routes>
+      </Suspense>
     );
   }
   return <SignedIn key={user.id} user={user} />;
@@ -203,91 +210,72 @@ function SignedIn({ user }: { user: AuthUser }) {
       )}
       <PushPrompt />
       <PageTransition>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/workout" element={<WorkoutTab />} />
-          <Route path="/history" element={<HistoryList />} />
-          <Route path="/history/:id" element={<WorkoutDetail />} />
-          <Route
-            path="/social"
-            element={
-              <SocialRoute>
-                <SocialPage />
-              </SocialRoute>
-            }
-          />
-          <Route
-            path="/u/:handle"
-            element={
-              <SocialRoute>
-                <PersonPage />
-              </SocialRoute>
-            }
-          />
-          <Route
-            path="/activity/:owner/:id"
-            element={
-              <SocialRoute>
-                <ActivityPage />
-              </SocialRoute>
-            }
-          />
-          <Route
-            path="/challenge/:id"
-            element={
-              <SocialRoute>
-                <ChallengePage />
-              </SocialRoute>
-            }
-          />
-          <Route
-            path="/inbox"
-            element={
-              <SocialRoute>
-                <InboxPage />
-              </SocialRoute>
-            }
-          />
-          <Route path="/summary/:id" element={<Summary />} />
-          <Route path="/routines" element={<RoutineList />} />
-          <Route path="/routines/new" element={<RoutineEditor />} />
-          <Route path="/routines/:id" element={<RoutinePage />} />
-          <Route path="/routines/:id/edit" element={<RoutineEditor />} />
-          <Route
-            path="/progress"
-            element={
-              <Suspense fallback={<PageFallback />}>
-                <ProgressList />
-              </Suspense>
-            }
-          />
-          <Route
-            path="/exercise/:exerciseId"
-            element={
-              <Suspense fallback={<PageFallback />}>
-                <ExerciseDetail />
-              </Suspense>
-            }
-          />
-          <Route path="/bodyweight" element={<BodyweightPage />} />
-          <Route
-            path="/food"
-            element={
-              <Suspense fallback={<PageFallback />}>
-                <FoodPage />
-              </Suspense>
-            }
-          />
-          <Route path="/level" element={<LevelPage />} />
-          <Route path="/coach" element={<CoachPage />} />
-          <Route path="/programs" element={<ProgramsPage />} />
-          <Route path="/privacy" element={<PrivacyPage />} />
-          <Route path="/terms" element={<TermsPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/profile/edit" element={<EditProfile />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route path="*" element={<Home />} />
-        </Routes>
+        <Suspense fallback={<PageFallback />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/workout" element={<WorkoutTab />} />
+            <Route path="/history" element={<HistoryList />} />
+            <Route path="/history/:id" element={<WorkoutDetail />} />
+            <Route
+              path="/social"
+              element={
+                <SocialRoute>
+                  <SocialPage />
+                </SocialRoute>
+              }
+            />
+            <Route
+              path="/u/:handle"
+              element={
+                <SocialRoute>
+                  <PersonPage />
+                </SocialRoute>
+              }
+            />
+            <Route
+              path="/activity/:owner/:id"
+              element={
+                <SocialRoute>
+                  <ActivityPage />
+                </SocialRoute>
+              }
+            />
+            <Route
+              path="/challenge/:id"
+              element={
+                <SocialRoute>
+                  <ChallengePage />
+                </SocialRoute>
+              }
+            />
+            <Route
+              path="/inbox"
+              element={
+                <SocialRoute>
+                  <InboxPage />
+                </SocialRoute>
+              }
+            />
+            <Route path="/summary/:id" element={<Summary />} />
+            <Route path="/routines" element={<RoutineList />} />
+            <Route path="/routines/new" element={<RoutineEditor />} />
+            <Route path="/routines/:id" element={<RoutinePage />} />
+            <Route path="/routines/:id/edit" element={<RoutineEditor />} />
+            <Route path="/progress" element={<ProgressList />} />
+            <Route path="/exercise/:exerciseId" element={<ExerciseDetail />} />
+            <Route path="/bodyweight" element={<BodyweightPage />} />
+            <Route path="/food" element={<FoodPage />} />
+            <Route path="/level" element={<LevelPage />} />
+            <Route path="/coach" element={<CoachPage />} />
+            <Route path="/programs" element={<ProgramsPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/profile/edit" element={<EditProfile />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="*" element={<Home />} />
+          </Routes>
+        </Suspense>
       </PageTransition>
       <div className="fixed inset-x-0 bottom-0 z-30">
         <ToastHost />

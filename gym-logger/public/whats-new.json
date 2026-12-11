@@ -1,37 +1,66 @@
 {
-  "version": "2.15.0",
+  "version": "2.15.1",
   "headline": {
-    "nb": "RepGrade 2.15: Enklere",
-    "en": "RepGrade 2.15: Simpler"
+    "nb": "RepGrade 2.15.1: Raskere",
+    "en": "RepGrade 2.15.1: Faster"
   },
   "items": [
     {
-      "icon": "plus",
-      "nb": "Start-arket viser Tom økt og Gjenta forrige øverst, før rutinene",
-      "en": "The Start sheet shows Empty workout and Repeat last at the top, before your routines"
-    },
-    {
-      "icon": "list",
-      "nb": "Rutinesiden er ryddigere: hver rutine har Start, og flytt, mappe og slett ligger bak «…»",
-      "en": "The Routines page is tidier: each routine has Start, and move, folder and delete sit behind “…”"
-    },
-    {
-      "icon": "timer",
-      "nb": "Pausetimeren viser neste sett på egen linje, og et trykk på tiden tar deg tilbake til økta",
-      "en": "The rest timer shows the next set on its own line, and tapping the time takes you back to the workout"
-    },
-    {
-      "icon": "dumbbell",
-      "nb": "Merknaden om manualvekt står bare på den første manualøvelsen i økta, og Legg til øvelse er en tydelig knapp",
-      "en": "The dumbbell weight note shows only on the first dumbbell exercise, and Add exercise is a clear button"
-    },
-    {
       "icon": "sparkle",
-      "nb": "Mer glass: spørsmål og varsler som dukker opp, bildeprikker i feeden og 3D-demoene",
-      "en": "More glass: pop-up questions and prompts, photo dots in the feed and the 3D demos"
+      "nb": "Appen starter raskere: en tredjedel mindre kode lastes før første skjerm",
+      "en": "The app starts faster: a third less code loads before the first screen"
+    },
+    {
+      "icon": "chart",
+      "nb": "Grafene kommer etter at siden har glidd inn, så overgangen ikke hakker. Stolpene vokser opp og linjene tegnes fra venstre",
+      "en": "Charts appear once the page has slid in, so the transition no longer stutters. Bars grow up and lines draw from the left"
+    },
+    {
+      "icon": "history",
+      "nb": "Fremgang og øvelsessidene åpnes med omtrent halvparten så mye arbeid for telefonen, og datoer i lister lages raskere",
+      "en": "Progress and exercise pages open with about half the work for your phone, and dates in lists are made faster"
+    },
+    {
+      "icon": "rotate",
+      "nb": "Sider lastes i forkant, også når du trykker på en lenke, så de er klare når du kommer dit",
+      "en": "Pages load ahead of time, also as you tap a link, so they are ready when you get there"
     }
   ],
   "history": [
+    {
+      "version": "2.15.0",
+      "headline": {
+        "nb": "RepGrade 2.15: Enklere",
+        "en": "RepGrade 2.15: Simpler"
+      },
+      "items": [
+        {
+          "icon": "plus",
+          "nb": "Start-arket viser Tom økt og Gjenta forrige øverst, før rutinene",
+          "en": "The Start sheet shows Empty workout and Repeat last at the top, before your routines"
+        },
+        {
+          "icon": "list",
+          "nb": "Rutinesiden er ryddigere: hver rutine har Start, og flytt, mappe og slett ligger bak «…»",
+          "en": "The Routines page is tidier: each routine has Start, and move, folder and delete sit behind “…”"
+        },
+        {
+          "icon": "timer",
+          "nb": "Pausetimeren viser neste sett på egen linje, og et trykk på tiden tar deg tilbake til økta",
+          "en": "The rest timer shows the next set on its own line, and tapping the time takes you back to the workout"
+        },
+        {
+          "icon": "dumbbell",
+          "nb": "Merknaden om manualvekt står bare på den første manualøvelsen i økta, og Legg til øvelse er en tydelig knapp",
+          "en": "The dumbbell weight note shows only on the first dumbbell exercise, and Add exercise is a clear button"
+        },
+        {
+          "icon": "sparkle",
+          "nb": "Mer glass: spørsmål og varsler som dukker opp, bildeprikker i feeden og 3D-demoene",
+          "en": "More glass: pop-up questions and prompts, photo dots in the feed and the 3D demos"
+        }
+      ]
+    },
     {
       "version": "2.14.0",
       "headline": {

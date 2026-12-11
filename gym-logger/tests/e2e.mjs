@@ -1492,11 +1492,11 @@ try {
   await page.reload();
   await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.15' }).waitFor();
   await page.getByText('Versjon 2.15.0').waitFor();
-  await page.getByText('Versjon 2.13.0').waitFor();
-  assert.equal(await page.getByText('Versjon 2.12.0').count(), 0, 'høyst tre versjoner vises');
+  await page.getByText('Versjon 2.14.0').waitFor();
+  assert.equal(await page.getByText('Versjon 2.13.0').count(), 0, 'høyst tre versjoner vises');
   await page
     .getByRole('dialog')
-    .getByText(/Raskere å lage konto/)
+    .getByText(/Ny design med Liquid Glass/)
     .first()
     .waitFor();
   await shot('nytt-etter-oppdatering');

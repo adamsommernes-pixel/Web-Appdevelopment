@@ -3,7 +3,8 @@
 // Valget huskes (per enhet) og gjelder alle sider, så brukeren slipper å velge på nytt.
 import type { Workout, WorkoutSet } from '../db/types';
 import { countsAsWork } from './calc';
-import { locale, t } from '../i18n';
+import { t } from '../i18n';
+import { formatDate } from './intl';
 
 export type Range = { kind: '7d' } | { kind: '30d' } | { kind: '4w' } | { kind: '3m' } | { kind: '12m' } | { kind: 'year'; year: number };
 
@@ -105,7 +106,7 @@ export function periodSeries(workouts: Workout[], sets: WorkoutSet[], r: Range, 
       buckets.push({
         key: key(ms),
         start: ms,
-        x: d.toLocaleDateString(locale(), { day: 'numeric', month: 'short' }).replace('.', ''),
+        x: formatDate(d, { day: 'numeric', month: 'short' }).replace('.', ''),
         volume: 0,
         workouts: 0,
         minutes: 0,
@@ -117,7 +118,7 @@ export function periodSeries(workouts: Workout[], sets: WorkoutSet[], r: Range, 
       buckets.push({
         key: key(m.getTime()),
         start: m.getTime(),
-        x: m.toLocaleDateString(locale(), { month: 'short' }).replace('.', ''),
+        x: formatDate(m, { month: 'short' }).replace('.', ''),
         volume: 0,
         workouts: 0,
         minutes: 0,
@@ -169,7 +170,7 @@ export function weeklyHours(items: { started_at: string; duration_s: number }[],
   for (let ms = first; out.length < weeks; ms = startOfWeek(ms + 8 * DAY)) {
     out.push({
       start: ms,
-      x: new Date(ms).toLocaleDateString(locale(), { day: 'numeric', month: 'short' }).replace('.', ''),
+      x: formatDate(ms, { day: 'numeric', month: 'short' }).replace('.', ''),
       minutes: 0,
       workouts: 0,
     });
@@ -199,7 +200,7 @@ export function bucketCaption(start: number, bucket: Bounds['bucket'], now = Dat
     return t(`for ${n} uker siden`, `${n} weeks ago`);
   }
   const d = new Date(start);
-  if (bucket === 'day') return d.toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' });
+  if (bucket === 'day') return formatDate(d, { weekday: 'short', day: 'numeric', month: 'short' });
   const sameYear = d.getFullYear() === new Date(now).getFullYear();
-  return t('i ', 'in ') + d.toLocaleDateString(locale(), sameYear ? { month: 'long' } : { month: 'long', year: 'numeric' });
+  return t('i ', 'in ') + formatDate(d, sameYear ? { month: 'long' } : { month: 'long', year: 'numeric' });
 }

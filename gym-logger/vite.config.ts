@@ -38,6 +38,14 @@ export default defineConfig({
   },
   build: artifact ? { outDir: 'dist-artifact' } : undefined,
   plugins: [
+    // Åpne forbindelsen til Supabase mens appen lastes, så innlogging og synk svarer raskere. Preconnect to Supabase.
+    {
+      name: 'supabase-preconnect',
+      transformIndexHtml: () =>
+        sbConfig && 'url' in sbConfig
+          ? [{ tag: 'link', attrs: { rel: 'preconnect', href: new URL(sbConfig.url).origin, crossorigin: '' }, injectTo: 'head' }]
+          : [],
+    },
     react(),
     tailwindcss(),
     VitePWA({

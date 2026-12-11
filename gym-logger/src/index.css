@@ -738,6 +738,58 @@ select {
   animation: bar-grow 700ms cubic-bezier(0.2, 0.9, 0.3, 1) 120ms both;
 }
 
+/*
+ * Grafer kommer inn når siden står stille (useChartEntrance): flaten tones inn, stolpene vokser opp én etter én og
+ * linja tegnes fra venstre. Bare CSS, så telefonen slipper å tegne grafen på nytt for hvert bilde.
+ * Charts enter once the page is still: the surface fades in, bars grow one by one, the line draws from the left.
+ * CSS only, so the phone does not redraw the chart every frame.
+ */
+@keyframes chart-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes chart-bar-in {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes chart-line-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.chart-enter .recharts-surface {
+  animation: chart-in 240ms ease-out both;
+}
+.chart-enter .recharts-bar-rectangle path {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: chart-bar-in 480ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  animation-delay: min(calc(var(--i, 0) * 22ms), 300ms);
+}
+.chart-enter .recharts-line-curve,
+.chart-enter .recharts-line-dots {
+  animation: chart-line-in 620ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chart-enter .recharts-surface,
+  .chart-enter .recharts-bar-rectangle path,
+  .chart-enter .recharts-line-curve,
+  .chart-enter .recharts-line-dots {
+    animation: none;
+  }
+}
+
 /* Lister glir inn rad for rad når siden åpnes (de første ti; resten kommer med en gang). Rows rise in on open. */
 .list-rise > li {
   animation: rise 300ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
