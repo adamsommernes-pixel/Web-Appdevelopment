@@ -1,4 +1,5 @@
-import { locale, t } from '../i18n';
+import { t } from '../i18n';
+import { formatDate, formatNumber } from './intl';
 
 const LB_PER_KG = 2.20462262;
 
@@ -14,7 +15,7 @@ export function fromDisplay(value: number, unit: 'kg' | 'lbs'): number {
 
 /** Tall med komma som desimaltegn, uten unødvendige desimaler. */
 export function num(n: number, decimals = 1): string {
-  return n.toLocaleString(locale(), { maximumFractionDigits: decimals });
+  return formatNumber(n, decimals);
 }
 
 /** Leser tall skrevet med komma eller punktum. */
@@ -66,24 +67,24 @@ export function fromDateTimeInputs(date: string, time: string): string {
 }
 
 export function dateLong(iso: string): string {
-  return new Date(iso).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' });
+  return formatDate(new Date(iso), { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
 /** Dato som en liten kalenderlapp: «LØR» og «6». Date as a small calendar tile: weekday and day number. */
 export function dayTile(iso: string): { weekday: string; day: string } {
   const d = new Date(iso);
   return {
-    weekday: d.toLocaleDateString(locale(), { weekday: 'short' }).replace('.', ''),
+    weekday: formatDate(d, { weekday: 'short' }).replace('.', ''),
     day: String(d.getDate()),
   };
 }
 
 export function dateShort(iso: string): string {
-  return new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
+  return formatDate(new Date(iso), { day: 'numeric', month: 'short' });
 }
 
 export function monthYear(iso: string): string {
-  const s = new Date(iso).toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
+  const s = formatDate(new Date(iso), { month: 'long', year: 'numeric' });
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 

@@ -12,7 +12,7 @@ import { LiftLevel } from '../level/LiftLevel';
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate, useParams } from 'react-router-dom';
-import { CHART_FOCUS, useChartPick } from '../../components/charts';
+import { AxisTick, ChartBox, useChartPick } from '../../components/charts';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { db } from '../../db/dexie';
 import { EQUIPMENT_LABEL, MUSCLE_LABEL, type Exercise, type ExerciseKind } from '../../db/types';
@@ -324,8 +324,8 @@ export function ExerciseDetail() {
                     )}
               </p>
             ) : (
-              <div
-                className={`h-52 ${CHART_FOCUS}`}
+              <ChartBox
+                className="h-52"
                 role="img"
                 aria-label={`${t('Graf', 'Chart')}: ${metric.label} ${t('over tid', 'over time')}`}
                 data-line-trend
@@ -335,17 +335,11 @@ export function ExerciseDetail() {
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={chart} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
                     <CartesianGrid stroke="var(--color-line)" vertical={false} />
-                    <XAxis
-                      dataKey="date"
-                      stroke="var(--color-faint)"
-                      tick={{ fontSize: 11 }}
-                      tickLine={false}
-                      axisLine={false}
-                      minTickGap={24}
-                    />
+                    <XAxis dataKey="date" stroke="var(--color-faint)" tick={AxisTick} tickLine={false} axisLine={false} minTickGap={24} />
                     <YAxis
+                      interval={0}
                       stroke="var(--color-faint)"
-                      tick={{ fontSize: 11 }}
+                      tick={AxisTick}
                       tickLine={false}
                       axisLine={false}
                       width={44}
@@ -357,6 +351,7 @@ export function ExerciseDetail() {
                       dataKey="value"
                       stroke="var(--color-accent)"
                       strokeWidth={2.5}
+                      isAnimationActive={false}
                       dot={(p: { cx?: number; cy?: number; index?: number }) =>
                         p.index === picked ? (
                           <circle
@@ -379,7 +374,7 @@ export function ExerciseDetail() {
                     />
                   </LineChart>
                 </ResponsiveContainer>
-              </div>
+              </ChartBox>
             )}
           </StatCard>
 

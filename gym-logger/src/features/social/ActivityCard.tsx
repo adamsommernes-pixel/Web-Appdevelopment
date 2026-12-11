@@ -18,7 +18,8 @@ import { setShared } from '../../social/publish';
 import { useGraph } from '../../social/graph';
 import { ReactionsSheet } from './ReactionsSheet';
 import { useExerciseMap } from '../workout/ExercisePicker';
-import { locale, t } from '../../i18n';
+import { t } from '../../i18n';
+import { formatDate } from '../../lib/intl';
 
 const BUILTIN = new Set(BUILTIN_EXERCISES.map((e) => e.id));
 /** Innebygde øvelser vises på seerens språk; egne øvelser med navnet eieren ga dem. */
@@ -33,7 +34,7 @@ export function timeAgo(iso: string, now = Date.now()): string {
   if (h < 24) return t(`${h} t siden`, `${h} h ago`);
   const d = Math.round(h / 24);
   if (d < 7) return t(`${d} ${d === 1 ? 'dag' : 'dager'} siden`, `${d} ${d === 1 ? 'day' : 'days'} ago`);
-  return new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
+  return formatDate(new Date(iso), { day: 'numeric', month: 'short' });
 }
 
 const SHOWN = 3;
@@ -354,13 +355,13 @@ function PhotoCarousel({ photoUrl, exercises, onOpen }: { photoUrl: string; exer
           )}
         </button>
       </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center gap-1.5" aria-hidden="true">
-        {[0, 1].map((i) => (
-          <span
-            key={i}
-            className={`size-1.5 rounded-full shadow-[0_0_2px_rgba(0,0,0,0.6)] transition-colors ${slide === i ? 'bg-white' : 'bg-white/45'}`}
-          />
-        ))}
+      {/* Prikkene i en liten røykglass-kapsel, så de syns på alle bilder (som på iPhone). Dots in a small smoked-glass pill. */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center" aria-hidden="true">
+        <span className="flex gap-1.5 rounded-full bg-black/25 px-2 py-1.5 shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.2)] backdrop-blur-md">
+          {[0, 1].map((i) => (
+            <span key={i} className={`size-1.5 rounded-full transition-colors ${slide === i ? 'bg-white' : 'bg-white/45'}`} />
+          ))}
+        </span>
       </div>
     </div>
   );

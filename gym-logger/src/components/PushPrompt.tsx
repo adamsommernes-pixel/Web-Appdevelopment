@@ -91,12 +91,12 @@ export function PushPromptView({
 }) {
   return (
     <div
-      className="fixed inset-0 z-[85] flex items-end justify-center animate-fade bg-black/70 p-3 sm:items-center"
+      className="fixed inset-0 z-[85] flex items-end justify-center animate-fade bg-black/45 p-2 sm:items-center"
       role="dialog"
       aria-modal="true"
       aria-labelledby="push-prompt-title"
     >
-      <div className="pb-safe w-full max-w-md animate-sheet rounded-2xl bg-surface p-5">
+      <div className="on-glass glass-strong mb-[max(0rem,env(safe-area-inset-bottom))] w-full max-w-md animate-sheet rounded-[2rem] p-5">
         <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent-strong">
           <Icon name="timer" size={28} />
         </div>
@@ -174,12 +174,12 @@ export function PushOnboard({ workoutActive, eligible }: { workoutActive: boolea
   const close = () => setOpen(false);
   return (
     <div
-      className="fixed inset-0 z-[85] flex items-end justify-center animate-fade bg-black/70 p-3 sm:items-center"
+      className="fixed inset-0 z-[85] flex items-end justify-center animate-fade bg-black/45 p-2 sm:items-center"
       role="dialog"
       aria-modal="true"
       aria-labelledby="push-onboard-title"
     >
-      <div className="pb-safe w-full max-w-md animate-sheet rounded-2xl bg-surface p-5">
+      <div className="on-glass glass-strong mb-[max(0rem,env(safe-area-inset-bottom))] w-full max-w-md animate-sheet rounded-[2rem] p-5">
         <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent-strong">
           <Icon name="bell" size={28} />
         </div>

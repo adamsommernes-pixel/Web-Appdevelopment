@@ -60,6 +60,7 @@ export function ExerciseCard({
   isFirst,
   isLast,
   currentSetId,
+  handHint = true,
 }: {
   we: WorkoutExercise;
   exercise?: Exercise;
@@ -70,6 +71,8 @@ export function ExerciseCard({
   isLast: boolean;
   /** Neste set som skal gjøres i hele økta. */
   currentSetId?: string;
+  /** Vis manual-merknaden (bare på den første manualøvelsen i økta). Show the per-hand note (first such exercise only). */
+  handHint?: boolean;
 }) {
   const barWeight = useSetting('barWeight');
   const coach = useSetting('coach');
@@ -144,7 +147,7 @@ export function ExerciseCard({
   // «Skjul» på merknaden gjelder denne og de neste 3 øktene. Advarselen over 50 kg vises alltid.
   const finishedCount = useLiveQuery(async () => (await db.workouts.toArray()).filter((w) => !w.deleted && w.ended_at).length, [], 0);
   const hideUntil = useSetting('perHandHintHideUntil');
-  const hintHidden = !suspicious && finishedCount < hideUntil;
+  const hintHidden = !suspicious && (!handHint || finishedCount < hideUntil);
   const halve = async () => {
     const prev = await halveSetWeights(weighted.map((s) => s.id));
     undoToast(
