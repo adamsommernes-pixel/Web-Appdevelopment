@@ -18,7 +18,8 @@ import { setShared } from '../../social/publish';
 import { useGraph } from '../../social/graph';
 import { ReactionsSheet } from './ReactionsSheet';
 import { useExerciseMap } from '../workout/ExercisePicker';
-import { locale, t } from '../../i18n';
+import { t } from '../../i18n';
+import { formatDate } from '../../lib/intl';
 
 const BUILTIN = new Set(BUILTIN_EXERCISES.map((e) => e.id));
 /** Innebygde øvelser vises på seerens språk; egne øvelser med navnet eieren ga dem. */
@@ -33,7 +34,7 @@ export function timeAgo(iso: string, now = Date.now()): string {
   if (h < 24) return t(`${h} t siden`, `${h} h ago`);
   const d = Math.round(h / 24);
   if (d < 7) return t(`${d} ${d === 1 ? 'dag' : 'dager'} siden`, `${d} ${d === 1 ? 'day' : 'days'} ago`);
-  return new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
+  return formatDate(new Date(iso), { day: 'numeric', month: 'short' });
 }
 
 const SHOWN = 3;
