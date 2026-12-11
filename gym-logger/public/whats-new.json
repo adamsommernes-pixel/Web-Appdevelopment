@@ -28,6 +28,30 @@
   ],
   "history": [
     {
+      "version": "2.13.0",
+      "headline": {
+        "nb": "RepGrade 2.13: Ny inngang",
+        "en": "RepGrade 2.13: A new front door"
+      },
+      "items": [
+        {
+          "icon": "home",
+          "nb": "Velkomst, Lag konto og Logg inn har fått samme utseende som nettsiden: lyst papir, svart tekst og loggbok-streker",
+          "en": "Welcome, Create account and Log in now look like the website: light paper, black type and logbook lines"
+        },
+        {
+          "icon": "check",
+          "nb": "Raskere å lage konto: knappene står øverst, og skjemaet er tre felt og ett kryss",
+          "en": "Quicker to create an account: the buttons come first, and the form is three fields and one tick"
+        },
+        {
+          "icon": "lock",
+          "nb": "Følger telefonens lyse eller mørke modus, og alt virker som før",
+          "en": "Follows your phone's light or dark mode, and everything works as before"
+        }
+      ]
+    },
+    {
       "version": "2.12.0",
       "headline": {
         "nb": "RepGrade 2.12: Mer flyt",

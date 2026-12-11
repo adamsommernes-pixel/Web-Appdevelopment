@@ -1492,11 +1492,11 @@ try {
   await page.reload();
   await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.14' }).waitFor();
   await page.getByText('Versjon 2.14.0').waitFor();
-  await page.getByText('Versjon 2.11.0').waitFor();
-  assert.equal(await page.getByText('Versjon 2.10.0').count(), 0, 'høyst tre versjoner vises');
+  await page.getByText('Versjon 2.12.0').waitFor();
+  assert.equal(await page.getByText('Versjon 2.11.0').count(), 0, 'høyst tre versjoner vises');
   await page
     .getByRole('dialog')
-    .getByText(/57 nye øvelser/)
+    .getByText(/Trykk på en stolpe/)
     .first()
     .waitFor();
   await shot('nytt-etter-oppdatering');

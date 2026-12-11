@@ -1,28 +1,23 @@
-import { Logo } from '../../components/Logo';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { emailLink, useAuth } from '../../auth/AuthProvider';
 import { AuthError, EmailTakenError, NotConfirmedError } from '../../auth/types';
 import { confirmLanding } from '../../auth/cloud';
-import { Button, IconButton, inputClass } from '../../components/ui';
+import { Button } from '../../components/ui';
 import { PasswordField } from '../../components/widgets';
 import { Icon } from '../../components/Icon';
-import { LanguageToggle } from '../../components/LanguageToggle';
+import { SitePage, siteField, sitePrimary } from './SitePage';
 import { t } from '../../i18n';
 
-function Shell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
+function Shell({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   const navigate = useNavigate();
   return (
-    <div className="pt-safe pb-safe mx-auto flex min-h-full max-w-xl flex-col px-5">
-      <div className="-ml-2 flex items-center justify-between pt-3">
-        <IconButton icon="back" label={t('Tilbake', 'Back')} onClick={() => navigate('/welcome')} />
-        <Logo size={20} className="text-sm text-muted" />
-        <LanguageToggle />
-      </div>
-      <h1 className="mt-4 text-3xl font-bold tracking-tight">{title}</h1>
-      <p className="mt-2 text-muted">{subtitle}</p>
-      <div className="mt-8">{children}</div>
-    </div>
+    <SitePage onBack={() => navigate('/welcome')}>
+      <h1 className="mt-6 text-[40px] leading-[1.02] font-bold tracking-[-0.025em]">{title}</h1>
+      {subtitle && <p className="mt-3 text-[18px] leading-[1.5] text-muted">{subtitle}</p>}
+      {/* Den tykke streken øverst, som tabellene på nettsiden. The thick top rule, like the website's tables. */}
+      <div className={`${subtitle ? 'mt-8' : 'mt-6'} border-t-2 border-ink pt-6`}>{children}</div>
+    </SitePage>
   );
 }
 
@@ -30,7 +25,7 @@ function LocalNote() {
   const { backend } = useAuth();
   if (backend.kind !== 'local') return null;
   return (
-    <p className="mt-6 flex gap-2 rounded-xl bg-surface p-3 text-sm text-muted">
+    <p className="mt-6 flex gap-2 rounded-xl border border-line bg-surface p-3 text-sm text-muted">
       <Icon name="lock" size={18} className="mt-0.5 shrink-0 text-accent" />
       {t(
         'Kontoen og øktene lagres på denne enheten, med kryptert passord. Sky-synk mellom enheter kan slås på senere.',
@@ -81,7 +76,12 @@ export function SignUp() {
   const { busy, error, onSubmit } = useSubmit(async () => {
     setTaken(null);
     if (!oldEnough)
-      throw new AuthError(t('Du må være 13 år eller eldre for å bruke RepGrade.', 'You must be 13 or older to use RepGrade.'));
+      throw new AuthError(
+        t(
+          'Kryss av for at du er 13 år eller eldre og godtar vilkårene.',
+          'Tick the box to confirm you are 13 or older and accept the terms.',
+        ),
+      );
     try {
       if ((await signUp(name, email, password)) === 'confirm-email') setConfirm(true);
     } catch (e) {
@@ -106,7 +106,7 @@ export function SignUp() {
           'Tap the link in the email to confirm your account, then log in.',
         )}
       >
-        <div className="rounded-xl bg-surface p-4" data-sent-to>
+        <div className="rounded-xl border border-line bg-surface p-4" data-sent-to>
           <div className="text-sm text-muted">{t('Sendt til', 'Sent to')}</div>
           <div className="mt-0.5 flex items-center gap-2 text-lg font-semibold break-all">
             <Icon name="check" size={18} className="shrink-0 text-accent" />
@@ -117,12 +117,12 @@ export function SignUp() {
           </p>
         </div>
         <div className="mt-4 flex flex-col gap-2">
-          <Link to="/login" className="flex min-h-12 items-center justify-center rounded-xl bg-accent font-semibold text-on-accent">
+          <Link to="/login" className={sitePrimary}>
             {t('Gå til innlogging', 'Go to login')}
           </Link>
           <button
             type="button"
-            className="min-h-12 rounded-xl font-semibold text-ink active:bg-line"
+            className="min-h-12 rounded-full font-semibold text-ink active:bg-raised"
             onClick={() => {
               setConfirm(false);
               setFixEmail(true);
@@ -141,7 +141,7 @@ export function SignUp() {
       subtitle={
         fixEmail
           ? t('Rett e-postadressen og trykk «Lag konto» igjen.', 'Fix your email address and tap “Create account” again.')
-          : t('Det tar under ett minutt.', 'It takes less than a minute.')
+          : undefined
       }
     >
       <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
@@ -149,7 +149,9 @@ export function SignUp() {
           <span className="text-sm text-muted">{t('Navn', 'Name')}</span>
           <input
             id="signup-name"
-            className={inputClass}
+            className={siteField}
+            autoFocus={!fixEmail}
+            enterKeyHint="next"
             value={name}
             onChange={(e) => setName(e.target.value)}
             autoComplete="given-name"
@@ -160,7 +162,9 @@ export function SignUp() {
           <span className="text-sm text-muted">{t('E-post', 'Email')}</span>
           <input
             id="signup-email"
-            className={`${inputClass} ${taken ? 'border-warn' : ''}`}
+            className={siteField}
+            enterKeyHint="next"
+            aria-invalid={taken ? true : undefined}
             type="email"
             inputMode="email"
             value={email}
@@ -177,11 +181,11 @@ export function SignUp() {
             <p className="font-semibold">{taken.message}</p>
             <p className="mt-0.5 text-sm text-muted break-all">{taken.email}</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <Button className="min-h-10 px-4 text-sm" onClick={() => toLogin(false)}>
+              <Button className="min-h-10 rounded-full! px-4 text-sm" onClick={() => toLogin(false)}>
                 {t('Logg inn', 'Log in')}
               </Button>
               {backend.resetPassword && (
-                <Button variant="secondary" className="min-h-10 px-4 text-sm" onClick={() => toLogin(true)}>
+                <Button variant="secondary" className="min-h-10 rounded-full! px-4 text-sm" onClick={() => toLogin(true)}>
                   {t('Glemt passord?', 'Forgot password?')}
                 </Button>
               )}
@@ -198,6 +202,7 @@ export function SignUp() {
           onChange={setPassword}
           autoComplete="new-password"
           showStrength
+          fieldClass={siteField}
         />
         <label className="flex cursor-pointer items-start gap-3">
           <input
@@ -207,32 +212,27 @@ export function SignUp() {
             checked={oldEnough}
             onChange={(e) => setOldEnough(e.target.checked)}
           />
-          <span className="text-sm">{t('Jeg er 13 år eller eldre', 'I am 13 or older')}</span>
+          <span className="text-[15px] leading-snug">
+            {t('Jeg er 13 år eller eldre og godtar', 'I am 13 or older and accept the')}{' '}
+            <Link to="/terms" className="site-link">
+              {t('vilkårene', 'terms')}
+            </Link>
+          </span>
         </label>
         <ErrorText error={error} />
-        <button
-          type="submit"
-          disabled={busy}
-          className="mt-2 min-h-14 rounded-xl bg-accent text-lg font-semibold text-on-accent disabled:opacity-50"
-        >
+        <button type="submit" disabled={busy} className={`mt-2 ${sitePrimary}`}>
           {busy ? t('Lager konto …', 'Creating account …') : t('Lag konto', 'Create account')}
         </button>
-        <p className="text-center text-[13px] text-faint">
-          {t('Ved å lage konto godtar du', 'By creating an account you accept the')}{' '}
-          <Link to="/terms" className="underline">
-            {t('vilkårene', 'terms of use')}
-          </Link>
-          {t('. Les hvordan vi behandler data i', '. Read how we handle data in the')}{' '}
-          <Link to="/privacy" className="underline">
-            {t('personvernerklæringen', 'privacy policy')}
-          </Link>
-          .
-        </p>
       </form>
-      <p className="mt-6 text-center text-muted">
+      <p className="mt-8 border-t border-line pt-6 text-center text-muted">
         {t('Har du konto?', 'Already have an account?')}{' '}
-        <Link to="/login" className="font-semibold text-accent">
+        <Link to="/login" className="site-link font-semibold">
           {t('Logg inn', 'Log in')}
+        </Link>
+      </p>
+      <p className="mt-3 text-center text-sm">
+        <Link to="/privacy" className="site-link text-faint">
+          {t('Slik behandler vi dataene dine', 'How we handle your data')}
         </Link>
       </p>
       <LocalNote />
@@ -286,16 +286,13 @@ export function Login() {
   }, []);
 
   return (
-    <Shell
-      title={t('Velkommen tilbake', 'Welcome back')}
-      subtitle={t('Logg inn for å fortsette der du slapp.', 'Log in to pick up where you left off.')}
-    >
+    <Shell title={t('Velkommen tilbake', 'Welcome back')}>
       <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
         <label className="flex flex-col gap-1.5">
           <span className="text-sm text-muted">{t('E-post', 'Email')}</span>
           <input
             id="login-email"
-            className={inputClass}
+            className={siteField}
             type="email"
             inputMode="email"
             value={email}
@@ -310,6 +307,7 @@ export function Login() {
           value={password}
           onChange={setPassword}
           autoComplete="current-password"
+          fieldClass={siteField}
         />
         <ErrorText error={needsConfirm || resent ? (resend.error ?? forgot.error) : (error ?? forgot.error ?? resend.error)} />
         {needsConfirm && backend.resendConfirmation && !resent && (
@@ -326,7 +324,7 @@ export function Login() {
               )}
             </p>
             <Button
-              className="mt-3 min-h-10 px-4 text-sm"
+              className="mt-3 min-h-10 rounded-full! px-4 text-sm"
               disabled={resend.busy}
               onClick={(e) => void resend.onSubmit(e as unknown as FormEvent)}
             >
@@ -352,11 +350,7 @@ export function Login() {
             {t('Sjekk e-posten for en lenke til å lage nytt passord.', 'Check your email for a link to set a new password.')}
           </p>
         )}
-        <button
-          type="submit"
-          disabled={busy}
-          className="mt-2 min-h-14 rounded-xl bg-accent text-lg font-semibold text-on-accent disabled:opacity-50"
-        >
+        <button type="submit" disabled={busy} className={`mt-2 ${sitePrimary}`}>
           {busy ? t('Logger inn …', 'Logging in …') : t('Logg inn', 'Log in')}
         </button>
         {backend.resetPassword && (
@@ -365,9 +359,9 @@ export function Login() {
           </Button>
         )}
       </form>
-      <p className="mt-6 text-center text-muted">
+      <p className="mt-8 border-t border-line pt-6 text-center text-muted">
         {t('Ny her?', 'New here?')}{' '}
-        <Link to="/signup" className="font-semibold text-accent">
+        <Link to="/signup" className="site-link font-semibold">
           {t('Lag konto', 'Create account')}
         </Link>
       </p>

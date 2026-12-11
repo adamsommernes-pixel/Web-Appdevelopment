@@ -934,3 +934,93 @@ select {
     animation: none;
   }
 }
+
+/*
+ * Velkomst, Lag konto og Logg inn: samme uttrykk som nettsiden (landing/index.html), en trykt treningsdagbok
+ * på lyst papir. Bare gråtoner, Space Grotesk i overskriftene, svarte pilleknapper. Følger systemets lys/mørk,
+ * som nettsiden. Fargene byttes bare inne i `.site`, så resten av appen er urørt.
+ * Welcome, sign-up and login: the website's look (printed logbook on light paper, greyscale only, Space Grotesk
+ * headings, black pill buttons). Follows the system's light/dark like the website. Scoped to `.site`.
+ */
+.site {
+  color-scheme: light;
+  --color-bg: #f4f4f4;
+  --color-surface: #ffffff;
+  --color-raised: #e8e8e8;
+  --color-line: #d4d4d4;
+  --color-rule: #d4d4d4;
+  --color-ink: #000000;
+  --color-muted: #3d3d3d;
+  --color-faint: #6e6e6e;
+  --color-pencil: #6e6e6e;
+  --color-accent: #000000;
+  --color-accent-strong: #000000;
+  --color-accent-soft: #e8e8e8;
+  --color-on-accent: #f4f4f4;
+  --color-warn: #8a5200;
+  --color-danger: #c4261d;
+  --font-display: var(--font-brand);
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+@media (prefers-color-scheme: dark) {
+  .site {
+    color-scheme: dark;
+    --color-bg: #101010;
+    --color-surface: #181818;
+    --color-raised: #262626;
+    --color-line: #2e2e2e;
+    --color-rule: #2e2e2e;
+    --color-ink: #f2f2f2;
+    --color-muted: #c4c4c4;
+    --color-faint: #8c8c8c;
+    --color-pencil: #8c8c8c;
+    --color-accent: #f2f2f2;
+    --color-accent-strong: #f2f2f2;
+    --color-accent-soft: #262626;
+    --color-on-accent: #101010;
+    --color-warn: #f5b942;
+    --color-danger: #ff6b6b;
+  }
+}
+/* Papiret går helt ut i kantene (også bak iOS-statuslinja). The paper reaches the edges. */
+:root:has(.site),
+:root:has(.site) body {
+  background: #f4f4f4;
+}
+@media (prefers-color-scheme: dark) {
+  :root:has(.site),
+  :root:has(.site) body {
+    background: #101010;
+  }
+}
+/* Feltene: hvite ark med en tynn strek, som skjemaet i en loggbok. Fields: white sheets with a hairline. */
+.site .site-field {
+  min-height: 3.25rem;
+  width: 100%;
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+  padding-inline: 0.875rem;
+  font-size: 17px;
+  outline: none;
+  transition: border-color 150ms ease;
+}
+.site .site-field:focus {
+  border-color: var(--color-ink);
+  box-shadow: 0 0 0 1px var(--color-ink);
+}
+.site .site-field[aria-invalid='true'] {
+  border-color: var(--color-warn);
+}
+/* Lenke som på nettsiden: tykk, grå understrek som blir svart. Website-style link. */
+.site .site-link {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.site .site-link:hover {
+  text-decoration-color: var(--color-ink);
+}
