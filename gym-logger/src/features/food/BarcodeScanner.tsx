@@ -156,7 +156,10 @@ export function BarcodeScanner({ open, onClose, onCode }: { open: boolean; onClo
           className="absolute inset-x-8 top-1/2 h-36 -translate-y-1/2 rounded-2xl border-2 border-white/90 shadow-[0_0_0_100vmax_rgb(0_0_0/0.45)]"
         />
         {message && (
-          <div className="absolute inset-x-4 top-1/2 -translate-y-1/2 rounded-2xl bg-surface p-4 text-center text-ink" role="alert">
+          <div
+            className="on-glass glass-strong absolute inset-x-4 top-1/2 -translate-y-1/2 rounded-[1.75rem] p-4 text-center text-ink"
+            role="alert"
+          >
             <p className="text-sm">{message}</p>
             <Button full className="mt-3" onClick={onClose}>
               {t('Skriv inn i stedet', 'Type it instead')}

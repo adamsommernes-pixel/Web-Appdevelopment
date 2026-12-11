@@ -354,13 +354,13 @@ function PhotoCarousel({ photoUrl, exercises, onOpen }: { photoUrl: string; exer
           )}
         </button>
       </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center gap-1.5" aria-hidden="true">
-        {[0, 1].map((i) => (
-          <span
-            key={i}
-            className={`size-1.5 rounded-full shadow-[0_0_2px_rgba(0,0,0,0.6)] transition-colors ${slide === i ? 'bg-white' : 'bg-white/45'}`}
-          />
-        ))}
+      {/* Prikkene i en liten røykglass-kapsel, så de syns på alle bilder (som på iPhone). Dots in a small smoked-glass pill. */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center" aria-hidden="true">
+        <span className="flex gap-1.5 rounded-full bg-black/25 px-2 py-1.5 shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.2)] backdrop-blur-md">
+          {[0, 1].map((i) => (
+            <span key={i} className={`size-1.5 rounded-full transition-colors ${slide === i ? 'bg-white' : 'bg-white/45'}`} />
+          ))}
+        </span>
       </div>
     </div>
   );

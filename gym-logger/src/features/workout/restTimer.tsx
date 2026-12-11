@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { db } from '../../db/dexie';
 import { getActiveWorkout, nextPendingSet, setsForWorkout, workoutExercises } from '../../db/repo';
 import { getSetting, setSetting, useSetting } from '../../lib/settings';
@@ -130,6 +131,8 @@ export function RestTimerBar() {
   const notified = useRef<number | null>(null);
   const remaining = timer ? timer.endAt - now : 0;
   const unit = useSetting('unit');
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
   // Hva som står for tur, så du kan gjøre klar vekten mens du hviler.
   const next = useLiveQuery(async () => {
     if (!timer) return null;
@@ -156,51 +159,61 @@ export function RestTimerBar() {
   const done = remaining <= 0;
   const frac = done ? 1 : Math.min(1, 1 - remaining / (timer.total * 1000));
 
+  const away = pathname !== '/workout';
   return (
-    // Glasskapsel over menyen som fylles med din farge mens pausen går. A glass capsule that fills with your colour
-    // as the rest runs.
+    // Glasskapsel over menyen som fylles med din farge mens pausen går. Neste sett står på en egen linje, så det
+    // ikke kuttes. Utenfor økta tar et trykk på tiden deg tilbake. A glass capsule that fills with your colour; the
+    // next set gets its own line so it isn't cut off; away from the workout, tapping the time takes you back.
     <div className="pointer-events-none px-3 pt-2" role="timer" aria-live="off" data-dock="rest">
-      <div className="glass on-glass pointer-events-auto relative mx-auto flex w-full max-w-xl items-center gap-2 overflow-hidden rounded-[1.75rem] py-2 pr-2 pl-5">
+      <div className="glass on-glass pointer-events-auto relative mx-auto w-full max-w-xl overflow-hidden rounded-[1.75rem] py-2 pr-2 pl-5">
         <div
           className="pointer-events-none absolute inset-y-0 left-0 bg-accent/20"
           style={{ width: `${frac * 100}%`, transition: 'width 250ms linear' }}
           aria-hidden="true"
         />
-        <div className="relative min-w-0 flex-1">
-          <div className={`font-num text-[28px] leading-tight font-bold ${done ? 'text-accent' : ''}`}>
-            {done ? t('Klar for neste set', 'Ready for the next set') : duration(remaining)}
-          </div>
-          {next && (
-            <div className="truncate text-[15px] text-muted">
-              {t('Neste', 'Next')}: <span className="text-ink">{next}</span>
-            </div>
+        <div className="relative flex items-center gap-2">
+          <button
+            type="button"
+            disabled={!away}
+            onClick={() => navigate('/workout')}
+            aria-label={away ? t('Til økta', 'Back to workout') : undefined}
+            className="min-w-0 flex-1 text-left disabled:opacity-100"
+          >
+            <span className={`font-num block text-[28px] leading-tight font-bold ${done ? 'text-accent' : ''}`}>
+              {done ? t('Klar for neste set', 'Ready for the next set') : duration(remaining)}
+            </span>
+          </button>
+          {!done && (
+            <>
+              <button
+                type="button"
+                className="font-num press min-h-11 rounded-full bg-raised px-3.5 text-[15px]"
+                onClick={() => void adjustRest(-15)}
+              >
+                −15
+              </button>
+              <button
+                type="button"
+                className="font-num press min-h-11 rounded-full bg-raised px-3.5 text-[15px]"
+                onClick={() => void adjustRest(15)}
+              >
+                +15
+              </button>
+            </>
           )}
+          <button
+            type="button"
+            className="press min-h-11 rounded-full px-3 text-[15px] font-semibold text-accent"
+            onClick={() => void stopRest()}
+          >
+            {done ? 'OK' : t('Hopp over', 'Skip')}
+          </button>
         </div>
-        {!done && (
-          <>
-            <button
-              type="button"
-              className="font-num press relative min-h-11 rounded-full bg-raised px-3.5 text-[15px]"
-              onClick={() => void adjustRest(-15)}
-            >
-              −15
-            </button>
-            <button
-              type="button"
-              className="font-num press relative min-h-11 rounded-full bg-raised px-3.5 text-[15px]"
-              onClick={() => void adjustRest(15)}
-            >
-              +15
-            </button>
-          </>
+        {next && (
+          <div className="relative truncate pr-3 pb-0.5 text-[15px] text-muted">
+            {t('Neste', 'Next')}: <span className="text-ink">{next}</span>
+          </div>
         )}
-        <button
-          type="button"
-          className="press relative min-h-11 rounded-full px-3 text-[15px] font-semibold text-accent"
-          onClick={() => void stopRest()}
-        >
-          {done ? 'OK' : t('Hopp over', 'Skip')}
-        </button>
       </div>
     </div>
   );

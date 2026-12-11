@@ -40,7 +40,7 @@ export function AdVideo({ src, poster, className = '' }: { src: string; poster?:
         <button
           type="button"
           onClick={withSound}
-          className="absolute right-3 bottom-3 left-3 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-black/70 text-base font-semibold text-white backdrop-blur"
+          className="absolute right-3 bottom-3 left-3 flex min-h-12 items-center justify-center gap-2 rounded-full text-base font-semibold text-white glass"
         >
           <span aria-hidden="true">🔊</span>
           {t('Trykk for lyd', 'Tap for sound')}

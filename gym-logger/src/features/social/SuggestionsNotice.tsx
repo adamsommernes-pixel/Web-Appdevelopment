@@ -39,9 +39,9 @@ export function SuggestionsNotice() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="sugg-notice-title"
-      className="pt-safe pb-safe fixed inset-0 z-[80] flex animate-fade items-end justify-center bg-black/75 sm:items-center"
+      className="pt-safe pb-safe fixed inset-0 z-[80] flex animate-fade items-end justify-center bg-black/45 px-2 pb-2 sm:items-center"
     >
-      <div className="w-full max-w-xl animate-sheet rounded-t-2xl border-t border-line bg-surface px-5 pt-6 pb-6 sm:rounded-2xl">
+      <div className="on-glass glass-strong w-full max-w-xl animate-sheet rounded-[2rem] px-5 pt-6 pb-6">
         <span className="grid size-12 place-items-center rounded-xl bg-accent-soft text-accent">
           <Icon name="users" size={24} />
         </span>
