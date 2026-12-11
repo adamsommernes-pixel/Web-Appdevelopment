@@ -133,7 +133,7 @@ export function ProgressList() {
       <div
         role="tablist"
         aria-label={t('Vis', 'Show')}
-        className="relative mb-4 grid grid-cols-3 bg-raised rounded-xl p-1"
+        className="relative mb-4 grid grid-cols-3 bg-raised rounded-full p-1"
         data-progress-tabs
       >
         <SegmentThumb index={PROGRESS_TABS.indexOf(tab)} count={3} />
@@ -150,7 +150,7 @@ export function ProgressList() {
             role="tab"
             aria-selected={tab === id}
             onClick={() => setTab(id)}
-            className={`relative z-10 min-h-10 rounded-lg text-sm font-semibold transition-colors ${tab === id ? 'text-ink' : 'text-muted'}`}
+            className={`relative z-10 min-h-10 rounded-full text-sm font-semibold transition-colors ${tab === id ? 'text-ink' : 'text-muted'}`}
           >
             {label}
           </button>

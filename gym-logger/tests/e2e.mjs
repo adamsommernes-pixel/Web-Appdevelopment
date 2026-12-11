@@ -1486,14 +1486,14 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.12' }).count(), 0, 'ingen nyheter på ny telefon');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.14' }).count(), 0, 'ingen nyheter på ny telefon');
   // Oppdatert fra 1.3.0: nyhetene for de siste versjonene (opptil 3) vises, gruppert per versjon, med den nyeste som overskrift
   await page.evaluate(() => localStorage.setItem('repgrade-seen-version', '1.3.0'));
   await page.reload();
-  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.12' }).waitFor();
-  await page.getByText('Versjon 2.12.0').waitFor();
-  await page.getByText('Versjon 2.10.0').waitFor();
-  assert.equal(await page.getByText('Versjon 2.9.0').count(), 0, 'høyst tre versjoner vises');
+  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.14' }).waitFor();
+  await page.getByText('Versjon 2.14.0').waitFor();
+  await page.getByText('Versjon 2.11.0').waitFor();
+  assert.equal(await page.getByText('Versjon 2.10.0').count(), 0, 'høyst tre versjoner vises');
   await page
     .getByRole('dialog')
     .getByText(/57 nye øvelser/)
@@ -1504,7 +1504,7 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.12' }).count(), 0, 'nyhetene vises bare én gang');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.14' }).count(), 0, 'nyhetene vises bare én gang');
 
   // 7. Fremgang og øvelse
   await page.getByRole('navigation').getByRole('link', { name: 'Fremgang' }).click();
@@ -2120,7 +2120,8 @@ try {
   assert.equal(await accentNow(), '#4d9bf0');
   await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
   await page.getByRole('heading', { name: 'Dine rutiner' }).waitFor();
-  const primary = page.locator('main button.bg-accent').first();
+  // 2.14: hovedknappen er farget glass (glass-tint). The main button is tinted glass.
+  const primary = page.locator('main button.glass-tint').first();
   await primary.waitFor();
   const startBg = await primary.evaluate((el) => getComputedStyle(el).backgroundColor);
   assert.equal(startBg, 'rgb(77, 155, 240)', 'hovedknappen har brukerens farge');
@@ -2133,7 +2134,7 @@ try {
   await btn(/^Design/).click();
   await page.getByRole('radiogroup', { name: 'Utseende' }).getByRole('radio', { name: 'Lys' }).click();
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light');
-  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(242, 242, 247)');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor), 'rgb(242, 242, 247)');
   // «Hvit» er svart i lys modus (hvitt syns ikke på lys bakgrunn), og hvit igjen i mørk
   await page.getByRole('radiogroup', { name: 'Appfarge' }).getByRole('radio', { name: 'Svart' }).click();
   const cssAccent = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim());

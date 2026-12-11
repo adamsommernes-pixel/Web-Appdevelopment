@@ -205,7 +205,7 @@ export function ExercisePicker({
         />
       ) : (
         <div className="flex min-h-full flex-col">
-          <div className="sticky top-0 z-10 -mx-4 bg-surface px-4 pb-1">
+          <div className="sticky top-0 z-10 -mx-4 bg-[var(--glass-fill-strong)] px-4 pb-1 backdrop-blur-xl">
             <label className="relative block">
               <span className="sr-only">{t('Søk etter øvelse', 'Search for an exercise')}</span>
               <Icon name="search" size={18} className="absolute top-1/2 left-3 -translate-y-1/2 text-faint" />
