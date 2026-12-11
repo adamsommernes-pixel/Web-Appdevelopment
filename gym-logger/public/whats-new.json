@@ -1,37 +1,61 @@
 {
-  "version": "2.12.0",
+  "version": "2.13.0",
   "headline": {
-    "nb": "RepGrade 2.12: Mer flyt",
-    "en": "RepGrade 2.12: Smoother"
+    "nb": "RepGrade 2.13: Ny inngang",
+    "en": "RepGrade 2.13: A new front door"
   },
   "items": [
     {
-      "icon": "chart",
-      "nb": "Trykk på en stolpe eller et punkt i grafene, så viser tallet øverst den uka eller økta",
-      "en": "Tap a bar or point in the charts and the number at the top shows that week or workout"
-    },
-    {
-      "icon": "list",
-      "nb": "Rutinesiden viser hvordan rutinen har gått over tid, og settene fra sist med oppvarming markert",
-      "en": "The routine page shows how the routine has gone over time, and last time's sets with warm-ups marked"
-    },
-    {
       "icon": "home",
-      "nb": "Rutinene på Hjem viser øvelsene, og menyen nederst svever over siden",
-      "en": "Routines on Home show their exercises, and the bottom menu floats over the page"
+      "nb": "Velkomst, Lag konto og Logg inn har fått samme utseende som nettsiden: lyst papir, svart tekst og loggbok-streker",
+      "en": "Welcome, Create account and Log in now look like the website: light paper, black type and logbook lines"
     },
     {
-      "icon": "calendar",
-      "nb": "Tidsrom velges i et ark nedenfra, og Profil har snarveier til statistikk, øvelser, kroppsmål og kalender",
-      "en": "Pick the time range from a sheet, and Profile has shortcuts to statistics, exercises, measures and calendar"
+      "icon": "check",
+      "nb": "Raskere å lage konto: knappene står øverst, og skjemaet er tre felt og ett kryss",
+      "en": "Quicker to create an account: the buttons come first, and the form is three fields and one tick"
     },
     {
-      "icon": "users",
-      "nb": "Sosialt: se hvem som har reagert, milepæler som «100. økt» i feeden, og varsler sortert etter i dag, denne uka og tidligere",
-      "en": "Social: see who reacted, milestones like \"100th workout\" in the feed, and notifications grouped by today, this week and earlier"
+      "icon": "lock",
+      "nb": "Følger telefonens lyse eller mørke modus, og alt virker som før",
+      "en": "Follows your phone's light or dark mode, and everything works as before"
     }
   ],
   "history": [
+    {
+      "version": "2.12.0",
+      "headline": {
+        "nb": "RepGrade 2.12: Mer flyt",
+        "en": "RepGrade 2.12: Smoother"
+      },
+      "items": [
+        {
+          "icon": "chart",
+          "nb": "Trykk på en stolpe eller et punkt i grafene, så viser tallet øverst den uka eller økta",
+          "en": "Tap a bar or point in the charts and the number at the top shows that week or workout"
+        },
+        {
+          "icon": "list",
+          "nb": "Rutinesiden viser hvordan rutinen har gått over tid, og settene fra sist med oppvarming markert",
+          "en": "The routine page shows how the routine has gone over time, and last time's sets with warm-ups marked"
+        },
+        {
+          "icon": "home",
+          "nb": "Rutinene på Hjem viser øvelsene, og menyen nederst svever over siden",
+          "en": "Routines on Home show their exercises, and the bottom menu floats over the page"
+        },
+        {
+          "icon": "calendar",
+          "nb": "Tidsrom velges i et ark nedenfra, og Profil har snarveier til statistikk, øvelser, kroppsmål og kalender",
+          "en": "Pick the time range from a sheet, and Profile has shortcuts to statistics, exercises, measures and calendar"
+        },
+        {
+          "icon": "users",
+          "nb": "Sosialt: se hvem som har reagert, milepæler som «100. økt» i feeden, og varsler sortert etter i dag, denne uka og tidligere",
+          "en": "Social: see who reacted, milestones like \"100th workout\" in the feed, and notifications grouped by today, this week and earlier"
+        }
+      ]
+    },
     {
       "version": "2.11.0",
       "headline": {
