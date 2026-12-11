@@ -50,12 +50,12 @@ export function ToastHost() {
   if (!toast) return null;
   return (
     <div className="mx-auto w-full max-w-xl px-3 pb-2" role="status" aria-live="polite">
-      <div key={toast.id} className="flex animate-rise items-center gap-3 rounded-xl bg-raised py-2 pr-2 pl-4 shadow-lg shadow-black">
+      <div key={toast.id} className="glass on-glass flex animate-rise items-center gap-3 rounded-full py-1.5 pr-1.5 pl-5">
         <span className="flex-1 text-sm">{toast.message}</span>
         {toast.action && (
           <button
             type="button"
-            className="min-h-10 rounded-xl px-3 font-semibold text-accent active:bg-line"
+            className="min-h-10 rounded-full px-3 font-semibold text-accent active:bg-line"
             onClick={async () => {
               dismiss(toast.id);
               await toast.action!.onClick();
@@ -67,7 +67,7 @@ export function ToastHost() {
         <button
           type="button"
           aria-label={t('Lukk melding', 'Dismiss message')}
-          className="grid size-10 place-items-center rounded-xl text-faint active:bg-line"
+          className="grid size-10 place-items-center rounded-full text-faint active:bg-line"
           onClick={() => dismiss(toast.id)}
         >
           <Icon name="x" size={18} />

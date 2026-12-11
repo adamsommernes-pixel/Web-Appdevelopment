@@ -516,7 +516,7 @@ function SettingsSection() {
         <div className="flex flex-col gap-2">
           <span>{t('Utseende', 'Appearance')}</span>
           <div
-            className="relative grid grid-cols-3 gap-1 rounded-xl bg-raised p-1"
+            className="relative grid grid-cols-3 gap-1 rounded-full bg-raised p-1"
             role="radiogroup"
             aria-label={t('Utseende', 'Appearance')}
           >
@@ -534,7 +534,7 @@ function SettingsSection() {
                 role="radio"
                 aria-checked={appearance === value}
                 onClick={() => setAppearance(value)}
-                className={`press relative z-10 min-h-10 rounded-lg text-[15px] font-semibold transition-colors ${appearance === value ? 'text-ink' : 'text-muted'}`}
+                className={`press relative z-10 min-h-10 rounded-full text-[15px] font-semibold transition-colors ${appearance === value ? 'text-ink' : 'text-muted'}`}
               >
                 {label}
               </button>

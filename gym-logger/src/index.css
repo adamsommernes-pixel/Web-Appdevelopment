@@ -51,9 +51,18 @@
   --color-faint: #8e8e93;
   --color-warn: #f5b942;
   --color-danger: #ff6b6b;
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  /* Overskrifter i samme skrift som resten (som SF Pro); Space Grotesk bare i logoen. Headings in Inter. */
-  --font-display: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  /* Fyll på glass (iOS sine «fill»-farger): rader og felt oppå glass. Fills used on top of glass. */
+  --color-fill: rgb(118 118 128 / 0.24);
+  /* Linsen bak valgt fane i bunnmenyen. The lens behind the chosen tab. */
+  --color-lens: rgb(255 255 255 / 0.13);
+  /*
+   * 2.14 «Glass»: Apples egen skrift (SF Pro) på iPhone/Mac, slik Liquid Glass er tegnet for; Inter ellers.
+   * Apple's own SF Pro on iPhone/Mac, which Liquid Glass is drawn for; Inter everywhere else.
+   */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Inter Variable', ui-sans-serif, 'Segoe UI', Roboto, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'Inter Variable', ui-sans-serif, sans-serif;
+  /* Store tall i SF Pro Rounded (som Fitness-appen på iPhone); Inter der den ikke finnes. Big numbers, rounded. */
+  --font-rounded: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif;
   --font-brand: 'Space Grotesk', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --animate-pop: pop 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -142,6 +151,35 @@
   --color-faint: #8a8a8e;
   --color-danger: #e5342a;
   --color-warn: #b86e00;
+  --color-fill: rgb(118 118 128 / 0.12);
+  --color-lens: rgb(0 0 0 / 0.07);
+  --glass-fill: rgb(255 255 255 / 0.56);
+  --glass-fill-strong: rgb(250 250 252 / 0.82);
+  --glass-spec: rgb(255 255 255 / 0.95);
+  --glass-rim: rgb(255 255 255 / 0.7);
+  --glass-edge: rgb(0 0 0 / 0.06);
+  --glass-shade: rgb(0 0 0 / 0.04);
+  --glass-drop: rgb(0 0 0 / 0.12);
+  --glass-sheen: rgb(255 255 255 / 0.55);
+  --ambient: 0.22;
+}
+
+/*
+ * Liquid Glass (2.14). Glass er bare for det som svever over innholdet: menyen, øktlinja, ark, toppknapper og
+ * varsler. Innholdet selv (kort, lister, tall) er ugjennomsiktig, så det er lett å lese og lett å se hva som er
+ * navigasjon. Liquid Glass is only for what floats above content (menu, workout bar, sheets, header buttons,
+ * toasts); content itself stays solid, so it reads well and navigation is obvious.
+ */
+:root {
+  --glass-fill: rgb(40 40 46 / 0.4);
+  --glass-fill-strong: rgb(30 30 34 / 0.84);
+  --glass-spec: rgb(255 255 255 / 0.34);
+  --glass-rim: rgb(255 255 255 / 0.14);
+  --glass-edge: rgb(255 255 255 / 0.05);
+  --glass-shade: rgb(0 0 0 / 0.25);
+  --glass-drop: rgb(0 0 0 / 0.45);
+  --glass-sheen: rgb(255 255 255 / 0.1);
+  --ambient: 0.24;
 }
 
 /* Grunnstiler i base-laget, så Tailwind-klasser (text-black osv.) vinner over dem. */
@@ -165,12 +203,34 @@
 
   body {
     margin: 0;
-    background: var(--color-bg);
+    /* Bakgrunnen ligger på <html>, så gløden under (body::before) synes. The bg sits on <html> so the glow shows. */
+    background: transparent;
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: none;
+  }
+
+  /*
+   * Lyset i rommet: brukerens farge gløder svakt bak toppen av hver side. Det gir glasset noe å bryte, og gjør
+   * appen din. Står stille mens du ruller. The user's colour glows faintly behind the top of every page, so the
+   * glass has something to refract and the app feels like yours. Fixed while scrolling.
+   */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 34rem;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(70% 60% at 12% 0%, color-mix(in srgb, var(--color-accent) calc(var(--ambient) * 100%), transparent), transparent 70%),
+      radial-gradient(55% 45% at 100% 8%, color-mix(in srgb, var(--color-accent) calc(var(--ambient) * 45%), transparent), transparent 70%);
+  }
+  /* Ikke på sidene i nettsidens stil (velkomst, logg inn). Not on the website-style screens. */
+  :root:has(.site) body::before {
+    display: none;
   }
 
   input,
@@ -207,7 +267,7 @@
 
 /* Tall i samme skrift, med like brede sifre (som SF Pro sine tabelltall). Numbers in Inter, tabular. */
 @utility font-num {
-  font-family: var(--font-sans);
+  font-family: var(--font-rounded);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -230,7 +290,7 @@
  */
 @utility home-block {
   background: var(--color-surface);
-  border-radius: 1.25rem;
+  border-radius: 1.5rem;
   padding: 1rem;
 }
 
@@ -239,6 +299,71 @@
   color: var(--color-pencil);
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Liquid Glass: uskarp, mettet bakgrunn, en lys kant øverst (lyset treffer glasset), en mørkere innerkant nederst
+ * og en myk skygge under. Bare CSS, så det virker i Safari på iPhone. Fyllet får en svak glans på skrå.
+ * Liquid Glass: blurred, saturated backdrop, a bright top edge where light hits, a darker inner bottom edge and a
+ * soft drop shadow. CSS only, so it works in iPhone Safari.
+ */
+@utility glass {
+  background-color: var(--glass-fill);
+  background-image: linear-gradient(160deg, var(--glass-sheen) 0%, transparent 38%, transparent 70%, var(--glass-edge) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(190%) brightness(1.06);
+  backdrop-filter: blur(14px) saturate(190%) brightness(1.06);
+  box-shadow:
+    inset 0 1px 0.5px var(--glass-spec),
+    inset 0 -1px 1px var(--glass-shade),
+    inset 0 0 0 0.5px var(--glass-rim),
+    0 10px 30px -6px var(--glass-drop);
+}
+
+/* Tettere glass for ark med mye tekst. Denser glass for sheets full of text. */
+@utility glass-strong {
+  background-color: var(--glass-fill-strong);
+  background-image: linear-gradient(170deg, var(--glass-sheen) 0%, transparent 30%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0.5px var(--glass-spec),
+    inset 0 0 0 0.5px var(--glass-rim),
+    0 -8px 40px -8px var(--glass-drop);
+}
+
+/*
+ * Farget glass (Apples «prominent»): brukerens farge med glassets lyse kant og glans. For hovedhandlingen.
+ * Tinted glass in the user's colour, with the glass edge and sheen. For the main action.
+ */
+@utility glass-tint {
+  background-color: var(--color-accent);
+  background-image: linear-gradient(160deg, rgb(255 255 255 / 0.32) 0%, transparent 45%, transparent 75%, rgb(255 255 255 / 0.12) 100%);
+  color: var(--color-on-accent);
+  box-shadow:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.55),
+    inset 0 -1px 1px rgb(0 0 0 / 0.18),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.25),
+    0 10px 26px -8px color-mix(in srgb, var(--color-accent) 70%, transparent);
+}
+
+/*
+ * Toppen av siden: innholdet tones bort og blir uskarpt bak tittelen når du ruller (iOS 26 «scroll edge»),
+ * i stedet for en hard stripe. The page top: content blurs and fades behind the title as you scroll.
+ */
+@utility scroll-edge {
+  isolation: isolate;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -1.25rem 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(to bottom, var(--color-bg) 0%, color-mix(in srgb, var(--color-bg) 82%, transparent) 55%, transparent 100%);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    -webkit-mask-image: linear-gradient(to bottom, black 62%, transparent 100%);
+    mask-image: linear-gradient(to bottom, black 62%, transparent 100%);
+  }
 }
 
 @utility pb-safe {
@@ -257,7 +382,7 @@
   /* Mørkegrå boks: avgrenser hver del uten skygger. A dark grey box that separates each part. */
   background: var(--color-surface);
   border: 0;
-  border-radius: var(--radius-3xl);
+  border-radius: 1.5rem;
   box-shadow: none;
   /* Luft til kanten for lister uten egen padding (p- og px-klasser på kortet vinner). Edge space, overridable. */
   padding-inline: 0.875rem;
@@ -270,7 +395,7 @@
 @utility bubble {
   /* Samme mørkegrå som kortene, så Profil passer med resten. Same dark grey as cards. */
   background: var(--color-surface);
-  border-radius: 0.75rem;
+  border-radius: 1.25rem;
   overflow: hidden;
 }
 
@@ -757,6 +882,57 @@ select {
   background: transparent !important;
   padding: 0 !important;
   margin: 0 !important;
+}
+
+/*
+ * Oppå glass (ark): rader, felt og knapper blir gjennomsiktige fyll i stedet for grå bokser, så glasset synes.
+ * On glass (sheets): rows, fields and buttons become translucent fills instead of grey boxes.
+ */
+.on-glass {
+  --color-raised: var(--color-fill);
+  --color-surface: rgb(118 118 128 / 0.14);
+  --color-line: rgb(128 128 136 / 0.3);
+  --color-rule: rgb(128 128 136 / 0.22);
+}
+
+/* Runde knapper øverst på sidene er glass. Round header buttons are glass. */
+[data-page-actions] [data-icon-button] {
+  @apply glass;
+  color: var(--color-ink);
+}
+
+/*
+ * Bunnmenyen: glasslinsen som glir til fanen du trykker på, og strekker seg litt underveis, som en dråpe.
+ * The tab bar's glass lens slides to the tab you tap and stretches a little on the way, like a drop.
+ */
+.nav-lens {
+  transition: transform 460ms cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.nav-lens > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.nav-lens[data-moving] > span {
+  animation: lens-stretch 460ms cubic-bezier(0.3, 0.9, 0.4, 1);
+}
+@keyframes lens-stretch {
+  0% {
+    transform: none;
+  }
+  35% {
+    transform: scaleX(1.28) scaleY(0.86);
+  }
+  100% {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-lens,
+  .nav-lens[data-moving] > span {
+    transition: none;
+    animation: none;
+  }
 }
 
 /*

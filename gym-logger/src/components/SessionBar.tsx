@@ -36,12 +36,13 @@ export function SessionBar() {
   const { workout, next } = info;
   const time = isLongAgo(workout.started_at, now) ? null : duration(now - new Date(workout.started_at).getTime());
   return (
-    <div className="border-t border-line bg-bg" data-dock="session">
+    // Glasskapsel over menyen (som «spilles nå» i iOS 26). A glass capsule above the menu, like iOS 26's mini player.
+    <div className="pointer-events-none px-3 pt-2" data-dock="session">
       <button
         type="button"
         onClick={() => navigate('/workout')}
         aria-label={`${t('Til økta', 'Back to workout')}: ${workout.name}`}
-        className="mx-auto flex w-full max-w-xl items-center gap-3 px-3.5 py-2.5 text-left active:bg-raised"
+        className="glass press pointer-events-auto mx-auto flex w-full max-w-xl items-center gap-3 rounded-full py-2.5 pr-4 pl-5 text-left"
         data-session-bar
       >
         <span className="relative grid size-2.5 shrink-0 place-items-center" aria-hidden="true">
@@ -57,7 +58,7 @@ export function SessionBar() {
             {next ? `${t('Neste', 'Next')}: ${next}` : t('Alle sett er gjort', 'All sets done')}
           </span>
         </span>
-        <Icon name="play" size={20} className="shrink-0" />
+        <Icon name="play" size={20} className="shrink-0 text-accent" />
       </button>
     </div>
   );

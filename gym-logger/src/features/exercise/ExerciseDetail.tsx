@@ -234,7 +234,7 @@ export function ExerciseDetail() {
         {MUSCLE_LABEL[exercise.muscle_group]} · {EQUIPMENT_LABEL[exercise.equipment]}
       </p>
 
-      <div className="relative mb-4 grid grid-cols-3 gap-1 rounded-xl bg-raised p-1" role="tablist">
+      <div className="relative mb-4 grid grid-cols-3 gap-1 rounded-full bg-raised p-1" role="tablist">
         <SegmentThumb index={TABS.indexOf(shownTab)} count={3} gap={0.25} className="bg-surface shadow" />
         {TABS.map((tab_) => (
           <button
@@ -243,7 +243,7 @@ export function ExerciseDetail() {
             role="tab"
             aria-selected={shownTab === tab_}
             onClick={() => setTab(tab_)}
-            className={`relative z-10 min-h-10 rounded-xl text-sm font-semibold transition-colors ${shownTab === tab_ ? 'text-ink' : 'text-muted'}`}
+            className={`relative z-10 min-h-10 rounded-full text-sm font-semibold transition-colors ${shownTab === tab_ ? 'text-ink' : 'text-muted'}`}
           >
             {tab_ === 'overview' ? t('Oversikt', 'Summary') : tab_ === 'history' ? t('Historikk', 'History') : t('Slik gjør du', 'How to')}
             {tab_ === 'guide' && hasDemo(exercise) && <Demo3DBadge className="ml-1 align-middle" />}

@@ -8,8 +8,10 @@ import { t } from '../i18n';
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
 // Fylt aksent for hovedvalget, nøytral flate for resten, ingen kantlinjer. Filled accent for the main action.
+// 2.14: hovedknappen er farget glass (lys kant og glans), og alle knapper er kapsler som på iOS 26.
+// 2.14: the main button is tinted glass, and every button is a capsule, as on iOS 26.
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-accent text-on-accent font-semibold active:brightness-110',
+  primary: 'glass-tint font-semibold active:brightness-110',
   secondary: 'bg-raised text-ink font-medium active:bg-line',
   ghost: 'text-accent font-semibold active:bg-raised',
   danger: 'bg-raised text-danger font-medium active:bg-line',
@@ -34,7 +36,7 @@ export function Button({
     <button
       type="button"
       className={`press inline-flex items-center justify-center gap-2 disabled:opacity-40 disabled:shadow-none ${
-        size === 'sm' ? 'min-h-9 rounded-full px-4 text-[15px]' : 'min-h-12 rounded-xl px-4 text-[17px]'
+        size === 'sm' ? 'min-h-9 rounded-full px-4 text-[15px]' : 'min-h-12 rounded-full px-5 text-[17px]'
       } ${VARIANTS[variant]} ${full ? 'w-full' : ''} ${className}`}
       {...rest}
     >
@@ -56,7 +58,8 @@ export function IconButton({
       type="button"
       aria-label={label}
       title={label}
-      className={`press grid size-11 shrink-0 place-items-center rounded-lg text-muted active:bg-raised ${className}`}
+      data-icon-button
+      className={`press grid size-11 shrink-0 place-items-center rounded-full text-muted active:bg-raised ${className}`}
       {...rest}
     >
       <Icon name={icon} filled={filled} />
@@ -86,9 +89,23 @@ export function Page({
   const navigate = useNavigate();
   return (
     <div className="mx-auto w-full max-w-xl">
-      <header className="pt-safe sticky top-0 z-20 bg-bg/90 backdrop-blur-xl">
-        <div className="flex min-h-12 items-center gap-1 px-2">
-          {back ? <IconButton icon="back" label={t('Tilbake', 'Back')} onClick={() => navigate(-1)} /> : <span className="w-2" />}
+      {/* Toppen: innholdet tones bort bak tittelen, og knappene er runde glassknapper som svever (iOS 26).
+          The top: content fades away behind the title, and buttons are floating round glass buttons (iOS 26). */}
+      <header className="pt-safe scroll-edge sticky top-0 z-20" data-page-head>
+        <div className="flex min-h-14 items-center gap-2 px-3">
+          {back ? (
+            <button
+              type="button"
+              aria-label={t('Tilbake', 'Back')}
+              title={t('Tilbake', 'Back')}
+              onClick={() => navigate(-1)}
+              className="glass press grid size-11 shrink-0 place-items-center rounded-full text-ink"
+            >
+              <Icon name="back" size={22} />
+            </button>
+          ) : (
+            <span className="w-0.5" />
+          )}
           {brand ? (
             <div className="min-w-0 flex-1">
               <Logo size={11} className="text-[10px] leading-none text-faint" />
@@ -97,7 +114,11 @@ export function Page({
           ) : (
             <h1 className="min-w-0 flex-1 truncate py-1 text-[2rem] leading-tight font-bold tracking-tight">{title}</h1>
           )}
-          {actions}
+          {actions && (
+            <div className="flex shrink-0 items-center gap-1.5" data-page-actions>
+              {actions}
+            </div>
+          )}
         </div>
       </header>
       <main className="px-3.5 pt-3 pb-[calc(var(--dock-h,9rem)+1.5rem)]">{children}</main>
@@ -178,20 +199,30 @@ export function Sheet({
         type="button"
         aria-label={t('Lukk', 'Close')}
         tabIndex={closing ? -1 : undefined}
-        className={`absolute inset-0 bg-black/70 ${closing ? 'fade-out' : 'animate-fade'}`}
+        className={`absolute inset-0 bg-black/45 ${closing ? 'fade-out' : 'animate-fade'}`}
         onClick={onClose}
       />
+      {/* Arket er et svevende glassark med runde hjørner hele veien rundt, litt inn fra kantene (iOS 26).
+          The sheet floats as a glass pane, rounded all round and inset from the edges (iOS 26). */}
       <div
-        className={`pb-safe relative flex w-full max-w-xl ${closing ? 'sheet-out' : 'animate-sheet'} flex-col rounded-t-3xl bg-surface shadow-[0_-12px_40px_rgb(0_0_0/0.6)] ${
-          tall ? 'h-[88vh]' : 'max-h-[88vh]'
+        className={`on-glass glass-strong relative mx-2 mb-[max(0.5rem,env(safe-area-inset-bottom))] flex w-[calc(100%-1rem)] max-w-xl ${closing ? 'sheet-out' : 'animate-sheet'} flex-col rounded-[2rem] ${
+          tall ? 'h-[86vh]' : 'max-h-[86vh]'
         }`}
       >
-        <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-line" aria-hidden="true" />
-        <div className="flex items-center gap-2 px-4 pt-2 pb-2">
-          <h2 className="flex-1 text-lg font-bold">{title}</h2>
-          <IconButton icon="x" label={t('Lukk', 'Close')} onClick={onClose} />
+        <div className="mx-auto mt-2 h-1 w-9 rounded-full bg-faint/40" aria-hidden="true" />
+        <div className="flex items-center gap-2 px-5 pt-2 pb-2">
+          <h2 className="flex-1 text-xl font-bold">{title}</h2>
+          <button
+            type="button"
+            aria-label={t('Lukk', 'Close')}
+            title={t('Lukk', 'Close')}
+            onClick={onClose}
+            className="press grid size-9 shrink-0 place-items-center rounded-full bg-fill text-muted"
+          >
+            <Icon name="x" size={18} strokeWidth={2.4} />
+          </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">{closing ? last.current : children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-5">{closing ? last.current : children}</div>
       </div>
     </div>
   );
@@ -246,7 +277,7 @@ export function ActionList({ actions, grouped }: { actions: Action[]; grouped?: 
       <span className="min-w-0 flex-1 truncate">{a.label}</span>
     </button>
   );
-  const group = (list: Action[]) => <div className="divide-y divide-line overflow-hidden rounded-xl bg-raised">{list.map(row)}</div>;
+  const group = (list: Action[]) => <div className="divide-y divide-line overflow-hidden rounded-2xl bg-raised">{list.map(row)}</div>;
   return (
     <div className="flex flex-col gap-3">
       {tiles.length > 0 && (
@@ -257,8 +288,8 @@ export function ActionList({ actions, grouped }: { actions: Action[]; grouped?: 
               type="button"
               onClick={a.onClick}
               aria-label={a.label}
-              className={`press flex min-h-[4.5rem] flex-col items-center justify-center gap-1.5 rounded-2xl px-1 text-[13px] font-semibold ${
-                a.primary ? 'bg-accent text-on-accent' : 'bg-raised text-ink active:bg-line'
+              className={`press flex min-h-[4.5rem] flex-col items-center justify-center gap-1.5 rounded-[1.25rem] px-1 text-[13px] font-semibold ${
+                a.primary ? 'glass-tint' : 'bg-raised text-ink active:bg-line'
               }`}
             >
               {a.icon && <Icon name={a.icon} size={22} className={a.primary ? '' : 'text-muted'} />}
@@ -344,14 +375,14 @@ export function NumberStepper({
   const plus = useRepeat(() => change(step));
   const btn = `grid place-items-center text-accent active:bg-line select-none touch-none ${size === 'lg' ? 'size-14 text-2xl' : 'size-11 text-xl'}`;
   return (
-    <div className="flex items-center rounded-xl bg-raised" role="group" aria-label={label}>
-      <button type="button" aria-label={`${label} minus`} className={`${btn} rounded-l-2xl`} {...minus}>
+    <div className="flex items-center rounded-full bg-raised" role="group" aria-label={label}>
+      <button type="button" aria-label={`${label} minus`} className={`${btn} rounded-l-full`} {...minus}>
         −
       </button>
       <span className={`font-num min-w-12 flex-1 text-center font-bold ${size === 'lg' ? 'text-3xl' : 'text-lg'}`} aria-live="polite">
         {format(value)}
       </span>
-      <button type="button" aria-label={`${label} ${t('pluss', 'plus')}`} className={`${btn} rounded-r-2xl`} {...plus}>
+      <button type="button" aria-label={`${label} ${t('pluss', 'plus')}`} className={`${btn} rounded-r-full`} {...plus}>
         +
       </button>
     </div>
@@ -409,7 +440,7 @@ export function Stat({ label, value }: { label: string; value: string }) {
 
 // Fylte felt uten kantlinje (som iOS); aksentring ved fokus. Filled fields, accent ring on focus.
 export const inputClass =
-  'min-h-12 w-full rounded-xl bg-raised px-3.5 text-[17px] outline-none placeholder:text-faint focus:ring-2 focus:ring-accent/60';
+  'min-h-12 w-full rounded-2xl bg-raised px-4 text-[17px] outline-none placeholder:text-faint focus:ring-2 focus:ring-accent/60';
 
 /** Siste plass per glider (`memory`), så den kan gli videre når siden byttes. Last index per thumb, across pages. */
 const thumbMemory = new Map<string, number>();
@@ -425,7 +456,7 @@ export function SegmentThumb({
   count,
   gap = 0,
   memory,
-  className = 'bg-segment shadow-sm',
+  className = 'bg-segment shadow-[0_2px_8px_rgb(0_0_0/0.18),inset_0_1px_0_rgb(255_255_255/0.18)]',
 }: {
   index: number;
   count: number;
@@ -448,7 +479,7 @@ export function SegmentThumb({
     <span
       aria-hidden="true"
       data-segment-thumb
-      className={`pointer-events-none absolute top-1 bottom-1 left-1 rounded-lg transition-transform duration-300 ease-[cubic-bezier(0.2,0.9,0.3,1)] ${className}`}
+      className={`pointer-events-none absolute top-1 bottom-1 left-1 rounded-full transition-transform duration-[420ms] ease-[cubic-bezier(0.3,1.35,0.5,1)] ${className}`}
       style={{
         width: `calc((100% - 0.5rem - ${(count - 1) * gap}rem) / ${count})`,
         transform: `translateX(calc(${shown} * (100% + ${gap}rem)))`,
