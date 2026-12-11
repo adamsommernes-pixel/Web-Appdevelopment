@@ -57,9 +57,9 @@ export function StartSheet() {
     <Sheet open={isOpen} onClose={() => set(false)} title={t('Start', 'Start')}>
       {/* Start: økt, eller kalorier (åpner kaloridagboka) for dem som har slått det på. */}
       {calories === true && (
-        <div className="mb-4 grid grid-cols-2 bg-raised rounded-xl p-1" data-start-choice>
+        <div className="mb-4 grid grid-cols-2 rounded-full bg-raised p-1" data-start-choice>
           <span
-            className="flex min-h-10 items-center justify-center gap-2 rounded-lg bg-segment font-semibold text-ink shadow-sm"
+            className="flex min-h-10 items-center justify-center gap-2 rounded-full bg-segment font-semibold text-ink shadow-sm"
             aria-current="true"
           >
             <Icon name="dumbbell" size={18} />
@@ -71,7 +71,7 @@ export function StartSheet() {
               set(false);
               navigate('/food');
             }}
-            className="flex min-h-10 items-center justify-center gap-2 rounded-lg font-semibold text-muted active:bg-raised"
+            className="flex min-h-10 items-center justify-center gap-2 rounded-full font-semibold text-muted active:bg-raised"
           >
             <Icon name="flame" size={18} />
             {t('Kalorier', 'Calories')}
@@ -97,6 +97,32 @@ function WorkoutTab({
   const navigate = useNavigate();
   return (
     <>
+      {/* Det raskeste først: tom økt og forrige økt som to store fliser, så rutinene. Quickest first: two tiles. */}
+      <div className={`mb-5 grid gap-2 ${data?.last ? 'grid-cols-2' : 'grid-cols-1'}`} data-start-quick>
+        <button
+          type="button"
+          onClick={() => void go(() => startWorkout())}
+          className="glass-tint press flex min-h-[5.5rem] flex-col items-start justify-between rounded-[1.25rem] p-3.5 text-left font-semibold"
+        >
+          <Icon name="plus" size={24} strokeWidth={2.6} />
+          <span className="text-[17px]">{t('Tom økt', 'Empty workout')}</span>
+        </button>
+        {data?.last && (
+          <button
+            type="button"
+            onClick={() => void go(() => repeatWorkout(data.last!.id))}
+            className="press flex min-h-[5.5rem] min-w-0 flex-col items-start justify-between rounded-[1.25rem] bg-raised p-3.5 text-left"
+          >
+            <Icon name="repeat" className="text-accent" />
+            <span className="w-full min-w-0">
+              <span className="block font-semibold">{t('Gjenta forrige', 'Repeat last')}</span>
+              <span className="block truncate text-[13px] text-muted">
+                {data.last.name} · {dateShort(data.last.started_at)}
+              </span>
+            </span>
+          </button>
+        )}
+      </div>
       {data && data.routines.length > 0 && (
         <>
           <h3 className="mb-2 text-sm font-semibold text-muted">{t('Dine rutiner', 'Your routines')}</h3>
@@ -126,31 +152,6 @@ function WorkoutTab({
           </ul>
         </>
       )}
-      <div className="flex flex-col gap-2">
-        <button
-          type="button"
-          onClick={() => void go(() => startWorkout())}
-          className="flex min-h-16 items-center gap-3 rounded-xl bg-accent px-4 text-left font-semibold text-on-accent active:scale-[0.99]"
-        >
-          <Icon name="plus" size={24} strokeWidth={2.6} />
-          <span className="flex-1 text-lg">{t('Tom økt', 'Empty workout')}</span>
-        </button>
-        {data?.last && (
-          <button
-            type="button"
-            onClick={() => void go(() => repeatWorkout(data.last!.id))}
-            className="card flex min-h-14 items-center gap-3 px-4 text-left active:bg-raised"
-          >
-            <Icon name="repeat" className="text-accent" />
-            <span className="flex-1">
-              <span className="block font-semibold">{t('Gjenta forrige', 'Repeat last')}</span>
-              <span className="block text-sm text-muted">
-                {data.last.name} · {dateShort(data.last.started_at)}
-              </span>
-            </span>
-          </button>
-        )}
-      </div>
       <RepeatEarlier skip={data?.last?.id} onPick={(id) => void go(() => repeatWorkout(id))} />
       <PastWorkout onStart={(startedAt) => void go(() => startWorkout({ startedAt }))} />
       <div className="mt-2 grid grid-cols-2 gap-2">

@@ -1486,17 +1486,17 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.14' }).count(), 0, 'ingen nyheter på ny telefon');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.15' }).count(), 0, 'ingen nyheter på ny telefon');
   // Oppdatert fra 1.3.0: nyhetene for de siste versjonene (opptil 3) vises, gruppert per versjon, med den nyeste som overskrift
   await page.evaluate(() => localStorage.setItem('repgrade-seen-version', '1.3.0'));
   await page.reload();
-  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.14' }).waitFor();
-  await page.getByText('Versjon 2.14.0').waitFor();
-  await page.getByText('Versjon 2.12.0').waitFor();
-  assert.equal(await page.getByText('Versjon 2.11.0').count(), 0, 'høyst tre versjoner vises');
+  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.15' }).waitFor();
+  await page.getByText('Versjon 2.15.0').waitFor();
+  await page.getByText('Versjon 2.13.0').waitFor();
+  assert.equal(await page.getByText('Versjon 2.12.0').count(), 0, 'høyst tre versjoner vises');
   await page
     .getByRole('dialog')
-    .getByText(/Trykk på en stolpe/)
+    .getByText(/Raskere å lage konto/)
     .first()
     .waitFor();
   await shot('nytt-etter-oppdatering');
@@ -1504,7 +1504,7 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.14' }).count(), 0, 'nyhetene vises bare én gang');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.15' }).count(), 0, 'nyhetene vises bare én gang');
 
   // 7. Fremgang og øvelse
   await page.getByRole('navigation').getByRole('link', { name: 'Fremgang' }).click();
@@ -1656,7 +1656,9 @@ try {
       .getByRole('heading', { level: 2 })
       .innerText();
   assert.equal(await firstRoutine(), 'Push');
-  await btn('Flytt opp: Pull', { exact: true }).click();
+  // 2.15: flytt, mappe og slett ligger bak «…» på hver rutine. Move, folder and delete sit behind "…".
+  await btn('Valg: Pull', { exact: true }).click();
+  await dialog().getByRole('button', { name: 'Flytt opp', exact: true }).click();
   await page.waitForTimeout(300);
   assert.equal(await firstRoutine(), 'Pull');
   await page.getByRole('listitem').first().getByText('Står for tur').waitFor();
@@ -1664,7 +1666,8 @@ try {
   // 8b. Mapper: programmet havner i en mappe; flytt en rutine til en ny mappe, fold sammen, gi nytt navn og fjern
   const ppl = page.locator('section[data-folder="Push / Pull / Bein ×2"]');
   await ppl.getByRole('heading', { name: 'Push B', exact: true }).waitFor();
-  await btn('Flytt til mappe: Bein B', { exact: true }).click();
+  await btn('Valg: Bein B', { exact: true }).click();
+  await dialog().getByRole('button', { name: 'Flytt til mappe', exact: true }).click();
   await btn('Ny mappe …').click();
   await page.getByLabel('Navn på mappen').fill('Beindager');
   await btn('Lagre').click();
@@ -1696,7 +1699,8 @@ try {
   await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
   assert.equal(await page.locator('section[data-folder="Bein"]').count(), 0, 'mappen er fjernet, rutinen beholdt');
   // Slett mappen med rutinene: rutinen forsvinner, og «Angre» henter alt tilbake
-  await btn('Flytt til mappe: Bein B', { exact: true }).click();
+  await btn('Valg: Bein B', { exact: true }).click();
+  await dialog().getByRole('button', { name: 'Flytt til mappe', exact: true }).click();
   await btn('Ny mappe …').click();
   await page.getByLabel('Navn på mappen').fill('Slett meg');
   await btn('Lagre').click();
@@ -1713,7 +1717,8 @@ try {
   await dialog().getByRole('button', { name: 'Fjern mappen, behold rutinene' }).click();
   await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
   // Slett én rutine fra lista, og angre
-  await btn('Slett rutine: Bein B', { exact: true }).click();
+  await btn('Valg: Bein B', { exact: true }).click();
+  await dialog().getByRole('button', { name: 'Slett rutine', exact: true }).click();
   await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor({ state: 'detached' });
   await btn('Angre').click();
   await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor();

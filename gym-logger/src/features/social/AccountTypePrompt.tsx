@@ -39,9 +39,9 @@ export function AccountTypePrompt() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="account-type-title"
-        className="pt-safe pb-safe fixed inset-0 z-[80] flex animate-fade items-end justify-center bg-black/75 sm:items-center"
+        className="pt-safe pb-safe fixed inset-0 z-[80] flex animate-fade items-end justify-center bg-black/45 px-2 pb-2 sm:items-center"
       >
-        <div className="w-full max-w-xl animate-sheet rounded-t-2xl border-t border-line bg-surface px-5 pt-6 pb-6 sm:rounded-2xl">
+        <div className="on-glass glass-strong w-full max-w-xl animate-sheet rounded-[2rem] px-5 pt-6 pb-6">
           <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-on-accent uppercase">{t('Nytt', 'New')}</span>
           <h2 id="account-type-title" className="mt-2 text-2xl font-bold">
             {t('Velg kontotype', 'Choose your account type')}

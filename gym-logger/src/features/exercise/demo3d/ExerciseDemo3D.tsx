@@ -96,7 +96,10 @@ export default function ExerciseDemo3D({ exercise }: { exercise: Exercise }) {
           aria-label={t(`3D-demonstrasjon av ${name}. Dra for å snu figuren.`, `3D demonstration of ${name}. Drag to turn the figure.`)}
         />
         {cue && (
-          <p className="pointer-events-none absolute inset-x-3 bottom-3 rounded-lg bg-bg/80 px-3 py-2 text-sm font-medium" aria-live="off">
+          <p
+            className="glass pointer-events-none absolute inset-x-3 bottom-3 rounded-full px-4 py-2 text-center text-sm font-medium"
+            aria-live="off"
+          >
             {t(cue[0], cue[1])}
           </p>
         )}

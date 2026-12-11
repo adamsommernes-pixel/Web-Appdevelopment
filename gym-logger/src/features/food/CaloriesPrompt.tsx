@@ -40,9 +40,9 @@ export function CaloriesPrompt() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="calories-title"
-      className="pt-safe pb-safe fixed inset-0 z-[80] flex animate-fade items-end justify-center bg-black/75 sm:items-center"
+      className="pt-safe pb-safe fixed inset-0 z-[80] flex animate-fade items-end justify-center bg-black/45 px-2 pb-2 sm:items-center"
     >
-      <div className="w-full max-w-xl animate-sheet rounded-t-2xl border-t border-line bg-surface px-5 pt-6 pb-6 sm:rounded-2xl">
+      <div className="on-glass glass-strong w-full max-w-xl animate-sheet rounded-[2rem] px-5 pt-6 pb-6">
         <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-on-accent uppercase">{t('Nytt', 'New')}</span>
         <h2 id="calories-title" className="mt-2 text-2xl font-bold">
           {t('Vil du telle kalorier?', 'Do you want to count calories?')}
@@ -57,7 +57,7 @@ export function CaloriesPrompt() {
           <button
             type="button"
             onClick={() => void choose(true)}
-            className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-lg font-semibold text-on-accent active:scale-[0.99]"
+            className="flex min-h-14 items-center justify-center gap-2 glass-tint press rounded-full px-4 text-lg font-semibold"
           >
             <Icon name="flame" size={20} />
             {t('Ja, bruk kaloridagbok', 'Yes, use the calorie diary')}

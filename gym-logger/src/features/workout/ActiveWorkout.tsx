@@ -26,6 +26,7 @@ import { ExercisePicker, useExerciseMap } from './ExercisePicker';
 import { stopRest, useNow } from './restTimer';
 import { useWakeLock } from './useWakeLock';
 import { useSetting } from '../../lib/settings';
+import { perHand } from '../../lib/perHand';
 import { usePRMap } from '../../lib/prs';
 import { dateShort, duration, durationShort, isLongAgo, num, plural, toDisplay } from '../../lib/format';
 import { volume } from '../../lib/calc';
@@ -44,6 +45,7 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
   useWakeLock(keepAwake);
   const wes = useLiveQuery(() => workoutExercises(workout.id), [workout.id], []);
   const sets = useLiveQuery(() => setsForWorkout(workout.id), [workout.id], []);
+  const firstHand = wes.findIndex((we) => perHand(exMap.get(we.exercise_id)));
   const location = useLocation();
   const [picker, setPicker] = useState(false);
   const [reordering, setReordering] = useState(false);
@@ -181,21 +183,22 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
               isFirst={i === 0}
               isLast={i === wes.length - 1}
               currentSetId={currentSetId}
+              // Manual-merknaden står bare på den første manualøvelsen, ikke på alle. The per-hand note shows once.
+              handHint={i === firstHand}
             />
           ))}
         </div>
       )}
 
-      {/* Legg til og endre rekkefølge som to stille tekstknapper nederst. Two quiet text buttons at the bottom. */}
-      <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
-        <button type="button" className="flex min-h-11 items-center gap-1.5 font-medium" onClick={() => setPicker(true)}>
-          <Icon name="plus" size={18} />
+      {/* Legg til øvelse som en tydelig knapp, og endre rekkefølge ved siden av. Add exercise as a clear button. */}
+      <div className="mt-4 flex items-center gap-2">
+        <Button variant="secondary" icon="plus" className="flex-1" onClick={() => setPicker(true)}>
           {t('Legg til øvelse', 'Add exercise')}
-        </button>
+        </Button>
         {wes.length > 1 && (
-          <button type="button" onClick={() => setReordering(true)} className="min-h-11 text-[15px] font-medium text-accent">
+          <Button variant="secondary" onClick={() => setReordering(true)}>
             {t('Endre rekkefølge', 'Reorder')}
-          </button>
+          </Button>
         )}
       </div>
       {/* Avbryt økta rett fra skjermen (før lå det bare i Avslutt-arket). Kan angres. Cancel the workout; can be undone. */}
