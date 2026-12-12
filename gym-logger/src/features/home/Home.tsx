@@ -76,10 +76,10 @@ export function Home() {
       {/* Bare dagen: dato, hilsen og nivå som én tekstlinje. Just the day: date, greeting and level. */}
       <header className="pt-safe px-5">
         <div className="pt-6">
-          <h1 className="text-[2rem] leading-tight font-bold tracking-tight first-letter:uppercase">
+          <h1 className="type-title1 first-letter:uppercase">
             {new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}
           </h1>
-          <p className="mt-0.5 text-[17px] text-muted">
+          <p className="type-body mt-0.5 text-muted">
             {greeting()}, {first}
           </p>
         </div>

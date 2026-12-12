@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Icon, type IconName } from './Icon';
 import { Logo } from './Logo';
 import { t } from '../i18n';
+import { useSheetMotion } from './sheetMotion';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
@@ -71,12 +72,53 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
   return <div className={`card ${className}`}>{children}</div>;
 }
 
-/** Sidehode med valgfri tilbakeknapp og handlinger til høyre. */
+/**
+ * Når den store tittelen har rullet bort, tones en liten tittel inn i linja øverst, i takt med fingeren (iOS).
+ * Skriver bare en CSS-variabel (0–1), så React tegner ingenting mens du ruller.
+ * Once the large title has scrolled away, a small title fades into the top bar in step with the scroll (iOS).
+ * Writes only a CSS variable (0–1), so React renders nothing while scrolling.
+ */
+function useLargeTitle() {
+  const head = useRef<HTMLElement>(null);
+  const title = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const h = head.current;
+      const tt = title.current;
+      if (!h || !tt) return;
+      // Hvor mye av den store tittelen som er under linja. How much of the large title is under the bar.
+      const covered = h.getBoundingClientRect().bottom - tt.getBoundingClientRect().top;
+      const p = Math.min(1, Math.max(0, (covered - tt.offsetHeight * 0.35) / (tt.offsetHeight * 0.5)));
+      const root = h.parentElement;
+      root?.style.setProperty('--collapse', p.toFixed(3));
+      // Kanteffekten øverst vises bare når noe faktisk ligger under linja. The edge effect only shows over content.
+      root?.style.setProperty('--edge', Math.min(1, Math.max(0, window.scrollY / 24)).toFixed(3));
+    };
+    const onScroll = () => (raf ||= requestAnimationFrame(update));
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+  return { head, title };
+}
+
+/**
+ * Side med iOS-oppsett: en linje øverst med tilbake og handlinger, og en stor tittel under som ruller bort med
+ * innholdet. Page in the iOS layout: a top bar with back and actions, and a large title below it that scrolls away.
+ */
 export function Page({
   title,
   back,
   actions,
   brand,
+  shortTitle,
   children,
 }: {
   title: ReactNode;
@@ -84,44 +126,47 @@ export function Page({
   actions?: ReactNode;
   /** Liten logo og «RepGrade» over tittelen (økt og øvelsesside, synlig i skjermbilder som deles). */
   brand?: boolean;
+  /** Tittelen i linja øverst når `title` ikke er tekst. The top-bar title when `title` is not plain text. */
+  shortTitle?: string;
   children: ReactNode;
 }) {
   const navigate = useNavigate();
+  const { head, title: large } = useLargeTitle();
   return (
     <div className="mx-auto w-full max-w-xl">
-      {/* Toppen: innholdet tones bort bak tittelen, og knappene er runde glassknapper som svever (iOS 26).
-          The top: content fades away behind the title, and buttons are floating round glass buttons (iOS 26). */}
-      <header className="pt-safe scroll-edge sticky top-0 z-20" data-page-head>
-        <div className="flex min-h-14 items-center gap-2 px-3">
-          {back ? (
-            <button
-              type="button"
-              aria-label={t('Tilbake', 'Back')}
-              title={t('Tilbake', 'Back')}
-              onClick={() => navigate(-1)}
-              className="glass press grid size-11 shrink-0 place-items-center rounded-full text-ink"
-            >
-              <Icon name="back" size={22} />
-            </button>
-          ) : (
-            <span className="w-0.5" />
-          )}
-          {brand ? (
-            <div className="min-w-0 flex-1">
-              <Logo size={11} className="text-[10px] leading-none text-faint" />
-              <h1 className="truncate text-xl font-bold">{title}</h1>
-            </div>
-          ) : (
-            <h1 className="min-w-0 flex-1 truncate py-1 text-[2rem] leading-tight font-bold tracking-tight">{title}</h1>
-          )}
-          {actions && (
-            <div className="flex shrink-0 items-center gap-1.5" data-page-actions>
-              {actions}
-            </div>
-          )}
+      {/* Toppen: innholdet tones bort bak linja, og knappene er runde glassknapper som svever (iOS 26).
+          The top: content fades away behind the bar, and buttons are floating round glass buttons (iOS 26). */}
+      <header ref={head} className="pt-safe scroll-edge sticky top-0 z-20" data-page-head>
+        <div className="grid min-h-[3.25rem] grid-cols-[minmax(max-content,1fr)_minmax(0,max-content)_minmax(max-content,1fr)] items-center gap-2 px-3">
+          <div className="flex items-center">
+            {back && (
+              <button
+                type="button"
+                aria-label={t('Tilbake', 'Back')}
+                title={t('Tilbake', 'Back')}
+                onClick={() => navigate(-1)}
+                className="glass press grid size-11 shrink-0 place-items-center rounded-full text-ink"
+              >
+                <Icon name="back" size={22} />
+              </button>
+            )}
+          </div>
+          {/* Teksten kommer fra CSS (attr), så den ikke står to ganger for skjermlesere. Text via CSS, not read twice. */}
+          <div
+            aria-hidden="true"
+            data-title={typeof title === 'string' ? title : (shortTitle ?? '')}
+            className="page-compact-title type-headline pointer-events-none truncate text-center"
+          />
+          <div className="flex items-center justify-end gap-1.5" data-page-actions>
+            {actions}
+          </div>
         </div>
       </header>
-      <main className="px-3.5 pt-3 pb-[calc(var(--dock-h,9rem)+1.5rem)]">{children}</main>
+      <div ref={large} className="page-large-title px-4 pt-0.5 pb-1">
+        {brand && <Logo size={11} className="mb-0.5 text-[10px] leading-none text-faint" />}
+        <h1 className="type-large-title">{title}</h1>
+      </div>
+      <main className="px-3.5 pt-2 pb-[calc(var(--dock-h,9rem)+1.5rem)]">{children}</main>
     </div>
   );
 }
@@ -142,14 +187,18 @@ export function EmptyState({ icon, title, text, children }: { icon: IconName; ti
           <Icon name={icon} size={22} strokeWidth={1.6} />
         </span>
       </div>
-      <h2 className="text-lg font-semibold">{title}</h2>
-      {text && <p className="mt-1 max-w-xs text-muted">{text}</p>}
+      <h2 className="type-title3">{title}</h2>
+      {text && <p className="type-callout mt-1 max-w-xs text-muted">{text}</p>}
       {children && <div className="mt-6 w-full max-w-xs">{children}</div>}
     </div>
   );
 }
 
-/** Ark som glir opp fra bunnen. */
+/**
+ * Ark som glir opp fra bunnen. Det følger fingeren: dra ned fra toppen (eller fra innholdet når det er rullet helt
+ * opp) for å lukke, et raskt kast holder. A sheet that slides up from the bottom and follows the finger: drag down
+ * from its top (or from the content once scrolled to the top) to dismiss; a quick flick is enough.
+ */
 export function Sheet({
   open,
   onClose,
@@ -176,14 +225,12 @@ export function Sheet({
       unlockScroll();
     };
   }, [open]);
-  // Når arket lukkes, vises det i 180 ms til mens det glir ned (uten rolle og klikk, så det ikke er i veien).
-  const [shown, setShown] = useState(open);
+  const panel = useRef<HTMLDivElement>(null);
+  const scrim = useRef<HTMLButtonElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const { shown, handleProps, onClickCapture } = useSheetMotion({ open, onClose, panel, scrim, scroller });
+  // Mens arket glir ned, vises siste innhold (uten rolle og klikk, så det ikke er i veien).
   const last = useRef<ReactNode>(null);
-  useEffect(() => {
-    if (open) return setShown(true);
-    const id = setTimeout(() => setShown(false), 180);
-    return () => clearTimeout(id);
-  }, [open]);
   if (open) last.current = children;
   if (!open && !shown) return null;
   const closing = !open;
@@ -195,34 +242,44 @@ export function Sheet({
       aria-hidden={closing || undefined}
       aria-label={closing ? undefined : title}
     >
+      {/* Dimmet bakgrunn: arket krever svar (modal), så resten tones ned. Opasiteten følger arket. */}
       <button
+        ref={scrim}
         type="button"
         aria-label={t('Lukk', 'Close')}
         tabIndex={closing ? -1 : undefined}
-        className={`absolute inset-0 bg-black/45 ${closing ? 'fade-out' : 'animate-fade'}`}
+        className="absolute inset-0 bg-black/45"
+        style={{ opacity: 0 }}
         onClick={onClose}
       />
       {/* Arket er et svevende glassark med runde hjørner hele veien rundt, litt inn fra kantene (iOS 26).
           The sheet floats as a glass pane, rounded all round and inset from the edges (iOS 26). */}
       <div
-        className={`on-glass glass-strong relative mx-2 mb-[max(0.5rem,env(safe-area-inset-bottom))] flex w-[calc(100%-1rem)] max-w-xl ${closing ? 'sheet-out' : 'animate-sheet'} flex-col rounded-[2rem] ${
+        ref={panel}
+        onClickCapture={onClickCapture}
+        data-sheet
+        className={`on-glass glass-strong relative mx-2 mb-[max(0.5rem,env(safe-area-inset-bottom))] flex w-[calc(100%-1rem)] max-w-xl flex-col rounded-[2rem] will-change-transform ${
           tall ? 'h-[86vh]' : 'max-h-[86vh]'
         }`}
       >
-        <div className="mx-auto mt-2 h-1 w-9 rounded-full bg-faint/40" aria-hidden="true" />
-        <div className="flex items-center gap-2 px-5 pt-2 pb-2">
-          <h2 className="flex-1 text-xl font-bold">{title}</h2>
-          <button
-            type="button"
-            aria-label={t('Lukk', 'Close')}
-            title={t('Lukk', 'Close')}
-            onClick={onClose}
-            className="press grid size-9 shrink-0 place-items-center rounded-full bg-fill text-muted"
-          >
-            <Icon name="x" size={18} strokeWidth={2.4} />
-          </button>
+        <div {...handleProps} className="cursor-grab select-none active:cursor-grabbing" data-sheet-handle>
+          <div className="mx-auto mt-2 h-1 w-9 rounded-full bg-faint/40" aria-hidden="true" />
+          <div className="flex items-center gap-2 px-5 pt-2 pb-2">
+            <h2 className="type-title3 flex-1 font-bold">{title}</h2>
+            <button
+              type="button"
+              aria-label={t('Lukk', 'Close')}
+              title={t('Lukk', 'Close')}
+              onClick={onClose}
+              className="press grid size-9 shrink-0 place-items-center rounded-full bg-fill text-muted"
+            >
+              <Icon name="x" size={18} strokeWidth={2.4} />
+            </button>
+          </div>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-5">{closing ? last.current : children}</div>
+        <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5">
+          {closing ? last.current : children}
+        </div>
       </div>
     </div>
   );
@@ -425,7 +482,7 @@ export function PRBadge({ label, fresh = false, delay = 0 }: { label?: string; f
 
 export function SectionTitle({ children }: { children: ReactNode }) {
   // Seksjonsoverskrift: tydelig, i vanlig skrift (ikke små grå versaler). Section heading: clear, sentence case.
-  return <h2 className="mt-6 mb-2.5 px-1 text-xl font-bold text-ink">{children}</h2>;
+  return <h2 className="type-title3 mt-6 mb-2.5 px-1 font-bold text-ink">{children}</h2>;
 }
 
 /** Liten nøkkeltall-boks. */
@@ -479,7 +536,7 @@ export function SegmentThumb({
     <span
       aria-hidden="true"
       data-segment-thumb
-      className={`pointer-events-none absolute top-1 bottom-1 left-1 rounded-full transition-transform duration-[420ms] ease-[cubic-bezier(0.3,1.35,0.5,1)] ${className}`}
+      className={`pointer-events-none absolute top-1 bottom-1 left-1 rounded-full transition-transform duration-500 ease-(--spring) ${className}`}
       style={{
         width: `calc((100% - 0.5rem - ${(count - 1) * gap}rem) / ${count})`,
         transform: `translateX(calc(${shown} * (100% + ${gap}rem)))`,

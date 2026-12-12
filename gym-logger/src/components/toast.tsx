@@ -1,4 +1,5 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { Spring, VelocityTracker, project, rubberband } from '../lib/spring';
 import { Icon } from './Icon';
 import { t } from '../i18n';
 
@@ -47,10 +48,16 @@ export function ToastHost() {
     const t = setTimeout(() => dismiss(toast.id), toast.ms);
     return () => clearTimeout(t);
   }, [toast]);
+  const swipe = useSwipeAway(() => toast && dismiss(toast.id));
   if (!toast) return null;
   return (
     <div className="mx-auto w-full max-w-xl px-3 pb-2" role="status" aria-live="polite">
-      <div key={toast.id} className="glass on-glass flex animate-rise items-center gap-3 rounded-full py-1.5 pr-1.5 pl-5">
+      <div
+        key={toast.id}
+        ref={swipe.ref}
+        {...swipe.handlers}
+        className="glass on-glass flex animate-rise touch-none items-center gap-3 rounded-full py-1.5 pr-1.5 pl-5"
+      >
         <span className="flex-1 text-sm">{toast.message}</span>
         {toast.action && (
           <button
@@ -75,4 +82,61 @@ export function ToastHost() {
       </div>
     </div>
   );
+}
+
+/**
+ * Dra meldingen ned for å lukke den (følger fingeren, et kast holder). Drag the message down to dismiss it.
+ */
+function useSwipeAway(onAway: () => void) {
+  const ref = useRef<HTMLDivElement>(null);
+  const away = useRef(onAway);
+  away.current = onAway;
+  const spring = useRef<Spring | null>(null);
+  if (!spring.current) {
+    spring.current = new Spring(0, (y) => {
+      const el = ref.current;
+      if (!el) return;
+      el.style.transform = y ? `translate3d(0,${y}px,0)` : '';
+      el.style.opacity = String(Math.max(0, 1 - Math.max(0, y) / 90));
+    });
+  }
+  const drag = useRef<{ id: number; y: number; active: boolean } | null>(null);
+  const tracker = useRef(new VelocityTracker());
+  const handlers = {
+    onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => {
+      spring.current!.stop();
+      drag.current = { id: e.pointerId, y: e.clientY - spring.current!.value, active: false };
+      tracker.current.reset();
+    },
+    onPointerMove: (e: React.PointerEvent<HTMLDivElement>) => {
+      const d = drag.current;
+      if (!d || d.id !== e.pointerId) return;
+      const raw = e.clientY - d.y;
+      if (!d.active) {
+        if (Math.abs(raw) < 8) return;
+        d.active = true;
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }
+      const y = raw < 0 ? rubberband(raw, 60) : raw;
+      spring.current!.set(y);
+      tracker.current.add(y);
+    },
+    onPointerUp: () => {
+      const d = drag.current;
+      drag.current = null;
+      if (!d?.active) return;
+      const s = spring.current!;
+      const v = tracker.current.velocity();
+      if (s.value + project(v) > 50) s.to(120, { velocity: v, response: 0.25, onRest: () => (s.set(0), away.current()) });
+      else s.to(0, { velocity: v, response: 0.3 });
+    },
+    onPointerCancel: () => {
+      drag.current = null;
+      spring.current!.to(0);
+    },
+    onClickCapture: (e: React.MouseEvent) => {
+      if (spring.current!.value !== 0) e.stopPropagation();
+    },
+  };
+  return { ref, handlers };
 }
