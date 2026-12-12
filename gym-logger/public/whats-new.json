@@ -1,42 +1,61 @@
 {
-  "version": "2.16.0",
+  "version": "2.16.1",
   "headline": {
-    "nb": "RepGrade 2.16: Flytende",
-    "en": "RepGrade 2.16: Fluid"
+    "nb": "RepGrade 2.16.1: Jevnere",
+    "en": "RepGrade 2.16.1: Smoother"
   },
   "items": [
     {
       "icon": "sparkle",
-      "nb": "Alt som beveger seg, følger nå fysikk i stedet for faste tider. Det starter der det er, tar med seg farten din og kan stoppes midt i",
-      "en": "Everything that moves now follows physics instead of fixed timings. It starts where it is, keeps your speed and can be stopped midway"
-    },
-    {
-      "icon": "x",
-      "nb": "Dra et ark ned for å lukke det, fra toppen eller fra innholdet når du er helt øverst. Et raskt kast holder",
-      "en": "Drag a sheet down to close it, from its top or from the content when scrolled to the top. A quick flick is enough"
-    },
-    {
-      "icon": "home",
-      "nb": "Dra glasslinsen i menyen nederst mellom fanene for å bytte side",
-      "en": "Drag the glass lens in the bottom menu between tabs to switch pages"
+      "nb": "Alle animasjoner går jevnt igjen på iPhone. Bevegelsene tegnes nå av telefonens grafikkbrikke, også når appen jobber med noe annet",
+      "en": "All animations run smoothly again on iPhone. Motion is now drawn by the phone’s graphics chip, even while the app is busy"
     },
     {
       "icon": "list",
-      "nb": "Store titler: tittelen ruller bort og kommer igjen som en liten tittel øverst",
-      "en": "Large titles: the title scrolls away and returns as a small title at the top"
-    },
-    {
-      "icon": "check",
-      "nb": "Sveip et sett raskt til venstre for å slette, og dra meldinger nederst ned for å lukke dem",
-      "en": "Flick a set left to delete it, and drag messages at the bottom down to dismiss them"
-    },
-    {
-      "icon": "user",
-      "nb": "Følger telefonens innstillinger for redusert bevegelse, redusert gjennomsiktighet og økt kontrast",
-      "en": "Follows your phone settings for reduced motion, reduced transparency and increased contrast"
+      "nb": "Rulling er lettere for telefonen: den lille tittelen øverst tones inn uten ekstra arbeid for hver bilde",
+      "en": "Scrolling is lighter on your phone: the small title at the top fades in without extra work on every frame"
     }
   ],
   "history": [
+    {
+      "version": "2.16.0",
+      "headline": {
+        "nb": "RepGrade 2.16: Flytende",
+        "en": "RepGrade 2.16: Fluid"
+      },
+      "items": [
+        {
+          "icon": "sparkle",
+          "nb": "Alt som beveger seg, følger nå fysikk i stedet for faste tider. Det starter der det er, tar med seg farten din og kan stoppes midt i",
+          "en": "Everything that moves now follows physics instead of fixed timings. It starts where it is, keeps your speed and can be stopped midway"
+        },
+        {
+          "icon": "x",
+          "nb": "Dra et ark ned for å lukke det, fra toppen eller fra innholdet når du er helt øverst. Et raskt kast holder",
+          "en": "Drag a sheet down to close it, from its top or from the content when scrolled to the top. A quick flick is enough"
+        },
+        {
+          "icon": "home",
+          "nb": "Dra glasslinsen i menyen nederst mellom fanene for å bytte side",
+          "en": "Drag the glass lens in the bottom menu between tabs to switch pages"
+        },
+        {
+          "icon": "list",
+          "nb": "Store titler: tittelen ruller bort og kommer igjen som en liten tittel øverst",
+          "en": "Large titles: the title scrolls away and returns as a small title at the top"
+        },
+        {
+          "icon": "check",
+          "nb": "Sveip et sett raskt til venstre for å slette, og dra meldinger nederst ned for å lukke dem",
+          "en": "Flick a set left to delete it, and drag messages at the bottom down to dismiss them"
+        },
+        {
+          "icon": "user",
+          "nb": "Følger telefonens innstillinger for redusert bevegelse, redusert gjennomsiktighet og økt kontrast",
+          "en": "Follows your phone settings for reduced motion, reduced transparency and increased contrast"
+        }
+      ]
+    },
     {
       "version": "2.15.1",
       "headline": {

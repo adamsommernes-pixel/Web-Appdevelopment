@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SPRINGS, VelocityTracker, nearest, project, rubberband, stepSpring } from './spring';
+import { SPRINGS, VelocityTracker, nearest, project, rubberband, sampleSpring, stepSpring } from './spring';
 
 function settle(cfg = SPRINGS.default, v0 = 0) {
   let x = 0;
@@ -74,5 +74,27 @@ describe('gesture helpers', () => {
   it('finds the nearest snap point', () => {
     expect(nearest(130, [0, 100, 200])).toBe(100);
     expect(nearest(-40, [0, 100])).toBe(0);
+  });
+});
+
+describe('sampled spring path (played as compositor keyframes)', () => {
+  it('starts at the current value, ends exactly on target, at 60 points a second', () => {
+    const { values, velocities } = sampleSpring(300, 0, 0, SPRINGS.default);
+    expect(values[0]).toBe(300);
+    expect(values.at(-1)).toBe(0);
+    expect(velocities.at(-1)).toBe(0);
+    // Omtrent et halvt sekund for en kritisk dempet fjær med respons 0.35. About half a second.
+    expect(values.length).toBeGreaterThan(20);
+    expect(values.length).toBeLessThan(50);
+  });
+
+  it('keeps the release velocity in the first frames', () => {
+    const still = sampleSpring(0, 0, 100, SPRINGS.default).values[1];
+    const flung = sampleSpring(0, 3000, 100, SPRINGS.default).values[1];
+    expect(flung).toBeGreaterThan(still);
+  });
+
+  it('has a single frame when already at rest on target', () => {
+    expect(sampleSpring(5, 0, 5, SPRINGS.default).values).toEqual([5, 5]);
   });
 });

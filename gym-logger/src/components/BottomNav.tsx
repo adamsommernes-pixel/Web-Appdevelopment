@@ -176,7 +176,7 @@ function useLens(index: number, count: number, go: (i: number) => void) {
     spring.current = new Spring(0, (x, v) => {
       // Strekk etter farten (bevegelsesuskarphet i det små). Stretch with speed, a small motion blur.
       const s = Math.min(Math.abs(v) / 2600, 0.22);
-      if (el.current) el.current.style.transform = `translate3d(${x}px,0,0) scale(${1 + s},${1 - s * 0.45})`;
+      return [[el.current, { transform: `translate3d(${x.toFixed(2)}px,0,0) scale(${(1 + s).toFixed(4)},${(1 - s * 0.45).toFixed(4)})` }]];
     });
   }
   const last = useRef(index);
@@ -186,7 +186,7 @@ function useLens(index: number, count: number, go: (i: number) => void) {
     const s = spring.current!;
     if (index < 0 || drag.current?.active) return;
     const x = index * slot();
-    if (last.current < 0 || !el.current?.style.transform) s.set(x);
+    if (last.current < 0 || !el.current?.style.transform || el.current.style.transform === 'none') s.set(x);
     else if (s.target !== x) s.to(x, { damping: 1, response: 0.38 });
     last.current = index;
   });

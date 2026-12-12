@@ -73,37 +73,51 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
 }
 
 /**
- * Når den store tittelen har rullet bort, tones en liten tittel inn i linja øverst, i takt med fingeren (iOS).
- * Skriver bare en CSS-variabel (0–1), så React tegner ingenting mens du ruller.
- * Once the large title has scrolled away, a small title fades into the top bar in step with the scroll (iOS).
- * Writes only a CSS variable (0–1), so React renders nothing while scrolling.
+ * Når den store tittelen har rullet bort, tones en liten tittel inn i linja øverst (iOS). Rullingen gjør bare et
+ * billig tall-sjekk; stilen endres kun når en grense passeres (et data-attributt), og selve toningen er en CSS-
+ * overgang som grafikkbrikken kjører. Once the large title has scrolled away, a small title fades into the top bar
+ * (iOS). Scrolling only does a cheap number check; styles change only when a threshold is crossed (a data
+ * attribute), and the fade itself is a CSS transition run by the compositor.
  */
 function useLargeTitle() {
   const head = useRef<HTMLElement>(null);
   const title = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let raf = 0;
-    const update = () => {
-      raf = 0;
+    // Hvor langt det må rulles før tittelen er under linja, målt én gang (og ved ny størrelse).
+    // How far to scroll before the title is under the bar, measured once (and on resize).
+    let at = 0;
+    let edge: boolean | null = null;
+    let collapsed: boolean | null = null;
+    const measure = () => {
       const h = head.current;
       const tt = title.current;
       if (!h || !tt) return;
-      // Hvor mye av den store tittelen som er under linja. How much of the large title is under the bar.
-      const covered = h.getBoundingClientRect().bottom - tt.getBoundingClientRect().top;
-      const p = Math.min(1, Math.max(0, (covered - tt.offsetHeight * 0.35) / (tt.offsetHeight * 0.5)));
-      const root = h.parentElement;
-      root?.style.setProperty('--collapse', p.toFixed(3));
-      // Kanteffekten øverst vises bare når noe faktisk ligger under linja. The edge effect only shows over content.
-      root?.style.setProperty('--edge', Math.min(1, Math.max(0, window.scrollY / 24)).toFixed(3));
+      at = tt.getBoundingClientRect().top + window.scrollY - h.offsetHeight + tt.offsetHeight * 0.6;
+    };
+    const update = () => {
+      raf = 0;
+      const h = head.current;
+      if (!h) return;
+      const y = window.scrollY;
+      const e = y > 2;
+      const c = y > at;
+      if (e !== edge) h.toggleAttribute('data-edge', (edge = e));
+      if (c !== collapsed) h.parentElement?.toggleAttribute('data-collapsed', (collapsed = c));
     };
     const onScroll = () => (raf ||= requestAnimationFrame(update));
+    const onResize = () => {
+      measure();
+      onScroll();
+    };
+    measure();
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
     };
   }, []);
   return { head, title };
@@ -536,7 +550,7 @@ export function SegmentThumb({
     <span
       aria-hidden="true"
       data-segment-thumb
-      className={`pointer-events-none absolute top-1 bottom-1 left-1 rounded-full transition-transform duration-500 ease-(--spring) ${className}`}
+      className={`pointer-events-none absolute top-1 bottom-1 left-1 rounded-full transition-transform duration-[380ms] ease-(--spring) ${className}`}
       style={{
         width: `calc((100% - 0.5rem - ${(count - 1) * gap}rem) / ${count})`,
         transform: `translateX(calc(${shown} * (100% + ${gap}rem)))`,
