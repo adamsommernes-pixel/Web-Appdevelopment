@@ -291,7 +291,7 @@ export function Onboarding({ user }: { user: AuthUser }) {
 function Step({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
     <section className="pt-6">
-      <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
+      <h1 className="type-title1">{title}</h1>
       <p className="mt-2 mb-8 text-muted">{text}</p>
       {children}
     </section>
