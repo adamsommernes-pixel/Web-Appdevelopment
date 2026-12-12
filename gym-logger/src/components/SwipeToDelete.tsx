@@ -26,10 +26,10 @@ export function SwipeToDelete({ children, onDelete }: { children: ReactNode; onD
   const tracker = useRef(new VelocityTracker());
   const spring = useRef<Spring | null>(null);
   if (!spring.current) {
-    spring.current = new Spring(0, (x) => {
-      if (row.current) row.current.style.transform = x ? `translate3d(${x}px,0,0)` : '';
-      if (back.current) back.current.style.opacity = x < -0.5 ? '1' : '0';
-    });
+    spring.current = new Spring(0, (x) => [
+      [row.current, { transform: x ? `translate3d(${x}px,0,0)` : 'none' }],
+      [back.current, { opacity: x < -0.5 ? '1' : '0' }],
+    ]);
   }
   useEffect(() => () => spring.current?.stop(), []);
 
