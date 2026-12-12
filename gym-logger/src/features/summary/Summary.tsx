@@ -91,7 +91,7 @@ export function Summary() {
             className="mt-2 flex items-center gap-2 text-left"
             aria-label={`${t('Endre tittel', 'Change title')}: ${workout.name}`}
           >
-            <h1 className="text-3xl font-bold tracking-tight">{workout.name}</h1>
+            <h1 className="type-title1">{workout.name}</h1>
             <Icon name="edit" size={18} className="text-faint" />
           </button>
           {prSets.length > 0 && <p className="mt-1 text-mark-strong">{prText(prSets.length)}</p>}
