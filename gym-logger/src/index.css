@@ -66,13 +66,13 @@
   --font-brand: 'Space Grotesk', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   /* 2.16: alt som glir, bruker fjærkurver (se --spring under). 2.16: everything that slides uses spring curves. */
-  --animate-pop: pop 650ms var(--spring-bounce);
+  --animate-pop: pop 380ms var(--spring-bounce);
   /* Stempel: trykkes ned i papiret med et lite vipp. Stamp: pressed into the page with a slight tilt. */
   --animate-stamp: stamp 320ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
   --animate-plate: plate 380ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
-  --animate-sheet: sheet 500ms var(--spring);
+  --animate-sheet: sheet 380ms var(--spring);
   --animate-fade: fade 200ms ease-out;
-  --animate-rise: rise 500ms var(--spring) both;
+  --animate-rise: rise 420ms var(--spring) both;
 
   @keyframes pop {
     0% {
@@ -173,95 +173,16 @@
  */
 :root {
   /*
-   * Fjærkurver (2.16), regnet ut fra samme fjær som src/lib/spring.ts og skrevet som CSS linear(). Uten sprett
-   * (dempingsgrad 1) for det meste; litt sprett bare for feiring. Eldre nettlesere faller tilbake til «ease».
-   * Spring curves (2.16), sampled from the same spring as src/lib/spring.ts as CSS linear(). No bounce (damping 1)
-   * for nearly everything; a little bounce only for celebrations. Older browsers fall back to 'ease'.
+   * Fjærkurver (2.16.1) som cubic-bezier. Safari kjører CSS linear() på hovedtråden (WebKit bug 312407), så alt
+   * hakket; cubic-bezier kjøres av grafikkbrikken. Kurvene ligger tett på en kritisk dempet fjær (ingen sprett),
+   * og --spring-bounce har litt sprett for feiring.
+   * Spring curves (2.16.1) as cubic-bezier. Safari runs CSS linear() on the main thread (WebKit bug 312407), which
+   * made everything stutter; cubic-bezier runs on the compositor. Close to a critically damped spring (no bounce);
+   * --spring-bounce has a little bounce for celebrations.
    */
-  /* Dempingsgrad 1, respons 0.35 s; bruk 500 ms. Damping 1, response 0.35 s; use with 500 ms. */
-  --spring: linear(
-    0,
-    0.057,
-    0.1773,
-    0.3118,
-    0.4445,
-    0.5616,
-    0.6577,
-    0.7378,
-    0.8012,
-    0.8496,
-    0.8877,
-    0.9167,
-    0.938,
-    0.9544,
-    0.9666,
-    0.9754,
-    0.9821,
-    0.987,
-    0.9905,
-    0.9931,
-    0.995,
-    0.9964,
-    0.9974,
-    0.9981,
-    1
-  );
-  /* Dempingsgrad 1, respons 0.25 s; bruk 360 ms. Damping 1, response 0.25 s; use with 360 ms. */
-  --spring-snappy: linear(
-    0,
-    0.0937,
-    0.2701,
-    0.4485,
-    0.5997,
-    0.7172,
-    0.8041,
-    0.8663,
-    0.9098,
-    0.9397,
-    0.96,
-    0.9736,
-    0.9827,
-    0.9887,
-    0.9926,
-    0.9952,
-    0.9969,
-    0.998,
-    1
-  );
-  /* Dempingsgrad 0.75, respons 0.4 s; bruk 650 ms. Damping 0.75, response 0.4 s; use with 650 ms. */
-  --spring-bounce: linear(
-    0,
-    0.0514,
-    0.1667,
-    0.3102,
-    0.4611,
-    0.5977,
-    0.7156,
-    0.8137,
-    0.8877,
-    0.9422,
-    0.9808,
-    1.005,
-    1.0192,
-    1.026,
-    1.0277,
-    1.0262,
-    1.0229,
-    1.0189,
-    1.0149,
-    1.011,
-    1.0078,
-    1.0051,
-    1.003,
-    1.0016,
-    1.0005,
-    0.9998,
-    0.9995,
-    0.9993,
-    0.9992,
-    0.9993,
-    1
-  );
+  --spring: cubic-bezier(0.2, 0.85, 0.25, 1);
+  --spring-snappy: cubic-bezier(0.25, 0.9, 0.3, 1);
+  --spring-bounce: cubic-bezier(0.3, 1.35, 0.55, 1);
 
   /*
    * Sporing (bokstavavstand) etter størrelse, som Apples typografi: store titler strammere, brødtekst nær 0.
@@ -457,7 +378,7 @@
  */
 @utility press {
   transition:
-    transform 360ms var(--spring-snappy),
+    transform 280ms var(--spring-snappy),
     background-color 150ms ease;
   &:active {
     transform: scale(0.97);
@@ -747,10 +668,10 @@ select {
   }
 }
 .page-forward {
-  animation: page-forward 420ms var(--spring) backwards;
+  animation: page-forward 300ms var(--spring) backwards;
 }
 .page-back {
-  animation: page-back 420ms var(--spring) backwards;
+  animation: page-back 300ms var(--spring) backwards;
 }
 .page-fade {
   animation: page-fade 160ms ease-out backwards;
@@ -819,7 +740,7 @@ select {
   animation: nav-pill-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
 .nav-icon-in {
-  animation: nav-icon-in 650ms var(--spring-bounce) both;
+  animation: nav-icon-in 360ms var(--spring-bounce) both;
 }
 
 /* Egne små animasjoner per fane når den velges: Historikk spoler tilbake, Fremgang tegner grafen, Hjem hopper.
@@ -875,7 +796,7 @@ select {
 }
 .gear-in:active > svg {
   transform: rotate(45deg);
-  transition: transform 360ms var(--spring-snappy);
+  transition: transform 280ms var(--spring-snappy);
 }
 
 /* Rad i en gruppert liste: lyser opp med en gang ved trykk og tones tilbake. A grouped-list row: instant highlight
@@ -884,7 +805,7 @@ select {
   transition: background-color 220ms ease;
 }
 .press-row > * {
-  transition: transform 360ms var(--spring-snappy);
+  transition: transform 280ms var(--spring-snappy);
 }
 .press-row:active {
   background-color: var(--color-raised);
@@ -1245,18 +1166,26 @@ body {
 }
 
 /* Stor tittel som ruller bort, og liten tittel som tones inn i linja (Page). Large title scrolls away; small fades in. */
+[data-page-head].scroll-edge::before {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+[data-page-head][data-edge].scroll-edge::before {
+  opacity: 1;
+}
 .page-compact-title {
-  opacity: var(--collapse, 0);
-  transform: translateY(calc((1 - var(--collapse, 0)) * 6px));
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 200ms ease,
+    transform 280ms var(--spring);
 }
 .page-compact-title::after {
   content: attr(data-title);
 }
-[data-page-head].scroll-edge::before {
-  opacity: var(--edge, 1);
-}
-.page-large-title {
-  opacity: calc(1 - var(--collapse, 0) * 0.7);
+[data-collapsed] .page-compact-title {
+  opacity: 1;
+  transform: none;
 }
 
 /*

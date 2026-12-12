@@ -32,12 +32,10 @@ export function useSheetMotion({
   // Fjæra flytter arket og demper bakgrunnen i samme ramme. The spring moves the sheet and dims the scrim together.
   const spring = useRef<Spring | null>(null);
   if (!spring.current) {
-    spring.current = new Spring(0, (y) => {
-      const p = panel.current;
-      if (p) p.style.transform = y ? `translate3d(0,${y}px,0)` : '';
-      const s = scrim.current;
-      if (s) s.style.opacity = String(clamp(1 - y / (height.current || 1), 0, 1));
-    });
+    spring.current = new Spring(0, (y) => [
+      [panel.current, { transform: y ? `translate3d(0,${y}px,0)` : 'none' }],
+      [scrim.current, { opacity: String(clamp(1 - y / (height.current || 1), 0, 1)) }],
+    ]);
   }
   // Høyden måles når den trengs (innholdet kan ha endret seg). Height is measured when needed.
   const measure = useCallback(() => (height.current = panel.current?.offsetHeight || 0), [panel]);

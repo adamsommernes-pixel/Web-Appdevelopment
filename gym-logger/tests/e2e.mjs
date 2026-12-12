@@ -1491,9 +1491,9 @@ try {
   await page.evaluate(() => localStorage.setItem('repgrade-seen-version', '1.3.0'));
   await page.reload();
   await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.16' }).waitFor();
+  await page.getByText('Versjon 2.16.0').waitFor();
   await page.getByText('Versjon 2.15.1').waitFor();
-  await page.getByText('Versjon 2.15.0').waitFor();
-  assert.equal(await page.getByText('Versjon 2.14.0').count(), 0, 'høyst tre versjoner vises');
+  assert.equal(await page.getByText('Versjon 2.15.0').count(), 0, 'høyst tre versjoner vises');
   await page
     .getByRole('dialog')
     .getByText(/Dra et ark ned for å lukke det/)

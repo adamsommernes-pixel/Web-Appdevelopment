@@ -50,42 +50,115 @@ export function stepSpring(x: number, v: number, target: number, dt: number, cfg
   return [x, v];
 }
 
+/** Stiler per element for én verdi av fjæra. Styles per element for one value of the spring. */
+export type SpringRender = (value: number, velocity: number) => Array<[HTMLElement | null | undefined, Record<string, string>]>;
+
+const FPS = 60;
+
+/**
+ * Regner ut hele fjærbanen på forhånd (60 punkter i sekundet) fra en posisjon og fart. Samples the whole spring
+ * path ahead of time (60 points a second) from a position and velocity.
+ */
+export function sampleSpring(from: number, velocity: number, target: number, cfg: Required<SpringConfig>, precision = 0.5) {
+  const values = [from];
+  const velocities = [velocity];
+  let x = from;
+  let v = velocity;
+  for (let i = 0; i < FPS * 3; i++) {
+    [x, v] = stepSpring(x, v, target, 1 / FPS, cfg);
+    if (Math.abs(x - target) < precision && Math.abs(v) < precision * 10) break;
+    values.push(x);
+    velocities.push(v);
+  }
+  values.push(target);
+  velocities.push(0);
+  return { values, velocities };
+}
+
 /**
  * En verdi som drives av en fjær. `to()` kan kalles når som helst: den fortsetter fra nåværende posisjon og fart,
- * så bevegelsen aldri hopper. A value driven by a spring; `to()` can be called at any time and carries on from the
- * current position and velocity, so motion never jumps.
+ * så bevegelsen aldri hopper.
+ *
+ * Ytelse (2.16.1): fjærbanen regnes ut på forhånd og spilles av som nøkkelbilder med Web Animations, slik at
+ * telefonens grafikkbrikke (compositor) tegner den, ikke JavaScript. Da går den jevnt i 60/120 bilder i sekundet selv
+ * når appen samtidig tegner en ny side. Mens fingeren drar, skrives stilen direkte (1:1).
+ *
+ * A value driven by a spring; `to()` can be called at any time and carries on from the current position and
+ * velocity. Performance (2.16.1): the path is sampled ahead and played as Web Animations keyframes, so the
+ * compositor runs it rather than JavaScript, staying smooth while the app renders a new page. While the finger
+ * drags, styles are written directly (1:1).
  */
 export class Spring {
-  value: number;
-  /** Fart i enheter per sekund. Velocity in units per second. */
-  velocity = 0;
+  private base: number;
+  private baseVelocity = 0;
   target: number;
-  private cfg: Required<SpringConfig> = SPRINGS.default;
-  private raf = 0;
-  private last = 0;
+  private path: { values: number[]; velocities: number[] } | null = null;
+  private anims: Animation[] = [];
+  private started = 0;
+  private restTimer: ReturnType<typeof setTimeout> | null = null;
   private onRest?: () => void;
 
   constructor(
     value: number,
-    private onUpdate: (value: number, velocity: number) => void,
+    private render: SpringRender,
     /** Hvor nær målet regnes som framme. How close counts as arrived. */
     private precision = 0.5,
   ) {
-    this.value = value;
+    this.base = value;
     this.target = value;
   }
 
   get running() {
-    return this.raf !== 0;
+    return this.path !== null;
+  }
+
+  /** Posisjonen på skjermen akkurat nå (også midt i en animasjon). The on-screen value right now. */
+  get value(): number {
+    return this.sample()[0];
+  }
+
+  /** Fart i enheter per sekund akkurat nå. Velocity in units per second right now. */
+  get velocity(): number {
+    return this.sample()[1];
+  }
+
+  set velocity(v: number) {
+    if (!this.path) this.baseVelocity = v;
+  }
+
+  private sample(): [number, number] {
+    const p = this.path;
+    if (!p) return [this.base, this.baseVelocity];
+    const ms = this.anims[0]?.currentTime;
+    const t = typeof ms === 'number' ? ms : performance.now() - this.started;
+    const f = Math.max(0, (t / 1000) * FPS);
+    const i = Math.floor(f);
+    if (i >= p.values.length - 1) return [p.values[p.values.length - 1], 0];
+    const k = f - i;
+    return [p.values[i] + (p.values[i + 1] - p.values[i]) * k, p.velocities[i] + (p.velocities[i + 1] - p.velocities[i]) * k];
+  }
+
+  private paint(value: number, velocity: number) {
+    for (const [el, style] of this.render(value, velocity)) if (el) Object.assign(el.style, style);
+  }
+
+  private clear() {
+    for (const a of this.anims) a.cancel();
+    this.anims = [];
+    this.path = null;
+    if (this.restTimer) clearTimeout(this.restTimer);
+    this.restTimer = null;
   }
 
   /** Hopp rett dit, uten bevegelse (f.eks. mens fingeren drar). Jump there with no motion (e.g. while dragging). */
   set(value: number, velocity = 0) {
-    this.stop();
-    this.value = value;
+    this.onRest = undefined;
+    // Skriv stilen før animasjonen fjernes, så ingenting blinker. Write the style before removing the animation.
+    this.paint(value, velocity);
+    this.clear();
+    this.base = value;
+    this.baseVelocity = velocity;
     this.target = value;
-    this.velocity = velocity;
-    this.onUpdate(value, velocity);
   }
 
   /**
@@ -93,43 +166,47 @@ export class Spring {
    * den rett til målet. Spring to `target`; `velocity` overrides the current velocity (the finger's at release).
    */
   to(target: number, opts: SpringConfig & { velocity?: number; onRest?: () => void } = {}) {
+    const [from, v0] = this.sample();
+    const velocity = opts.velocity ?? v0;
+    const cfg = { ...SPRINGS.default, ...pick(opts) };
+    this.set(from, velocity);
     this.target = target;
-    this.cfg = { ...SPRINGS.default, ...pick(opts) };
-    if (opts.velocity !== undefined) this.velocity = opts.velocity;
     this.onRest = opts.onRest;
-    if (prefersReducedMotion() || typeof requestAnimationFrame !== 'function') {
+    const path = sampleSpring(from, velocity, target, cfg, this.precision);
+    const canAnimate = typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function';
+    if (prefersReducedMotion() || !canAnimate || path.values.length <= 2) {
       this.set(target);
+      this.onRest = opts.onRest;
       return this.rest();
     }
-    if (!this.raf) {
-      this.last = performance.now();
-      this.raf = requestAnimationFrame(this.tick);
-    }
+    const duration = ((path.values.length - 1) * 1000) / FPS;
+    const frames = path.values.map((v, i) => this.render(v, path.velocities[i]));
+    this.path = path;
+    this.started = performance.now();
+    this.anims = frames[0].flatMap(([el], j) =>
+      el
+        ? [
+            el.animate(
+              frames.map((f) => f[j][1]),
+              { duration, easing: 'linear', fill: 'forwards' },
+            ),
+          ]
+        : [],
+    );
+    // Ferdig: skriv sluttstilen og ta bort animasjonen. Done: commit the end style and drop the animation.
+    this.restTimer = setTimeout(() => {
+      const cb = this.onRest;
+      this.set(target);
+      this.onRest = cb;
+      this.rest();
+    }, duration + 20);
   }
 
   /** Stopp der den er nå (gripes av fingeren). Stop where it is now (grabbed by the finger). */
   stop() {
-    if (this.raf) cancelAnimationFrame(this.raf);
-    this.raf = 0;
-    this.onRest = undefined;
+    const [v, vel] = this.sample();
+    this.set(v, vel);
   }
-
-  private tick = (now: number) => {
-    // Maks 64 ms per ramme: en fane i bakgrunnen skal ikke gi et kjempehopp. Cap a frame at 64 ms.
-    const dt = Math.min(0.064, Math.max(0, (now - this.last) / 1000));
-    this.last = now;
-    [this.value, this.velocity] = stepSpring(this.value, this.velocity, this.target, dt, this.cfg);
-    const settled = Math.abs(this.value - this.target) < this.precision && Math.abs(this.velocity) < this.precision * 10;
-    if (settled) {
-      this.value = this.target;
-      this.velocity = 0;
-      this.raf = 0;
-      this.onUpdate(this.value, 0);
-      return this.rest();
-    }
-    this.onUpdate(this.value, this.velocity);
-    this.raf = requestAnimationFrame(this.tick);
-  };
 
   private rest() {
     const cb = this.onRest;

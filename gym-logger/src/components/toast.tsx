@@ -93,12 +93,9 @@ function useSwipeAway(onAway: () => void) {
   away.current = onAway;
   const spring = useRef<Spring | null>(null);
   if (!spring.current) {
-    spring.current = new Spring(0, (y) => {
-      const el = ref.current;
-      if (!el) return;
-      el.style.transform = y ? `translate3d(0,${y}px,0)` : '';
-      el.style.opacity = String(Math.max(0, 1 - Math.max(0, y) / 90));
-    });
+    spring.current = new Spring(0, (y) => [
+      [ref.current, { transform: y ? `translate3d(0,${y}px,0)` : 'none', opacity: String(Math.max(0, 1 - Math.max(0, y) / 90)) }],
+    ]);
   }
   const drag = useRef<{ id: number; y: number; active: boolean } | null>(null);
   const tracker = useRef(new VelocityTracker());
