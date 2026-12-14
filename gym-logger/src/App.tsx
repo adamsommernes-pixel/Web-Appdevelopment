@@ -20,6 +20,7 @@ import { LevelHost } from './components/levelUp';
 import { PageTransition } from './components/PageTransition';
 import { AfterUpdateNews } from './components/AfterUpdate';
 import { PushPrompt } from './components/PushPrompt';
+import { WindDownNotice } from './features/home/WindDown';
 import { BottomNav } from './components/BottomNav';
 import { SessionBar } from './components/SessionBar';
 import { Dock } from './components/Dock';
@@ -201,6 +202,7 @@ function SignedIn({ user }: { user: AuthUser }) {
       <AfterUpdateNews />
       <AccountTypePrompt />
       <CaloriesPrompt />
+      <WindDownNotice />
       {socialMode && socialAvailable(user) && (
         <>
           {/* Utestengt fra Sosialt: advarselen låser appen til den er lest, og alt sosialt i bakgrunnen står. */}

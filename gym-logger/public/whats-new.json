@@ -1,22 +1,41 @@
 {
-  "version": "2.16.1",
+  "version": "2.17.0",
   "headline": {
-    "nb": "RepGrade 2.16.1: Jevnere",
-    "en": "RepGrade 2.16.1: Smoother"
+    "nb": "RepGrade utvikles ikke lenger",
+    "en": "RepGrade is no longer being developed"
   },
   "items": [
     {
-      "icon": "sparkle",
-      "nb": "Alle animasjoner går jevnt igjen på iPhone. Bevegelsene tegnes nå av telefonens grafikkbrikke, også når appen jobber med noe annet",
-      "en": "All animations run smoothly again on iPhone. Motion is now drawn by the phone’s graphics chip, even while the app is busy"
+      "icon": "info",
+      "nb": "Appen blir liggende ute og du kan fortsatt bruke den, men det kommer sjelden oppdateringer, og vi kan ikke love at alt fungerer knirkefritt",
+      "en": "The app stays online and you can keep using it, but updates will be rare and we can't promise everything will run smoothly"
     },
     {
-      "icon": "list",
-      "nb": "Rulling er lettere for telefonen: den lille tittelen øverst tones inn uten ekstra arbeid for hver bilde",
-      "en": "Scrolling is lighter on your phone: the small title at the top fades in without extra work on every frame"
+      "icon": "download",
+      "nb": "Ta gjerne en backup av treningen din under Profil → Innstillinger → Data og backup",
+      "en": "We recommend downloading a backup of your training under Profile → Settings → Data and backup"
     }
   ],
   "history": [
+    {
+      "version": "2.16.1",
+      "headline": {
+        "nb": "RepGrade 2.16.1: Jevnere",
+        "en": "RepGrade 2.16.1: Smoother"
+      },
+      "items": [
+        {
+          "icon": "sparkle",
+          "nb": "Alle animasjoner går jevnt igjen på iPhone. Bevegelsene tegnes nå av telefonens grafikkbrikke, også når appen jobber med noe annet",
+          "en": "All animations run smoothly again on iPhone. Motion is now drawn by the phone’s graphics chip, even while the app is busy"
+        },
+        {
+          "icon": "list",
+          "nb": "Rulling er lettere for telefonen: den lille tittelen øverst tones inn uten ekstra arbeid for hver bilde",
+          "en": "Scrolling is lighter on your phone: the small title at the top fades in without extra work on every frame"
+        }
+      ]
+    },
     {
       "version": "2.16.0",
       "headline": {
