@@ -44,6 +44,8 @@ await ctx.addInitScript(() => {
   // Hovedflyten kjøres på norsk; den engelske har egen kontekst lenger ned.
   if (!sessionStorage.getItem('lang-set')) {
     localStorage.setItem('gym-lang', 'nb');
+    // Avviklingsbeskjeden testes for seg lenger ned. The wind-down popup is tested on its own below.
+    localStorage.setItem('repgrade-wind-down-seen', 'e2e');
     sessionStorage.setItem('lang-set', '1');
   }
   window.__wakeLocks = 0;
@@ -1486,14 +1488,18 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.16' }).count(), 0, 'ingen nyheter på ny telefon');
+  assert.equal(
+    await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade utvikles ikke lenger' }).count(),
+    0,
+    'ingen nyheter på ny telefon',
+  );
   // Oppdatert fra 1.3.0: nyhetene for de siste versjonene (opptil 3) vises, gruppert per versjon, med den nyeste som overskrift
   await page.evaluate(() => localStorage.setItem('repgrade-seen-version', '1.3.0'));
   await page.reload();
-  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.16' }).waitFor();
+  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade utvikles ikke lenger' }).waitFor();
+  await page.getByText('Versjon 2.16.1').waitFor();
   await page.getByText('Versjon 2.16.0').waitFor();
-  await page.getByText('Versjon 2.15.1').waitFor();
-  assert.equal(await page.getByText('Versjon 2.15.0').count(), 0, 'høyst tre versjoner vises');
+  assert.equal(await page.getByText('Versjon 2.15.1').count(), 0, 'høyst tre versjoner vises');
   await page
     .getByRole('dialog')
     .getByText(/Dra et ark ned for å lukke det/)
@@ -1504,7 +1510,28 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.16' }).count(), 0, 'nyhetene vises bare én gang');
+  assert.equal(
+    await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade utvikles ikke lenger' }).count(),
+    0,
+    'nyhetene vises bare én gang',
+  );
+
+  // 6c. Avvikling: popup én gang per enhet, og en fast beskjed på Hjem som ikke kan lukkes.
+  // Wind-down: one-time popup per device, and a permanent Home banner without a close button.
+  await page.evaluate(() => localStorage.removeItem('repgrade-wind-down-seen'));
+  await page.reload();
+  await page.getByRole('dialog', { name: 'RepGrade utvikles ikke lenger' }).waitFor();
+  await shot('avvikling-popup');
+  await page.getByRole('dialog').getByRole('button', { name: 'Skjønner' }).click();
+  await page.reload();
+  await page.getByRole('navigation').first().waitFor();
+  await page.waitForTimeout(800);
+  assert.equal(await page.getByRole('dialog').count(), 0, 'avviklingspopupen vises bare én gang');
+  await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
+  const windDown = page.locator('[data-wind-down]');
+  await windDown.getByRole('heading', { name: 'RepGrade utvikles ikke lenger' }).waitFor();
+  assert.equal(await windDown.getByRole('button', { name: /Lukk/ }).count(), 0, 'beskjeden på Hjem kan ikke lukkes');
+  await shot('avvikling-hjem');
 
   // 7. Fremgang og øvelse
   await page.getByRole('navigation').getByRole('link', { name: 'Fremgang' }).click();
@@ -2364,6 +2391,7 @@ try {
 
   // 13. Engelsk: velg English på velkomstsiden, lag konto, logg knebøy, bytt tilbake til norsk
   const en = await browser.newContext({ ...devices['iPhone 13'], locale: 'nb-NO' });
+  await en.addInitScript(() => localStorage.setItem('repgrade-wind-down-seen', 'e2e'));
   const ep = await en.newPage();
   ep.on('pageerror', (e) => errors.push(e.message));
   const ebtn = (name, opts = {}) => ep.getByRole('button', { name, ...opts });
