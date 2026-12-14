@@ -16,6 +16,7 @@ import { dateShort, duration, isLongAgo, num, toDisplay, plural } from '../../li
 import { InstallHint } from '../profile/InstallHint';
 import { BackupReminder } from './BackupReminder';
 import { DomainBanner } from './DomainBanner';
+import { WindDownBanner } from './WindDown';
 import { PushOnboard } from '../../components/PushPrompt';
 import { ProgramsBanner } from './ProgramsBanner';
 import { ImportBanner } from './ImportBanner';
@@ -86,6 +87,9 @@ export function Home() {
       </header>
 
       <main className="flex flex-col gap-4 px-4 pt-6 pb-44">
+        {/* Fast beskjed: RepGrade utvikles ikke lenger. Permanent wind-down notice, cannot be dismissed. */}
+        <WindDownBanner />
+
         {/* Styrkenivået først: det RepGrade handler om. The strength level first. */}
         {strength && <LevelBadge strength={strength.profile} />}
 
