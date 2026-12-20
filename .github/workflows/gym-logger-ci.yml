@@ -28,8 +28,8 @@ jobs:
       run:
         working-directory: gym-logger
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -53,7 +53,7 @@ jobs:
       run:
         working-directory: gym-logger
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Ubuntu-runnerne har Postgres installert; scripts/test-db.sh starter en midlertidig instans selv
       # (initdb/pg_ctl) med supabase/tests/00_supabase_stub.sql i stedet for Supabase sine interne deler.
       - name: Databasetester (migrasjoner og sikkerhetsregler)
